@@ -20,8 +20,12 @@
  *   4. no ?quote -> nothing
  *   5. the visitor already typed something -> the text stays, the hidden
  *      field is still added (the slug travels even when the text is gone)
- *   6. a form that is not ours -> untouched (card 1.2 adds the German one)
- *   7. the antispam timestamp field is still injected
+ *   6. the German form is ours too (card 1.2) -> timestamp, timing guard
+ *      and the German prefill
+ *   7. a form that is not ours -> untouched
+ *   8. the localization carries no prefix list -> the hard-coded fallback
+ *      still knows the German form
+ *   9. the antispam timestamp field is still injected
  */
 
 import fs from 'node:fs';
@@ -45,6 +49,12 @@ const MESSAGES = {
         de: { label: 'Staubfiltration', message: 'Ich möchte ein Angebot für Staubfiltration anfordern.' },
     },
 };
+
+/* The form-name prefixes of "our" forms, as the server sends them:
+   emifreeAtomicForm.namePrefixes is emifree_atomic_form_name_prefixes()
+   in inc/atomic-form.php. scripts/probe-atomic-form-spam.php proves the
+   server side of the very same list. */
+const NAME_PREFIXES = ['Emifree Contact', 'Emifree Kontakt'];
 
 /* ----- a very small DOM ---------------------------------------------------- */
 
@@ -170,13 +180,20 @@ function buildPage(options) {
         },
     };
 
+    const config = {
+        minSeconds: '3',
+        prefillMessages: MESSAGES,
+        lang: options.lang || 'en',
+    };
+    // The server hands the prefix list over — unless the case asks for the
+    // fallback path (the localization without a prefix list).
+    if (options.withPrefixes !== false) {
+        config.namePrefixes = NAME_PREFIXES;
+    }
+
     const window = {
         location: { href: options.href || 'http://localhost/en/' },
-        emifreeAtomicForm: {
-            minSeconds: '3',
-            prefillMessages: MESSAGES,
-            lang: options.lang || 'en',
-        },
+        emifreeAtomicForm: config,
     };
 
     return { document, window, form };
@@ -212,6 +229,7 @@ function run(options) {
         quoteInteractionId: quoteField ? quoteField.getAttribute('data-interaction-id') : null,
         quoteFieldPresent: !!quoteField,
         tsFieldPresent: !!tsField,
+        timingGuard: page.form.dataset.emifreeTimingGuard === '1',
         message: textarea ? textarea.value : null,
     };
 }
@@ -238,6 +256,7 @@ check('hidden field data-interaction-id', r.quoteInteractionId, 'emifree_quote')
 check('hidden field value', r.quoteValue, 'mechanical');
 check('message textarea', r.message, 'I would like a quote for Mechanical Filtration.');
 check('timestamp field still injected', r.tsFieldPresent, true);
+check('timing guard still installed', r.timingGuard, true);
 
 console.log('\n2. DE page, ?quote=mechanical');
 r = run({ href: 'http://localhost/de/?quote=mechanical#contact', lang: 'de' });
@@ -263,17 +282,41 @@ r = run({
 check('message textarea keeps the visitor text', r.message, 'We need a quote for 12 units.');
 check('hidden field still added', r.quoteValue, 'mechanical');
 
-console.log('\n6. a form that is not ours (Emifree Kontakt (DE))');
+console.log('\n6. the German form is ours too (card 1.2)');
 r = run({
     href: 'http://localhost/de/?quote=mechanical#contact',
     lang: 'de',
     formName: 'Emifree Kontakt (DE)',
 });
+check('hidden field present', r.quoteFieldPresent, true);
+check('hidden field value', r.quoteValue, 'mechanical');
+check('message textarea', r.message, 'Ich möchte ein Angebot für Mechanische Filtration anfordern.');
+// The German form gets the timestamp and the timing guard now — that is
+// the gap card 1.2 closed ("Emifree Kontakt" was not in the list).
+check('timestamp field injected', r.tsFieldPresent, true);
+check('timing guard installed', r.timingGuard, true);
+
+console.log('\n7. a form that is not ours (Some Other Form)');
+r = run({
+    href: 'http://localhost/de/?quote=mechanical#contact',
+    lang: 'de',
+    formName: 'Some Other Form',
+});
 check('hidden field present', r.quoteFieldPresent, false);
 check('message textarea', r.message, '');
-// The German form gets no timestamp either — that is the gap card 1.2
-// closes ("Emifree Kontakt" is not in the list yet).
 check('timestamp field injected', r.tsFieldPresent, false);
+check('timing guard installed', r.timingGuard, false);
+
+console.log('\n8. the localization carries no prefix list — the fallback still knows the German form');
+r = run({
+    href: 'http://localhost/de/?quote=mechanical#contact',
+    lang: 'de',
+    formName: 'Emifree Kontakt (DE)',
+    withPrefixes: false,
+});
+check('timestamp field injected', r.tsFieldPresent, true);
+check('timing guard installed', r.timingGuard, true);
+check('hidden field present', r.quoteFieldPresent, true);
 
 console.log(`\nRESULT: ${failed ? 'FAIL' : 'PASS'} (${failed} problem(s))`);
 process.exit(failed ? 1 : 0);

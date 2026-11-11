@@ -19,8 +19,10 @@
  *   1. known slug     /en/?quote=mechanical  -> product in body + subject
  *   2. unknown slug   /en/?quote=laser       -> nothing
  *   3. no slug        /en/                   -> nothing
- *   4. DE page        /de/?quote=mechanical  -> nothing (card 1.2 adds the
- *                                               German form to the list)
+ *   4. DE page        /de/?quote=mechanical  -> the German product, in
+ *                                               German (card 1.2 added
+ *                                               "Emifree Kontakt" to the
+ *                                               shared prefix list)
  *   5. not our form   some other form        -> nothing
  *   6. dirty slug     /en/?quote=Mechanical! -> sanitised, product found
  *
@@ -339,10 +341,12 @@ list( $ok ) = emifree_probe_run_case(
 );
 $emifree_fail += $ok ? 0 : 1;
 
-/* 4. The German document: the German form is not in the list yet. */
+/* 4. The German document: card 1.2 added "Emifree Kontakt" to the shared
+ *    prefix list, so the German form is ours now — the product travels
+ *    with the German label. */
 list( $ok ) = emifree_probe_run_case(
 	array(
-		'label'          => '4. DE page (/de/?quote=mechanical) — card 1.2 adds "Emifree Kontakt" to the list',
+		'label'          => '4. DE page (/de/?quote=mechanical) — the German form is ours since card 1.2',
 		'post_id'        => $emifree_de_post,
 		'form_element'   => $emifree_de_form,
 		'cssid_map'      => $emifree_de_cssids,
@@ -354,7 +358,7 @@ list( $ok ) = emifree_probe_run_case(
 			'message' => 'Guten Tag, wir haben eine Frage zu Ihren Filtern.',
 		),
 		'quote_slug'     => 'mechanical',
-		'expect_product' => false,
+		'expect_product' => true,
 	)
 );
 $emifree_fail += $ok ? 0 : 1;
