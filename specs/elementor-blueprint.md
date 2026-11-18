@@ -2015,7 +2015,7 @@ None of them is a placeholder.
 |---|---|
 | **Contact form = Elementor Pro atomic form** | `e-form` + `e-form-input` / `e-form-textarea` / `e-form-submit-button` / success + error. The classic PHP form keeps its honeypot and `?quote=` prefill for `/en/` and `/de/`. The Pro path is protected by the shared antispam core (`inc/atomic-form.php`). **The form name must start with “Emifree Contact”** or the protection is silently disabled (§8.2). |
 | **Header and footer stay PHP** | They are theme chrome (`emifree-header`, language dropdown, mobile menu, Silktide cookie link). No Theme Builder templates. Rebuild the `<main>` body only. |
-| **`emifree-elementor-bridge` shortcode is superseded** | The Pro atomic form replaced it. The plugin is harmless but not on the critical path. Its `?emifree_bridge_test=1` debug endpoint should be deleted before go-live (map §16.2 defect D). |
+| **`emifree-elementor-bridge` shortcode is superseded** | The Pro atomic form replaced it. The plugin is harmless but not on the critical path. Its debug endpoint is **retired 2026-11-18** — the dev handler and its `template_redirect` registration are deleted; the `[emifree_contact_form]` shortcode is untouched (map §16.2 defect D, resolved). |
 | **Applications = accordion** | See D-02. |
 | **Section order** | Hero → Products → Applications → Technology → Knowledge → Contact. (The `front-page.php` docblock listing Applications before Products is stale.) |
 
@@ -2270,7 +2270,7 @@ remove the repetition if the Builder prefers them:
 **Cutover**
 - [ ] A **cache exclusion for the landing page** is in place at deploy time — the form nonce is
       baked into the HTML and expires after 12–24 h (`docs/elementor-pro-contact-form.md` §5).
-- [ ] The `?emifree_bridge_test=1` debug endpoint is deleted before go-live.
+- [x] The `emifree-elementor-bridge` debug endpoint is deleted before go-live — **retired 2026-11-18** (the dev handler and its `template_redirect` registration are gone; the `[emifree_contact_form]` shortcode is untouched).
 
 ---
 

@@ -1,0 +1,570 @@
+{
+	"board": {
+		"id": "6aeb0306635af2da9d8595c9",
+		"shortLink": "n66ovi4D",
+		"name": "SHOP EMIFREE"
+	},
+	"seededAt": "2026-11-11T08:09:03.096Z",
+	"labels": {
+		"Phase 3": "6af2fd55725ad7652576d353",
+		"Phase 2": "6af2fd550d8ad2a726b183f8",
+		"Phase 1": "6af2fd54de14f5474aa7dc71",
+		"Phase 4": "6af2fd558dc0f476b1367ac9",
+		"security": "6af2fd55c33de26b0ca771c3",
+		"": "6aeb0306635af2da9d8595d1"
+	},
+	"epic": {
+		"id": "6af2fd56af819756c78f8093",
+		"checklistId": "6af42289e9ca58766736dff1"
+	},
+	"tasks": {
+		"1.1": {
+			"cardId": "6af2fd5e99422f1caff8f9dc",
+			"name": "[Phase 1.1] Restore ?quote= source-product attribution on the atomic form",
+			"list": "DONE",
+			"checklistId": "6af4228dc656e7e09804f0d4",
+			"items": [
+				{
+					"id": "6af2fd602bddf932553980ef",
+					"text": "`assets/js/sections/atomic-form.js` reads the `quote` query parameter and, when the slug is a key of `emifree_contact_prefill_messages()`, injects a hidden input named `emifree_quote` carrying `data-interaction-id=\"emifree_quote\"` (the same collection pattern Elementor uses — `input[data-interaction-id]` — that the existing `emifree_ts` field already relies on) so the slug travels with the submission even if the visitor clears the textarea."
+				},
+				{
+					"id": "6af3063a5e04f820f4219137",
+					"text": "`assets/js/sections/atomic-form.js` prefills the message textarea with the **full natural starter sentence** from `emifree_contact_prefill_messages()` — `en` -> \"I would like a quote for Mechanical Filtration.\", `de` -> \"Ich möchte ein Angebot für Mechanische Filtration anfordern.\" — matched to the page language (`/de/` -> `de`, otherwise `en`), and **only when the textarea is currently empty** so it can never overwrite what the visitor has already typed."
+				},
+				{
+					"id": "6af2fd612814640ad19d0d52",
+					"text": "The prefill map and the active language reach JS through the existing `wp_localize_script( 'emifree-atomic-form', 'emifreeAtomicForm', ... )` object (add `prefillMessages` + `lang`); no new script tag, no new dependency, no inline <script> in the template."
+				},
+				{
+					"id": "6af2fd61085ef6ecfc962660",
+					"text": "`inc/atomic-form.php` reads `emifree_quote` from the submitted atomic form fields **server-side** and appends the source product to the outgoing e-mail — a clean `Source product: Mechanical Filtration` line in the body and the product name on the subject. The attribution survives the visitor deleting the prefilled text."
+				},
+				{
+					"id": "6af2fd6252b303f632e55474",
+					"text": "The server-side append uses the `elementor_pro/atomic_forms/email_message` filter for the body and the `wp_mail` filter for the subject (there is no subject filter in Elementor Pro). Both are guarded so they only touch a mail that actually carries one of our forms' `emifree_quote` field."
+				},
+				{
+					"id": "6af2fd62c6103ebcc4ed5a44",
+					"text": "The slug is whitelisted server-side against the keys of `emifree_contact_prefill_messages()`; an unknown slug is ignored, and the value is sanitised (`sanitize_key`) before it reaches the subject or the body."
+				},
+				{
+					"id": "6af2fd633b2c6310ef9ca77f",
+					"text": "The e-mail body template is unchanged (`Name: [name]\\nEmail: [email]\\nCompany: [company]\\n\\nMessage:\\n[message]`) — the extra field must NOT appear as a raw `Emifree Quote: mechanical` row, because the template lists fields explicitly."
+				},
+				{
+					"id": "6af2fd647a3c4e7a6557e574",
+					"text": "The classic form path keeps working unchanged: `emifree_contact_prefill_messages()` stays the single source of truth and `contact.js` still reads `window.emifreeContact.prefillMessages`."
+				},
+				{
+					"id": "6af2fd64353d9680802606b9",
+					"text": "The obsolete \"There is NO source-product tracking any more\" comment blocks in `inc/atomic-form.php` and `assets/js/sections/atomic-form.js` are rewritten to describe the restored behaviour."
+				},
+				{
+					"id": "6af2fd657b8cb5eea66be2c6",
+					"text": "A new PHP CLI probe `scripts/probe-atomic-quote.php` proves the server half: it feeds synthetic atomic form fields (known slug / unknown slug / no slug / DE page) through the same code path and prints the resulting subject and body. Output must show the product present for a known slug and absent for the other three cases."
+				},
+				{
+					"id": "6af2fd653cb27133b02a2d13",
+					"text": "`npm run build` succeeds in the theme directory after the edit (the Tailwind build must still pass)."
+				},
+				{
+					"id": "6af2fd66a839fdcef89636d4",
+					"text": "No Elementor document is modified — post 72 and post 135 keep the exact element count and structure they have now (251 elements each)."
+				}
+			]
+		},
+		"1.2": {
+			"cardId": "6af2fd66f0ca004aa52b739a",
+			"name": "[Phase 1.2] Close the German form's antispam gap (open relay on /de/)",
+			"list": "DONE",
+			"checklistId": "6af4228ffbb9c215b5d5cd3b",
+			"items": [
+				{
+					"id": "6af2fd6793b8cee974482ff5",
+					"text": "One shared predicate decides \"is this one of our forms\", used by BOTH the PHP check and the JS check, so the two can never drift apart again. It must recognise the English name (`Emifree Contact (EN)`) AND the German name (`Emifree Kontakt (DE)`), and it must live in one place per language (a constant on the PHP side, the matching value in the localized `emifreeAtomicForm` object on the JS side)."
+				},
+				{
+					"id": "6af2fd683a26164b68d5fc70",
+					"text": "`assets/js/sections/atomic-form.js` injects `emifree_ts` into the **German** form as well, and installs the timing guard on it — exactly as it already does for the English form."
+				},
+				{
+					"id": "6af2fd6999e27cef812e5687",
+					"text": "`emifree_atomic_form_spam_check()` now runs for the German form: a German submission without `emifree_ts` is rejected (`ts_missing`), one submitted too early is rejected (`ts_out_of_range`), and the per-IP rate limit applies."
+				},
+				{
+					"id": "6af2fd69a0d0744162a79524",
+					"text": "The English form's behaviour is **unchanged** — the same three checks, the same thresholds, the same error handling."
+				},
+				{
+					"id": "6af2fd6a82f65768a2f9a6e8",
+					"text": "`scripts/probe-atomic-form-spam.php` proves it server-side: it calls the spam filter with a synthetic `$widget_settings` / `$form_fields` pair for the German form name and shows the submission being rejected without a timestamp and accepted with one; and it shows the English form name still behaves as before."
+				},
+				{
+					"id": "6af2fd6a535addf5e054af06",
+					"text": "The German form still **sends mail normally** when a legitimate visitor submits — the check must not break the real German contact flow. The probe covers that path."
+				},
+				{
+					"id": "6af2fd6bebc0316470452f9b",
+					"text": "`npm run build` succeeds in the theme directory after the edit."
+				},
+				{
+					"id": "6af2fd6bad076c931d61b0a2",
+					"text": "No Elementor document is modified — the German form keeps its name `Emifree Kontakt (DE)`; the fix is entirely in the theme's PHP + JS."
+				}
+			]
+		},
+		"1.3": {
+			"cardId": "6af2fd6c353d968080260d75",
+			"name": "[Phase 1.3] Retire the ?emifree_bridge_test=1 debug endpoint",
+			"list": "IN PROGRESS",
+			"checklistId": "6af42291e63c823e643c22a3",
+			"items": [
+				{
+					"id": "6af2fd6c43b4661fcde5dfb9",
+					"text": "The `emifree_bridge_dev_test_handler()` function and its `add_action( 'template_redirect', ... )` registration are removed from `wp-content/plugins/emifree-elementor-bridge/emifree-elementor-bridge.php`."
+				},
+				{
+					"id": "6af2fd6d4e96cd246b891586",
+					"text": "The `[emifree_contact_form]` shortcode and everything else in the plugin keep working — only the debug endpoint is retired."
+				},
+				{
+					"id": "6af2fd6d65e873944531ae12",
+					"text": "A request to `/?emifree_bridge_test=1` no longer renders the test page: no response contains `<title>emifree-elementor-bridge test</title>` and none contains the standalone `do_shortcode( '[emifree_contact_form]' )` output. (Measured reality: today the bare URL 301-redirects to `/de/` — the theme's priority-5 `emifree_maybe_redirect_home_to_de()` runs before the plugin's priority-10 handler and `exit()`s — so \"falls through to the normal front page\" was never the actual behaviour. With the `emifree_lang=en` cookie the request now renders the ordinary front page; without it, it still 301s to `/de/`. Match the exact title tag: the 403 page's message contains the phrase \"the emifree-elementor-bridge test endpoint requires the manage_options capability\", so a bare grep on that phrase is a false positive.)"
+				},
+				{
+					"id": "6af2fd6ee198d66dd820f664",
+					"text": "The `wp_print_scripts()` call that the handler used is gone with it — the endpoint must not be able to print the enqueued scripts any more."
+				},
+				{
+					"id": "6af2fd6f07499893502ef6fe",
+					"text": "The **three** references to the endpoint are updated to say it is retired, with the date: `specs/elementor-blueprint.md` §9.2 (the go-live blocker note), `specs/elementor-blueprint.md` §10.4 verification checklist (tick its `- [ ]` to `- [x]`), and `specs/sections-map.md` §16.2 defect D (mark it resolved — keep the row, do not delete it)."
+				},
+				{
+					"id": "6af2fd6f0ece342d7da3cbb6",
+					"text": "The card's own report states plainly that the plugin directory is **not tracked by git**, so this change does not appear in the Phase 4 commit — the Phase 4 reviewer must not look for it in the diff."
+				}
+			]
+		},
+		"2.1": {
+			"cardId": "6af2fd6fe7f78bc8452e4ff7",
+			"name": "[Phase 2.1] Load Inter + Roboto Mono on the classic pages",
+			"list": "ASSIGNED",
+			"checklistId": "6af42292fb8404648dc15709",
+			"items": [
+				{
+					"id": "6af2fd70981ded1057235ab4",
+					"text": "The theme enqueues the **same** Google Fonts families the Elementor page already loads — Inter and Roboto Mono — with the same weight range Elementor requests, so the two render identically rather than approximately. Elementor builds its URL in `includes/frontend.php::get_stable_google_fonts_url()`; match it."
+				},
+				{
+					"id": "6af2fd718e429437d42c09bc",
+					"text": "The classic CSS uses weights 400 / 500 / 600 / 700 (`grep -o \"font-weight:[0-9]*\" assets/css/main.css` -> 400, 500, 600, 700) and `.font-mono` is used with `font-bold` in the knowledge / pressure-drop pages — so both families must be served at those weights, not at the 400-only default."
+				},
+				{
+					"id": "6af2fd724f51cab8474b547f",
+					"text": "The enqueue lives in the theme's own asset function (`emifree_enqueue_assets()` in `functions.php`), is idempotent, and does not fire in the admin."
+				},
+				{
+					"id": "6af2fd72a41567ae6850eb41",
+					"text": "The enqueue does **not** change the Elementor page: the Elementor page keeps its own font handling and must not end up with two competing Google Fonts requests for the same families."
+				},
+				{
+					"id": "6af2fd7378e0814c8ee7ce57",
+					"text": "The classic pages now render in Inter and Roboto Mono. Verification is by reading the enqueued `<link>` out of the rendered classic page through the PHP CLI probe — **not** by fetching the site over HTTP."
+				},
+				{
+					"id": "6af2fd736d1e8865df9d7217",
+					"text": "The classic pages keep their existing fallback stack: with the webfont unavailable the page must still fall back to `system-ui` / `monospace`, not to an unstyled serif."
+				},
+				{
+					"id": "6af2fd74bd727c54487aebaf",
+					"text": "`npm run build` succeeds in the theme directory after the edit."
+				},
+				{
+					"id": "6af2fd74d38fb1a1476acbec",
+					"text": "The blueprint's §9.3 flag 17 is updated to closed, with the date and a pointer to the code that closes it."
+				}
+			]
+		},
+		"2.2": {
+			"cardId": "6af2fd759abf79d5f4afef80",
+			"name": "[Phase 2.2] Accent word + placeholder colour, theme-side",
+			"list": "ASSIGNED",
+			"checklistId": "6af422942b398e5f88b77b53",
+			"items": [
+				{
+					"id": "6af2fd7654118ec74248d7bc",
+					"text": "A theme-side stylesheet (or a small `wp_enqueue_style` block) makes the accent word inside a heading render in the classic accent blue on the **Elementor** page — the classic colour is Tailwind `text-blue-700` = `#1D4ED8`, which is also the kit's `primary` global colour variable. The rule must reach a `<span>` inside an Elementor heading widget (Elementor strips the span's attributes, so the rule has to be structural, not class-based)."
+				},
+				{
+					"id": "6af2fd76ed727163ed61c0aa",
+					"text": "The accent rule must **not** recolour a heading that has no accent span — a heading with no span keeps its single colour."
+				},
+				{
+					"id": "6af2fd773563a3d4c2450237",
+					"text": "The classic pages keep their current accent rendering (`text-blue-700` already styles them); the new rule must not double-apply or change the classic colour."
+				},
+				{
+					"id": "6af2fd7705b39c550bf45e11",
+					"text": "The form placeholder renders in the design token `#94A3B8` on **both** forms: the classic form (`#emifree-contact-form`) and the Elementor atomic form (the `e-form-input` / `e-form-textarea` widgets)."
+				},
+				{
+					"id": "6af2fd786c9c13a3c445f898",
+					"text": "The placeholder rule does not restyle the typed text colour (`#0F172A`) and does not restyle the field border or background."
+				},
+				{
+					"id": "6af2fd789f0bf63dd6b73fd0",
+					"text": "The rules are scoped so they cannot leak onto unrelated inputs (e.g. a search box or the newsletter field) — no bare `input::placeholder` at global scope."
+				},
+				{
+					"id": "6af2fd799441c2a6a8217a96",
+					"text": "**No Elementor document is modified** — the fix is entirely theme-side CSS. Post 72 and post 135 keep their current element counts and styles."
+				},
+				{
+					"id": "6af2fd798b96305e172c0513",
+					"text": "`npm run build` succeeds in the theme directory after the edit, and the new CSS lands in `assets/css/main.css` (or a separately enqueued stylesheet, if that is the cleaner route — say which in the report)."
+				},
+				{
+					"id": "6af2fd7a69ed203416614401",
+					"text": "The blueprint's §9.3 flag 18 is updated to closed, with the date and a pointer to the code that closes it, and the D-11 / D-12 deviation rows are updated to say the detail is now delivered theme-side."
+				}
+			]
+		},
+		"2.3": {
+			"cardId": "6af41b27d07e747be412f4f7",
+			"name": "[Phase 2.3] Product gallery parity — hover magnify (D1) + thumbnail weight (D4)",
+			"list": "ASSIGNED",
+			"checklistId": "6af42296c59794578bb3fff5",
+			"items": [
+				{
+					"id": "6af41b28052f2b3293810ef7",
+					"text": "The PHP reference behaviour is captured in the branch **before** any document edit — main image, thumbnail strip, magnify panel, active-thumbnail state and transitions — recorded from `template-parts/page-products-*.php` and the `.emifree-zoom-panel` block in `assets/css/tailwind.src.css`, as a written reference note in the branch (not only a diff)."
+				},
+				{
+					"id": "6af41b2970b9b1677e78df7f",
+					"text": "The hover magnify works on the Elementor product pages: hovering the main image fades in a magnified panel **in the hero’s right column** (not a modal), at `lg+` only, with `background-size: 250%` and the background position tracking the cursor via `--emifree-mx` / `--emifree-my` — matching the PHP’s `.emifree-zoom-panel__bg`."
+				},
+				{
+					"id": "6af41b2a71c38fb4876bde9d",
+					"text": "The magnify is hover-only, as in the PHP: the panel is revealed by the main image’s `mouseenter` and hidden on `mouseleave` (the PHP’s `.emifree-magnify-source--active` class), it does **not** appear when the cursor is over the thumbnail strip or the right column, and it has `pointer-events: none` so the cursor never sticks. Keyboard users do not reveal it."
+				},
+				{
+					"id": "6af41b2ab37b9b517be4e5d6",
+					"text": "The hero’s title + CTA + intro fade to `opacity: 0` while the panel is up and fade back in when it leaves — the PHP’s `.emifree-zoom-text` behaviour."
+				},
+				{
+					"id": "6af41b2b9cf3607c82e07d9e",
+					"text": "Clicking a thumbnail re-seeds the magnify panel’s background image to that photo (the PHP swaps the zoom background on thumb click), so the magnified view always matches the selected photo."
+				},
+				{
+					"id": "6af41b2be076d81c6d5fa37f",
+					"text": "The active-thumbnail state matches the PHP: the selected thumb carries `aria-current` and the `is-active` ring; the rotator’s auto-advance and its pause-when-scrolled-out behaviour are unchanged."
+				},
+				{
+					"id": "6af41b2cac13fa913cfeeb58",
+					"text": "**No Pro feature is used** — the magnify is implemented theme-side in `assets/js/sections/product-page.js` + `assets/css/product-elementor.css` (or a new theme stylesheet), and §13 records **no** Pro Lightbox entry. If the worker concludes a Pro feature is unavoidable, it stops and reports instead of shipping it."
+				},
+				{
+					"id": "6af41b2c14cd73f6ae000c99",
+					"text": "Two new stable cssids are added to the hero of all six product documents (44–49): one on the 2-column parent and one on the right column (proposed: `emifree-hero-grid`, `emifree-hero-side`), and **`specs/constraints.md` §7’s contract table is extended** to list them alongside `#emifree-gallery-main`, `img[id^=\"emifree-thumb-\"]` and `#emifree-back-to-top`."
+				},
+				{
+					"id": "6af41b2d6978f20c0a7ac067",
+					"text": "**D4 is closed as an improvement beyond parity**, not as a parity fix: each thumbnail loads the registered `thumbnail` size (≈ 4–8 KB) instead of the full file, while the main-image swap still resolves the **full-size** URL for the clicked photo. The report states the measured before/after bytes."
+				},
+				{
+					"id": "6af41b2d09aaf5849dae0b45",
+					"text": "The full-size URL for the swap is still obtainable after the thumbnail size change — the current `emifreeFullUrl()` reads the largest `w` candidate from the thumb’s own `srcset`, which no longer exists once the thumb is a small size. The worker states which mechanism replaces it (e.g. the attachment id that the atomic `e-image` emits as its second `id` attribute, mapped to a full URL the theme prints)."
+				},
+				{
+					"id": "6af41b2e4e3e9ea82b815e92",
+					"text": "`specs/constraints.md` §13 is rewritten for D1 and D4 — D1 moves from \"accepted deviation\" to \"closed in Phase 2.3, theme-side hover magnify\", D4 to \"closed in Phase 2.3, thumbnails at the registered thumbnail size (an improvement beyond the PHP reference, which loads the full file)\". The §13 preamble that says *\"Do not ‘fix’ one of these by editing the document\"* is amended so the spec and the card no longer contradict each other."
+				},
+				{
+					"id": "6af41b2e1501021f15a7f0f1",
+					"text": "**Before/after exports of all six product documents (44–49) are committed to the dev repo** under `specs/snapshots/`, so the document half of this change is versioned, reviewable and recoverable. The exports are taken from the live documents, not reconstructed."
+				},
+				{
+					"id": "6af41b2f81b1d750825259f4",
+					"text": "The gallery is verified **without HTTP** — via the Elementor MCP `get-page-structure` for the tree and PHP-CLI probes for the rendered markup and attachment ids. The local preview is not fetched over HTTP. The magnify’s presence is asserted from the theme’s own enqueued JS/CSS and the documents’ cssids."
+				},
+				{
+					"id": "6af41b30e2fbd77099769717",
+					"text": "The six product pages still render: each document’s element count and the hero’s 2-column structure are unchanged apart from the two new cssids, and the gallery’s photo mapping (main + 3 thumbs per document, matching the PHP gallery lists in `inc/products-page-helpers.php`) is unchanged."
+				},
+				{
+					"id": "6af41b30a61f077e7cf266e6",
+					"text": "`npm run build` succeeds in the theme directory after any CSS edit, and the new CSS lands in `assets/css/main.css` (or in the separately enqueued `product-elementor.css`, if that is the cleaner route — say which)."
+				}
+			]
+		},
+		"3.1": {
+			"cardId": "6af2fd7a7ad6da10f0a92363",
+			"name": "[Phase 3.1] Rewrite blueprint 7.1-7.4 against the live Knowledge tree",
+			"list": "ASSIGNED",
+			"checklistId": "6af42297d65803f10c26cdc6",
+			"items": [
+				{
+					"id": "6af2fd7b91b6c57407a2d9a9",
+					"text": "§7.1 Tree is rewritten to the live tree above, with the real element titles, the real widget types and the real nesting — no element that is not in the document, no element in the document that is missing from the tree."
+				},
+				{
+					"id": "6af2fd7c25539048767bc72f",
+					"text": "§7.2 Widget map covers every widget in the live section (title, subtitle, tools link + label + arrow, the three tab links + their labels, the view-all link + label + arrow, the feature image / meta / title / excerpt, the list title / meta / arrow) with its real content and its real link destination."
+				},
+				{
+					"id": "6af2fd7cb5837c2127fbfefe",
+					"text": "§7.3 Style describes the live styles — read them off the document, do not invent them."
+				},
+				{
+					"id": "6af2fd7d3563a3d4c2450a4f",
+					"text": "§7.4 Notes are updated where they describe the old PHP shape, and the section's depth overage (L5 leaves against the L3 cap) is stated explicitly, with the D-15 note that it is accepted for this section."
+				},
+				{
+					"id": "6af2fd7d97bc7bede5657fec",
+					"text": "**D-09 is corrected** — the live page HAS a second article row (`knowledge-list-row`), so the deviation that says the extra row was dropped is withdrawn or restated."
+				},
+				{
+					"id": "6af2fd7e4098cf12ef04d476",
+					"text": "Every claim in the rewritten §7 is **measured**, not assumed: element names, widget types, text and link destinations are read from the live document, and the report says how each was obtained."
+				},
+				{
+					"id": "6af2fd7e6d1e8865df9d875d",
+					"text": "The blueprint's own consistency is checked: if the old `knowledge-tools-button` / `knowledge-tab-*` / `knowledge-feature` / `knowledge-archive` names appear anywhere else in the blueprint (other sections, the §10.4 checklist, the deviation register), those references are updated too."
+				},
+				{
+					"id": "6af2fd7ffb5995ccf8d32ee9",
+					"text": "No Elementor document is modified by this task."
+				}
+			]
+		},
+		"3.2": {
+			"cardId": "6af2fd7f58755cffbd0467fe",
+			"name": "[Phase 3.2] Fix blueprint 10.4 + retire flags 10, 17, 18, 19",
+			"list": "ASSIGNED",
+			"checklistId": "6af4229988d72a8369d91afa",
+			"items": [
+				{
+					"id": "6af2fd80187c129cec96097c",
+					"text": "§9.3 flag 10 is rewritten to state the **measured** truth: post 135 exists, is published, carries 251 elements, and `scripts/verify-de-twin.php` reports 0 structural diffs against post 72 — and the flag's \"who resolves it\" column is closed."
+				},
+				{
+					"id": "6af2fd80c4aff157815cd46b",
+					"text": "§9.3 flag 19 is retired with a note that it was already resolved before this task: kit global classes = 0, and neither post 72 nor post 135 contains `7925553a` or `emifree-probe-test`. The 16 element ids are listed as \"already gone\" so the history survives."
+				},
+				{
+					"id": "6af2fd818ce60749d25e9e11",
+					"text": "§9.3 flags 17 and 18 are marked closed, each with the date and a pointer to the Phase 2 card that closed it."
+				},
+				{
+					"id": "6af2fd8258caa75f74426117",
+					"text": "§10.4's line *\"Technology: 2 / 1 columns for the selector cards and the process panels\"* is corrected — the selector cards are gone (D-17); only the process panels are 2 / 1."
+				},
+				{
+					"id": "6af2fd820154185fa0e26dc7",
+					"text": "§10.4's Knowledge line is corrected to the live shape (masthead + tools link, a tab bar with a view-all link, a feature row, a list row) instead of the removed PHP shape."
+				},
+				{
+					"id": "6af2fd83029f57ded8a3e6c7",
+					"text": "Every other §10.4 item is checked against the live document; each item that no longer matches reality is corrected, and each item that does match is left alone."
+				},
+				{
+					"id": "6af2fd83732ecee660ece68e",
+					"text": "The §10.4 container-depth rule is reconciled with the measured reality: `node tools/verify-doc.mjs` reports max CONTAINER depth 5 and max DOM depth 7 on post 72, with knowledge (5) and contact (5) over the L3 cap and technology (4) over by 1. The checklist says what the rule is now — and the D-15 note that the Knowledge overage is accepted — rather than asserting a depth the document does not have."
+				},
+				{
+					"id": "6af2fd84d71a00c0aba57c2d",
+					"text": "The report states the measured numbers it wrote down, with the command that produced them."
+				},
+				{
+					"id": "6af2fd8468ef0cf69db10b98",
+					"text": "No Elementor document is modified by this task."
+				}
+			]
+		},
+		"3.3": {
+			"cardId": "6af2fd846f17ac8236ba9be8",
+			"name": "[Phase 3.3] Write the \"editor changed only the German page\" explainer + the no-plugin decision",
+			"list": "ASSIGNED",
+			"checklistId": "6af4229b2ce061df37c6d6d4",
+			"items": [
+				{
+					"id": "6af2fd8590240ede3e085e42",
+					"text": "The bilingual explainer is a standalone Markdown document in the dev repo, addressed to the site owner in plain language — no framework jargon, no internal element ids unless they are needed to act."
+				},
+				{
+					"id": "6af2fd860a36e043fbe0d289",
+					"text": "It states the architecture in three sentences: one Elementor document per language, the two linked as translation twins, and the theme routing `/en/` and `/de/` to them, with the PHP landing pages kept as the fallback."
+				},
+				{
+					"id": "6af2fd878759221e50835b64",
+					"text": "It answers the headline question directly: **editing only the German page silently changes only the German page** — nothing warns the editor, and the two pages will drift."
+				},
+				{
+					"id": "6af2fd8771d2ba3a5a1431b3",
+					"text": "It describes what drift looks like in practice (a changed hero headline that appears on one language only, a changed phone number, a changed CTA label) so the editor can recognise it."
+				},
+				{
+					"id": "6af2fd88737c1321ea05d021",
+					"text": "It gives a concrete working rule for the editor (what to check before and after an edit, how to keep a twin in step, who to tell), not just the warning."
+				},
+				{
+					"id": "6af2fd88e129c98ac8dc8eea",
+					"text": "It says how a drift is detected — the `scripts/verify-de-twin.php` probe reports the structural diff between the two documents — and how it is run."
+				},
+				{
+					"id": "6af2fd89482509c5937bb45d",
+					"text": "The no-plugin decision document records the constraint, the three plugins that were considered and rejected, the concrete costs of the fork (duplication, drift, no string table, two docs per change), and what was built instead."
+				},
+				{
+					"id": "6af2fd8a398f94d570584d2b",
+					"text": "Both documents name the fallback behaviour: if a language has no document, the theme serves the classic PHP landing page."
+				},
+				{
+					"id": "6af2fd8a1361772a95c3bcd4",
+					"text": "Both documents are cross-linked from the blueprint (§9.2 / §9.3 area) so they are findable from the spec that describes the architecture."
+				},
+				{
+					"id": "6af2fd8b3933b832d74e7877",
+					"text": "Both documents contain no secret, no credential and no absolute path that would be meaningless on another machine (relative paths only)."
+				}
+			]
+		},
+		"3.4": {
+			"cardId": "6af2fd8b7e862d4fe336b1cc",
+			"name": "[Phase 3.4] Write the idea-refine one-pager",
+			"list": "ASSIGNED",
+			"checklistId": "6af4229caca263103516dc44",
+			"items": [
+				{
+					"id": "6af2fd8c0e4109326819a57d",
+					"text": "The one-pager follows the `idea-refine` structure: **Problem Statement** (one How-Might-We sentence), **Recommended Direction**, **Key Assumptions to Validate**, **MVP Scope**, **Not Doing (and Why)**, **Open Questions**."
+				},
+				{
+					"id": "6af2fd8c3e10384614df7825",
+					"text": "The Problem Statement is framed for the site owner, not for the developer."
+				},
+				{
+					"id": "6af2fd8d6013d8680e1238cb",
+					"text": "The Recommended Direction describes what was actually built — the Elementor document per language, the twin + router architecture, the PHP fallback — not an idealised design that was never implemented."
+				},
+				{
+					"id": "6af2fd8d0b61968db9600282",
+					"text": "Key Assumptions are stated as assumptions with a way to test each, and each is either already tested (name the probe) or listed as open."
+				},
+				{
+					"id": "6af2fd8eab3c265118443d13",
+					"text": "MVP Scope names what is in: the EN landing page, the DE mirror, the six product pages, the classic fallback. It names what is out."
+				},
+				{
+					"id": "6af2fd8ece43af27e5134c93",
+					"text": "The **Not Doing** list is explicit and justified — at minimum: no paid multilingual plugin, no gettext, no rewrite of the owner's approved Knowledge section, no product line beyond mechanical / electrostatic / dust, no HTTP-based verification of the preview, no change to the live product documents."
+				},
+				{
+					"id": "6af2fd8f014412feb9411c1a",
+					"text": "The Open Questions section carries the genuinely open ones (the catalogue PDFs that do not exist on disk; the inquiry modal that was never built; the blue selected-state fill that only the editor can set)."
+				},
+				{
+					"id": "6af2fd905425608a180ef82f",
+					"text": "The document is Markdown, self-contained, and contains no secret and no machine-specific absolute path."
+				}
+			]
+		},
+		"4.1": {
+			"cardId": "6af2fd9006413af1fcbf62ca",
+			"name": "[Phase 4.1] Theme repo: verify the diff, commit, push",
+			"list": "ASSIGNED",
+			"checklistId": "6af4229e56cc7b051f2b0efc",
+			"items": [
+				{
+					"id": "6af2fd91ec9534fe2fc42f3b",
+					"text": "The diff is reviewed file by file before committing: every changed line is understood and intended. `git diff` and `git diff --stat` are in the report."
+				},
+				{
+					"id": "6af2fd924c51c3f0fe027342",
+					"text": "**No secret is committed** — no Trello key or token, no Elementor MCP `Authorization` header, nothing from `~/.claude/.credentials.json`. The reviewer's gate #5 checks this."
+				},
+				{
+					"id": "6af2fd920b2065d05b4e1c54",
+					"text": "The commits are atomic, one logical change each — the landing-document router/shim is one commit, the contact attribution is another, the visual parity is another. Not one giant commit."
+				},
+				{
+					"id": "6af2fd930f89466aed3bc66b",
+					"text": "Each commit message is UTF-8 **without BOM** and ends with `Co-Authored-By: Claude Code <noreply@anthropic.com>`."
+				},
+				{
+					"id": "6af2fd939c46e9a69d8d0011",
+					"text": "The branch is `version_oct_2026` (the repo's base branch) or a task branch off it; the merge target is `version_oct_2026`."
+				},
+				{
+					"id": "6af2fd94ffc73e05f634bb0f",
+					"text": "`git push` to `git@github.com:Emifree2026/themeWP_SEP_26.git` succeeds, and the report shows the push output and the resulting remote SHA."
+				},
+				{
+					"id": "6af2fd943dcdce71b7a982e9",
+					"text": "A plaintext-credential sweep over the committed tree reports nothing — e.g. `git grep -n -I -E \"TRELLO_API_KEY|TRELLO_TOKEN|ATTA[0-9a-f]{72}\"` on the pushed range."
+				},
+				{
+					"id": "6af2fd95635f88af7fee3292",
+					"text": "The report states plainly that the `emifree-elementor-bridge` plugin directory is **not tracked by git**, so Phase 1.3's change to it is a live-site change and is NOT part of this commit."
+				},
+				{
+					"id": "6af422779017babce50acfa4",
+					"text": "The report also states plainly that the **mu-plugin layer** — the 16 files in `wp-content/mu-plugins/` — is not tracked by git (`.gitignore` line for `/wp-content/mu-plugins/`) and does **not** travel with the theme ZIP. It holds the hero logo marquee (`emifree-logo-ticker.php`, which also carries the `.e-background-video` hero-video CSS fix and the slow-mo video JS) plus the local diagnostic helpers. The report lists the **manual production steps** explicitly: `wp-content/mu-plugins/` (16 files), `wp-content/plugins/emifree-elementor-bridge/` (Phase 1.3 changed it — a live-site change, not a commit) and the root `.htaccess` (the PHP-exec deny, from the 2026-10-08 hardening) are all outside the theme folder and must be deployed by hand. The handover doc carries the same list."
+				}
+			]
+		},
+		"4.2": {
+			"cardId": "6af2fd950e97af3f6ecf4a0a",
+			"name": "[Phase 4.2] Dev repo: gitignore the backups, drop the scratch files, commit, push",
+			"list": "ASSIGNED",
+			"checklistId": "6af4229fc6edbe51acafa48c",
+			"items": [
+				{
+					"id": "6af2fd966f4b57b3ba61373f",
+					"text": "`.gitignore` covers the backup artefacts: `backups/`, the root-level `post-*-elementor-*.json` and `post-*-local-*-frontend-*.css` captures, and `tmp-*`. The report shows the final `.gitignore` diff."
+				},
+				{
+					"id": "6af2fd97c58273dc699cf11b",
+					"text": "The root-level stray artefacts from the 2026-11-10 backup run are deleted from the working tree (the canonical copies live in `backups/`, and `backups/` is ignored anyway — the point is that the repo root is clean)."
+				},
+				{
+					"id": "6af2fd97bffe15db2625175e",
+					"text": "The duplicate `backups/post-72-elementor-20261104-123149.json` is deleted."
+				},
+				{
+					"id": "6af2fd98959b34b7d91562b6",
+					"text": "The 13 `tmp-*` scratch files are deleted from the working tree."
+				},
+				{
+					"id": "6af2fd98c3cd933e00312973",
+					"text": "`scripts/backup-post.php` is fixed so it writes into `backups/` **regardless of the current working directory** — today it writes relative to the CWD, which is why the artefacts landed in the repo root. The fix is covered by running it once and showing that the files land in `backups/`."
+				},
+				{
+					"id": "6af2fd990a537f47ed840d07",
+					"text": "`git status --porcelain` is clean of artefacts after the cleanup — the report shows it before and after."
+				},
+				{
+					"id": "6af2fd9ac584e4b4ab2f3304",
+					"text": "The tracked changes are committed as **atomic commits**: the tooling changes (`tools/verify-doc.mjs`, `scripts/backup-post.php`, `scripts/probe-autosave-rows.php`) in one, the spec changes (`specs/elementor-blueprint.md`, `specs/constraints.md`, `specs/pm-protocol.md`, `specs/board-tasks.json`) in another, the new scripts (`scripts/de-landing-map.json` -> the map is JSON, so it belongs with the tooling) in a third."
+				},
+				{
+					"id": "6af2fd9a6412d9a306281f56",
+					"text": "Every commit message is UTF-8 **without BOM** and ends with `Co-Authored-By: Claude Code <noreply@anthropic.com>`."
+				},
+				{
+					"id": "6af2fd9b16ffc4c5ce2e89d5",
+					"text": "**No secret is committed** — no Trello key or token, no Elementor MCP `Authorization` header."
+				},
+				{
+					"id": "6af2fd9bebc031647045821a",
+					"text": "`git push` to `git@github-emifree-elementor:Emifree2026/elementor.git` succeeds and the report shows the push output and the resulting remote SHA."
+				},
+				{
+					"id": "6af2fd9cc049c3af103186b0",
+					"text": "`specs/constraints.md` §3.2 is refreshed with the **measured** depths from this cycle (hero 3, products 3, applications 3, technology 4, knowledge 5, contact 5; max container depth 5, max DOM depth 7) — the file still carries the 2026-11-04 numbers. The report names the command that produced each number."
+				}
+			]
+		}
+	}
+}
