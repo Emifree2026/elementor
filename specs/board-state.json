@@ -4,7 +4,7 @@
 		"shortLink": "n66ovi4D",
 		"name": "SHOP EMIFREE"
 	},
-	"seededAt": "2026-12-14T12:46:09.148Z",
+	"seededAt": "2026-12-14T12:51:45.722Z",
 	"labels": {
 		"Phase 2": "6af2fd550d8ad2a726b183f8",
 		"Phase 3": "6af2fd55725ad7652576d353",
@@ -16,14 +16,14 @@
 	},
 	"epic": {
 		"id": "6af2fd56af819756c78f8093",
-		"checklistId": "6b1fe4ebd7b5f4b8784ff565"
+		"checklistId": "6b1fe63a1c9eeb026e18c297"
 	},
 	"tasks": {
 		"0.1": {
 			"cardId": "6b1fcd5c27240521eebcaa6a",
 			"name": "[Phase 0.1] Environment as data — one resolver, no hardcoded paths or ports",
 			"list": "DONE",
-			"checklistId": "6b1fe4f1f1d55a167b839ade",
+			"checklistId": "6b1fe642e0fa479f96d41e47",
 			"items": [
 				{
 					"id": "6b1fcebc8c10e38b3f7f57f4",
@@ -55,7 +55,7 @@
 			"cardId": "6b1fcd6c583d4d93d990a41e",
 			"name": "[Phase 0.2] The drift gate — the classic theme is the spec, the pipeline is the transcription",
 			"list": "DONE",
-			"checklistId": "6b1fe4f33163bc5537d3179d",
+			"checklistId": "6b1fe644cf8307585d442f58",
 			"items": [
 				{
 					"id": "6b1fced04f16c95f07875fbd",
@@ -95,7 +95,7 @@
 			"cardId": "6b1fcd800850335bc7899976",
 			"name": "[Phase 0.3] Port the ~80 probes and the agent briefs off the hardcoded paths",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe4f5ed4e0428fcd1e3b8",
+			"checklistId": "6b1fe6465683ed6ce8c3bc15",
 			"items": [
 				{
 					"id": "6b1fe4f91a814095440bd63f",
@@ -139,7 +139,7 @@
 			"cardId": "6af2fd5e99422f1caff8f9dc",
 			"name": "[Phase 1.1] Restore ?quote= source-product attribution on the atomic form",
 			"list": "DONE",
-			"checklistId": "6b1fe50034eda9f013def3b0",
+			"checklistId": "6b1fe648b9d9d88e5ad62bcb",
 			"items": [
 				{
 					"id": "6af2fd602bddf932553980ef",
@@ -195,7 +195,7 @@
 			"cardId": "6af2fd66f0ca004aa52b739a",
 			"name": "[Phase 1.2] Close the German form's antispam gap (open relay on /de/)",
 			"list": "DONE",
-			"checklistId": "6b1fe502fc9f8b3d1c8bf3cd",
+			"checklistId": "6b1fe64ab9ad1f3287d75ad6",
 			"items": [
 				{
 					"id": "6af2fd6793b8cee974482ff5",
@@ -235,7 +235,7 @@
 			"cardId": "6af2fd6c353d968080260d75",
 			"name": "[Phase 1.3] Retire the ?emifree_bridge_test=1 debug endpoint",
 			"list": "IN PROGRESS",
-			"checklistId": "6b1fe504f8be105cd793ea73",
+			"checklistId": "6b1fe64c46b95d3d43884a9d",
 			"items": [
 				{
 					"id": "6af2fd6c43b4661fcde5dfb9",
@@ -291,7 +291,7 @@
 			"cardId": "6af2fd6fe7f78bc8452e4ff7",
 			"name": "[Phase 2.1] Load Inter + Roboto Mono on the classic pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe507ddae10c0cb3560ac",
+			"checklistId": "6b1fe64e3df5adf2d6164075",
 			"items": [
 				{
 					"id": "6af2fd70981ded1057235ab4",
@@ -339,7 +339,7 @@
 			"cardId": "6af2fd759abf79d5f4afef80",
 			"name": "[Phase 2.2] Accent word + placeholder colour, theme-side",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe509cc3a2dba081afd71",
+			"checklistId": "6b1fe64fc11070996ce0b2f0",
 			"items": [
 				{
 					"id": "6af2fd7654118ec74248d7bc",
@@ -391,7 +391,7 @@
 			"cardId": "6af41b27d07e747be412f4f7",
 			"name": "[Phase 2.3] Product gallery parity — hover magnify (D1) + thumbnail weight (D4)",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe50a0e0e87c1b44e8dd8",
+			"checklistId": "6b1fe6516da897f0addf8a15",
 			"items": [
 				{
 					"id": "6af41b28052f2b3293810ef7",
@@ -467,8 +467,12 @@
 			"cardId": "6b1fcdd8c9fc4c8026615aff",
 			"name": "[Phase 2.4] Reconcile the Technology section with the classic theme (the 2026-12-01 cut and the 2026-12-07 re-cut)",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe50ca706058010edc574",
+			"checklistId": "6b1fe6538bbb6cab6c3d804b",
 			"items": [
+				{
+					"id": "6b1fe6557b51b7363e48185c",
+					"text": "A **landing-section builder** exists in the repo — `pipeline/src/landing-sections.mjs` — modelled on `product-sections.mjs`, and it builds the Technology section in the classic theme's CURRENT shape. The landing page has no builder today: the six product documents have one, the landing sections were built by unversioned one-off scripts."
+				},
 				{
 					"id": "6b1fcef117b6082106e194c5",
 					"text": "`pipeline/src/content.mjs`'s technology section matches the classic theme's CURRENT shape — the removed panels, the bullet lists, the subtitle and the description are gone; `claim`, `logo`, `logo_alt`, `logo_height` and `card_image` are present."
@@ -486,16 +490,28 @@
 					"text": "The two images that survived the cut (`Step3_clean.webp` and the EARIA spiked-blade photograph) are the ones referenced, with their intrinsic dimensions used for the lazy-load box."
 				},
 				{
+					"id": "6b1fe6557e24b5abe4828229",
+					"text": "The **tab widget and the step panels are gone** from the document. The live section currently holds `panel-eco-tabs` / `panel-earia-tabs` with three step panels each; the new shape is two selector cards. Leaving the tabs in place would ship a design the site dropped in December."
+				},
+				{
+					"id": "6b1fe6566be20c97605f7f7d",
+					"text": "The **AI badge rides on the card image**, as the classic theme does — `emifree_ai_disclosure_badge()` is called from the classic template next to the image. On the Elementor side the badge needs its own treatment (see card 2.5); this card must not silently drop it."
+				},
+				{
+					"id": "6b1fe657fcf42ee3c737eea6",
+					"text": "The CTA block at the bottom of the section (\"Not sure which filtration technology fits your application?\" + \"Get free expert recommendation\") is carried over — the classic still has it."
+				},
+				{
 					"id": "6b1fcef36c9ef7d3642c66bc",
 					"text": "`node tools/drift-gate.mjs` reports no drift in the `technology` section."
 				},
 				{
-					"id": "6b1fcef483d7333829ca3502",
-					"text": "The landing document (post 72) and the German one (post 135) are rebuilt and republished, and `node tools/verify-doc.mjs` is clean on both."
+					"id": "6b1fe65736b8d1ff691ad3ac",
+					"text": "The landing document (post 72) and the German one (post 135) are rebuilt and republished through the three-step apply protocol, and `node tools/verify-doc.mjs` is clean on both."
 				},
 				{
-					"id": "6b1fcef5ed8e8ea631748d39",
-					"text": "No Elementor document is edited by hand — the change goes through the pipeline and the three-step apply protocol."
+					"id": "6b1fe658a81969d5f1aa1d8f",
+					"text": "No Elementor document is edited by hand — the change goes through the builder and the three-step apply protocol."
 				},
 				{
 					"id": "6b1fcef5294951fe2cba3573",
@@ -511,7 +527,7 @@
 			"cardId": "6b1fcdde5cf069ce47414c22",
 			"name": "[Phase 2.5] The AI-disclosure badge — an asset-parity check, and a decision for the Elementor pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe50d8aa2b8fc786242d2",
+			"checklistId": "6b1fe65995da4f5f63c3bb3f",
 			"items": [
 				{
 					"id": "6b1fcef8e03c90e123d4daff",
@@ -555,7 +571,7 @@
 			"cardId": "6b1fcde784f0d6e3ae0b293d",
 			"name": "[Phase 2.6] The Spanish tree — the third language, with no pipeline content at all",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe50f2e9150f8cdfbd540",
+			"checklistId": "6b1fe65ad74c452601431dab",
 			"items": [
 				{
 					"id": "6b1fcf00b72a0d173b673895",
@@ -603,7 +619,7 @@
 			"cardId": "6af2fd7a7ad6da10f0a92363",
 			"name": "[Phase 3.1] Rewrite blueprint 7.1-7.4 against the live Knowledge tree",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe5111a2bdf3ed4e51eab",
+			"checklistId": "6b1fe65c7ae4cbd0266a1305",
 			"items": [
 				{
 					"id": "6af2fd7b91b6c57407a2d9a9",
@@ -651,7 +667,7 @@
 			"cardId": "6af2fd7f58755cffbd0467fe",
 			"name": "[Phase 3.2] Fix blueprint 10.4 + retire flags 10, 17, 18, 19",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe512666006503f4617a8",
+			"checklistId": "6b1fe65e990727ec857d57ae",
 			"items": [
 				{
 					"id": "6af2fd80187c129cec96097c",
@@ -703,7 +719,7 @@
 			"cardId": "6af2fd846f17ac8236ba9be8",
 			"name": "[Phase 3.3] Write the \"editor changed only the German page\" explainer + the no-plugin decision",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe514a7bf93af71f068b0",
+			"checklistId": "6b1fe65f0284289373424e20",
 			"items": [
 				{
 					"id": "6af2fd8590240ede3e085e42",
@@ -759,7 +775,7 @@
 			"cardId": "6af2fd8b7e862d4fe336b1cc",
 			"name": "[Phase 3.4] Write the idea-refine one-pager",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe5157d8686909b11157c",
+			"checklistId": "6b1fe6619a88045b684365ee",
 			"items": [
 				{
 					"id": "6af2fd8c0e4109326819a57d",
@@ -807,7 +823,7 @@
 			"cardId": "6af2fd9006413af1fcbf62ca",
 			"name": "[Phase 4.1] Theme repo: verify the diff, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe51735503d86d1bbf570",
+			"checklistId": "6b1fe662a4df4ba256d5a591",
 			"items": [
 				{
 					"id": "6af2fd91ec9534fe2fc42f3b",
@@ -859,7 +875,7 @@
 			"cardId": "6af2fd950e97af3f6ecf4a0a",
 			"name": "[Phase 4.2] Dev repo: gitignore the backups, drop the scratch files, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fe518f9511e06157f0c1d",
+			"checklistId": "6b1fe664eb6fdc65be5dc337",
 			"items": [
 				{
 					"id": "6af2fd966f4b57b3ba61373f",
