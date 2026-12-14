@@ -4,25 +4,142 @@
 		"shortLink": "n66ovi4D",
 		"name": "SHOP EMIFREE"
 	},
-	"seededAt": "2026-11-11T08:09:03.096Z",
+	"seededAt": "2026-12-14T11:15:42.753Z",
 	"labels": {
-		"Phase 3": "6af2fd55725ad7652576d353",
 		"Phase 2": "6af2fd550d8ad2a726b183f8",
+		"Phase 3": "6af2fd55725ad7652576d353",
 		"Phase 1": "6af2fd54de14f5474aa7dc71",
 		"Phase 4": "6af2fd558dc0f476b1367ac9",
 		"security": "6af2fd55c33de26b0ca771c3",
+		"Phase 0": "6b1fccdc7ae4cbd02640b51d",
 		"": "6aeb0306635af2da9d8595d1"
 	},
 	"epic": {
 		"id": "6af2fd56af819756c78f8093",
-		"checklistId": "6af42289e9ca58766736dff1"
+		"checklistId": "6b1fcfb983e37bee64241e8b"
 	},
 	"tasks": {
+		"0.1": {
+			"cardId": "6b1fcd5c27240521eebcaa6a",
+			"name": "[Phase 0.1] Environment as data — one resolver, no hardcoded paths or ports",
+			"list": "DONE",
+			"checklistId": "6b1fcfbfe06a82240c8183d4",
+			"items": [
+				{
+					"id": "6b1fcebc8c10e38b3f7f57f4",
+					"text": "`specs/environment.json` names every site the project uses, with its role, path, domain, git repo and expected plugins. The port and the php.ini path are NOT stored there — they are resolved at runtime, because Local reassigns them."
+				},
+				{
+					"id": "6b1fcea98854bbf066417506",
+					"text": "`tools/resolve-env.mjs` resolves a logical site name to its live nginx port, MySQL port and php.ini by reading Local's registry and the run directory's configs. Nothing is hardcoded."
+				},
+				{
+					"id": "6b1fceabbc619ff17c0d2de9",
+					"text": "`node tools/resolve-env.mjs --check` reports each site's health and exits non-zero when a site is down."
+				},
+				{
+					"id": "6b1fcead31176d93a5212a38",
+					"text": "`tools/wp-env.php` resolves and boots a site from PHP, applying the live port BEFORE WordPress connects."
+				},
+				{
+					"id": "6b1fceb02e7da16401e0000f",
+					"text": "The error taxonomy is enforced: an environment failure (site stopped, plugin missing, port unresolved) exits **2** with an explicit `[ENV ERROR] … this is NOT a content failure` message; a content assertion exits **1**; a pass exits **0**."
+				},
+				{
+					"id": "6b1fceb26dfbbcbacefb3bd0",
+					"text": "A stopped site fails as an environment error — NOT as WordPress's own \"Error establishing a database connection\" page, which exits **0** and reads like a successful run that happened to print an error."
+				}
+			]
+		},
+		"0.2": {
+			"cardId": "6b1fcd6c583d4d93d990a41e",
+			"name": "[Phase 0.2] The drift gate — the classic theme is the spec, the pipeline is the transcription",
+			"list": "DONE",
+			"checklistId": "6b1fcfc2f54bad2b063e44a5",
+			"items": [
+				{
+					"id": "6b1fced04f16c95f07875fbd",
+					"text": "`scripts/dump-classic-content.php` reads the classic theme's OWN data functions and section templates and emits them as normalized JSON. It stubs the handful of WordPress functions they call, so it runs even when the classic site is stopped."
+				},
+				{
+					"id": "6b1fced05ed99e5d9d1bb119",
+					"text": "`pipeline/src/comparable.mjs` emits the same shape from the transcribed content. Both sides share ONE normalizer — different filters would make every difference a false positive."
+				},
+				{
+					"id": "6b1fced1a07b02e3d4def42c",
+					"text": "The comparison is by CONTAINMENT, not equality: the classic wraps copy across source lines while the pipeline holds whole sentences, and the pipeline splits the accent word out of a heading while the classic does not."
+				},
+				{
+					"id": "6b1fced2b92d065dc126dbd5",
+					"text": "The gate is scoped per language, because the classic serves three and the pipeline's landing copy is EN with the German page carried by `specs/de-landing-map.json`."
+				},
+				{
+					"id": "6b1fced2a8ac7c7956b4eb33",
+					"text": "`node tools/drift-gate.mjs` exits 1 on drift, `--report` always exits 0, `--json` is machine-readable."
+				},
+				{
+					"id": "6b1fced3f3850589da6cdb36",
+					"text": "The gate is deterministic — two runs produce identical output."
+				},
+				{
+					"id": "6b1fced3026c57e6000f8e1b",
+					"text": "**The gate catches the three known drifts:** the 2026-12-01 Technology cut, the 2026-12-07 card re-cut, and the absent Spanish tree."
+				},
+				{
+					"id": "6b1fced4298ac14fb45837b4",
+					"text": "The AI-disclosure badge is **not** claimed by the string gate — it is a runtime PHP function (`emifree_ai_disclosure_badge()`), not copy. It needs its own asset-parity check (card 2.5)."
+				}
+			]
+		},
+		"0.3": {
+			"cardId": "6b1fcd800850335bc7899976",
+			"name": "[Phase 0.3] Port the ~80 probes and the agent briefs off the hardcoded paths",
+			"list": "ASSIGNED",
+			"checklistId": "6b1fcfc3e865b972bc4b70ef",
+			"items": [
+				{
+					"id": "6b1fced64906cb0040bd9291",
+					"text": "Every probe in `scripts/` boots through `emifree_wp_boot( <logical site> )` from `tools/wp-env.php` instead of requiring a hardcoded `wp-load.php`. No probe hardcodes a site path."
+				},
+				{
+					"id": "6b1fced635380ec4580c152c",
+					"text": "No probe hardcodes a MySQL port. `tools/php-guard.ini` no longer pins `mysqli.default_port`."
+				},
+				{
+					"id": "6b1fced75e8df489b10b9d1f",
+					"text": "Each probe uses `emifree_assert()` / `emifree_result()` for content assertions and `emifree_expect_env()` for environment preconditions, so its exit code carries the distinction."
+				},
+				{
+					"id": "6b1fced80b98b3e83ec76f77",
+					"text": "Every probe that depends on a plugin checks that the plugin is ACTIVE before testing content, and reports a missing plugin as an environment error (exit 2)."
+				},
+				{
+					"id": "6b1fced8c1734c874d90bbcc",
+					"text": "`tools/verify-doc.mjs` and the pipeline tooling take the site as an argument or read `specs/environment.json`."
+				},
+				{
+					"id": "6b1fced96d86592850132a23",
+					"text": "`~/.claude/agents/phase-worker.md` and `~/.claude/agents/phase-reviewer.md` are updated to match `specs/worker-brief.md` and `specs/reviewer-brief.md` — the repo copies are the source of truth."
+				},
+				{
+					"id": "6b1fced9e74dddfebc37ddef",
+					"text": "A grep for the old hardcoded path across `scripts/`, `tools/` and the agent briefs returns nothing."
+				},
+				{
+					"id": "6b1fcedafc110932ed00d950",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfc53163bc5537be9230",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				}
+			]
+		},
 		"1.1": {
 			"cardId": "6af2fd5e99422f1caff8f9dc",
 			"name": "[Phase 1.1] Restore ?quote= source-product attribution on the atomic form",
 			"list": "DONE",
-			"checklistId": "6af4228dc656e7e09804f0d4",
+			"checklistId": "6b1fcfc7c1e6681aae09c019",
 			"items": [
 				{
 					"id": "6af2fd602bddf932553980ef",
@@ -78,7 +195,7 @@
 			"cardId": "6af2fd66f0ca004aa52b739a",
 			"name": "[Phase 1.2] Close the German form's antispam gap (open relay on /de/)",
 			"list": "DONE",
-			"checklistId": "6af4228ffbb9c215b5d5cd3b",
+			"checklistId": "6b1fcfcaafce44770dc539ae",
 			"items": [
 				{
 					"id": "6af2fd6793b8cee974482ff5",
@@ -118,7 +235,7 @@
 			"cardId": "6af2fd6c353d968080260d75",
 			"name": "[Phase 1.3] Retire the ?emifree_bridge_test=1 debug endpoint",
 			"list": "IN PROGRESS",
-			"checklistId": "6af42291e63c823e643c22a3",
+			"checklistId": "6b1fcfcb6d8659285014bd49",
 			"items": [
 				{
 					"id": "6af2fd6c43b4661fcde5dfb9",
@@ -129,8 +246,8 @@
 					"text": "The `[emifree_contact_form]` shortcode and everything else in the plugin keep working — only the debug endpoint is retired."
 				},
 				{
-					"id": "6af2fd6d65e873944531ae12",
-					"text": "A request to `/?emifree_bridge_test=1` no longer renders the test page: no response contains `<title>emifree-elementor-bridge test</title>` and none contains the standalone `do_shortcode( '[emifree_contact_form]' )` output. (Measured reality: today the bare URL 301-redirects to `/de/` — the theme's priority-5 `emifree_maybe_redirect_home_to_de()` runs before the plugin's priority-10 handler and `exit()`s — so \"falls through to the normal front page\" was never the actual behaviour. With the `emifree_lang=en` cookie the request now renders the ordinary front page; without it, it still 301s to `/de/`. Match the exact title tag: the 403 page's message contains the phrase \"the emifree-elementor-bridge test endpoint requires the manage_options capability\", so a bare grep on that phrase is a false positive.)"
+					"id": "6b1fcee2564744aebc50493c",
+					"text": "A request to `/?emifree_bridge_test=1` no longer renders the test page: no response contains `<title>emifree-elementor-bridge test</title>` and none contains the standalone `do_shortcode( '[emifree_contact_form]' )` output. (Measured reality: the bare URL 301-redirects to `/de/` — the theme's priority-5 `emifree_maybe_redirect_home_to_de()` runs before the plugin's priority-10 handler and `exit()`s — so \"falls through to the normal front page\" was never the actual behaviour. With the `emifree_lang=en` cookie the request now renders the ordinary front page; without it, it still 301s to `/de/`. Match the exact title tag: the 403 page's message contains the phrase \"the emifree-elementor-bridge test endpoint requires the manage_options capability\", so a bare grep on that phrase is a false positive.)"
 				},
 				{
 					"id": "6af2fd6ee198d66dd820f664",
@@ -143,6 +260,26 @@
 				{
 					"id": "6af2fd6f0ece342d7da3cbb6",
 					"text": "The card's own report states plainly that the plugin directory is **not tracked by git**, so this change does not appear in the Phase 4 commit — the Phase 4 reviewer must not look for it in the diff."
+				},
+				{
+					"id": "6b1fcee3bd182488545995bf",
+					"text": "**All four elementor-repo commits and all three theme-repo commits are PUSHED** to their remotes, and the pushed SHAs are in the report."
+				},
+				{
+					"id": "6b1fcee37ec606218a9e1d7f",
+					"text": "`front-page-elementor.php`, `inc/elementor-landing-docs.php`, `inc/elementor-product-docs.php` and `inc/translations.php` are **tracked** in the theme repo, and the Elementor wiring in `functions.php` is **committed**. A file the site needs but that lives only in a working tree is a defect: the next checkout destroys it."
+				},
+				{
+					"id": "6b1fcee4517f8a0be3e829db",
+					"text": "A worker report is written and committed: branch, commit SHAs, files, raw probe output, and the probe exit codes."
+				},
+				{
+					"id": "6b1fcee5b214472280ca68ef",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfcd546995251673ea1d",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -150,7 +287,7 @@
 			"cardId": "6af2fd6fe7f78bc8452e4ff7",
 			"name": "[Phase 2.1] Load Inter + Roboto Mono on the classic pages",
 			"list": "ASSIGNED",
-			"checklistId": "6af42292fb8404648dc15709",
+			"checklistId": "6b1fcfce1c8b2d8ac3d85ec3",
 			"items": [
 				{
 					"id": "6af2fd70981ded1057235ab4",
@@ -183,6 +320,14 @@
 				{
 					"id": "6af2fd74d38fb1a1476acbec",
 					"text": "The blueprint's §9.3 flag 17 is updated to closed, with the date and a pointer to the code that closes it."
+				},
+				{
+					"id": "6b1fcee8edc87b613054dbaa",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfd0b378fb46d162f229",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -190,7 +335,7 @@
 			"cardId": "6af2fd759abf79d5f4afef80",
 			"name": "[Phase 2.2] Accent word + placeholder colour, theme-side",
 			"list": "ASSIGNED",
-			"checklistId": "6af422942b398e5f88b77b53",
+			"checklistId": "6b1fcfd213fea40646db5a7f",
 			"items": [
 				{
 					"id": "6af2fd7654118ec74248d7bc",
@@ -227,6 +372,14 @@
 				{
 					"id": "6af2fd7a69ed203416614401",
 					"text": "The blueprint's §9.3 flag 18 is updated to closed, with the date and a pointer to the code that closes it, and the D-11 / D-12 deviation rows are updated to say the detail is now delivered theme-side."
+				},
+				{
+					"id": "6b1fceeae6adf6b1410c1451",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfd322eac711ef177f19",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -234,67 +387,211 @@
 			"cardId": "6af41b27d07e747be412f4f7",
 			"name": "[Phase 2.3] Product gallery parity — hover magnify (D1) + thumbnail weight (D4)",
 			"list": "ASSIGNED",
-			"checklistId": "6af42296c59794578bb3fff5",
+			"checklistId": "6b1fcfd5f4e54a3bc07ac5fb",
 			"items": [
 				{
 					"id": "6af41b28052f2b3293810ef7",
 					"text": "The PHP reference behaviour is captured in the branch **before** any document edit — main image, thumbnail strip, magnify panel, active-thumbnail state and transitions — recorded from `template-parts/page-products-*.php` and the `.emifree-zoom-panel` block in `assets/css/tailwind.src.css`, as a written reference note in the branch (not only a diff)."
 				},
 				{
-					"id": "6af41b2970b9b1677e78df7f",
-					"text": "The hover magnify works on the Elementor product pages: hovering the main image fades in a magnified panel **in the hero’s right column** (not a modal), at `lg+` only, with `background-size: 250%` and the background position tracking the cursor via `--emifree-mx` / `--emifree-my` — matching the PHP’s `.emifree-zoom-panel__bg`."
+					"id": "6b1fcfdc51523de78f7212de",
+					"text": "The hover magnify works on the Elementor product pages: hovering the main image fades in a magnified panel **in the hero's right column** (not a modal), at `lg+` only, with `background-size: 250%` and the background position tracking the cursor via `--emifree-mx` / `--emifree-my` — matching the PHP's `.emifree-zoom-panel__bg`."
 				},
 				{
-					"id": "6af41b2a71c38fb4876bde9d",
-					"text": "The magnify is hover-only, as in the PHP: the panel is revealed by the main image’s `mouseenter` and hidden on `mouseleave` (the PHP’s `.emifree-magnify-source--active` class), it does **not** appear when the cursor is over the thumbnail strip or the right column, and it has `pointer-events: none` so the cursor never sticks. Keyboard users do not reveal it."
+					"id": "6b1fcfdcc3dcd1b340382dcf",
+					"text": "The magnify is hover-only, as in the PHP: the panel is revealed by the main image's `mouseenter` and hidden on `mouseleave` (the PHP's `.emifree-magnify-source--active` class), it does **not** appear when the cursor is over the thumbnail strip or the right column, and it has `pointer-events: none` so the cursor never sticks. Keyboard users do not reveal it."
 				},
 				{
-					"id": "6af41b2ab37b9b517be4e5d6",
-					"text": "The hero’s title + CTA + intro fade to `opacity: 0` while the panel is up and fade back in when it leaves — the PHP’s `.emifree-zoom-text` behaviour."
+					"id": "6b1fcfdd71d249e04323bd02",
+					"text": "The hero's title + CTA + intro fade to `opacity: 0` while the panel is up and fade back in when it leaves — the PHP's `.emifree-zoom-text` behaviour."
 				},
 				{
-					"id": "6af41b2b9cf3607c82e07d9e",
-					"text": "Clicking a thumbnail re-seeds the magnify panel’s background image to that photo (the PHP swaps the zoom background on thumb click), so the magnified view always matches the selected photo."
+					"id": "6b1fcfddd041727b8e36a52c",
+					"text": "Clicking a thumbnail re-seeds the magnify panel's background image to that photo (the PHP swaps the zoom background on thumb click), so the magnified view always matches the selected photo."
 				},
 				{
-					"id": "6af41b2be076d81c6d5fa37f",
-					"text": "The active-thumbnail state matches the PHP: the selected thumb carries `aria-current` and the `is-active` ring; the rotator’s auto-advance and its pause-when-scrolled-out behaviour are unchanged."
+					"id": "6b1fcfde98e9fb25b913a161",
+					"text": "The active-thumbnail state matches the PHP: the selected thumb carries `aria-current` and the `is-active` ring; the rotator's auto-advance and its pause-when-scrolled-out behaviour are unchanged."
 				},
 				{
 					"id": "6af41b2cac13fa913cfeeb58",
 					"text": "**No Pro feature is used** — the magnify is implemented theme-side in `assets/js/sections/product-page.js` + `assets/css/product-elementor.css` (or a new theme stylesheet), and §13 records **no** Pro Lightbox entry. If the worker concludes a Pro feature is unavoidable, it stops and reports instead of shipping it."
 				},
 				{
-					"id": "6af41b2c14cd73f6ae000c99",
-					"text": "Two new stable cssids are added to the hero of all six product documents (44–49): one on the 2-column parent and one on the right column (proposed: `emifree-hero-grid`, `emifree-hero-side`), and **`specs/constraints.md` §7’s contract table is extended** to list them alongside `#emifree-gallery-main`, `img[id^=\"emifree-thumb-\"]` and `#emifree-back-to-top`."
+					"id": "6b1fcfdf7aa0bfa8fea511b1",
+					"text": "Two new stable cssids are added to the hero of all six product documents (44–49): one on the 2-column parent and one on the right column (proposed: `emifree-hero-grid`, `emifree-hero-side`), and **`specs/constraints.md` §7's contract table is extended** to list them alongside `#emifree-gallery-main`, `img[id^=\"emifree-thumb-\"]` and `#emifree-back-to-top`."
 				},
 				{
 					"id": "6af41b2d6978f20c0a7ac067",
 					"text": "**D4 is closed as an improvement beyond parity**, not as a parity fix: each thumbnail loads the registered `thumbnail` size (≈ 4–8 KB) instead of the full file, while the main-image swap still resolves the **full-size** URL for the clicked photo. The report states the measured before/after bytes."
 				},
 				{
-					"id": "6af41b2d09aaf5849dae0b45",
-					"text": "The full-size URL for the swap is still obtainable after the thumbnail size change — the current `emifreeFullUrl()` reads the largest `w` candidate from the thumb’s own `srcset`, which no longer exists once the thumb is a small size. The worker states which mechanism replaces it (e.g. the attachment id that the atomic `e-image` emits as its second `id` attribute, mapped to a full URL the theme prints)."
+					"id": "6b1fcfdf724666f15b21b416",
+					"text": "The full-size URL for the swap is still obtainable after the thumbnail size change — the current `emifreeFullUrl()` reads the largest `w` candidate from the thumb's own `srcset`, which no longer exists once the thumb is a small size. The worker states which mechanism replaces it (e.g. the attachment id that the atomic `e-image` emits as its second `id` attribute, mapped to a full URL the theme prints)."
 				},
 				{
-					"id": "6af41b2e4e3e9ea82b815e92",
-					"text": "`specs/constraints.md` §13 is rewritten for D1 and D4 — D1 moves from \"accepted deviation\" to \"closed in Phase 2.3, theme-side hover magnify\", D4 to \"closed in Phase 2.3, thumbnails at the registered thumbnail size (an improvement beyond the PHP reference, which loads the full file)\". The §13 preamble that says *\"Do not ‘fix’ one of these by editing the document\"* is amended so the spec and the card no longer contradict each other."
+					"id": "6b1fcfe04baee63793acbf1f",
+					"text": "`specs/constraints.md` §13 is rewritten for D1 and D4 — D1 moves from \"accepted deviation\" to \"closed in Phase 2.3, theme-side hover magnify\", D4 to \"closed in Phase 2.3, thumbnails at the registered thumbnail size (an improvement beyond the PHP reference, which loads the full file)\". The §13 preamble that says *\"Do not ‘fix' one of these by editing the document\"* is amended so the spec and the card no longer contradict each other."
 				},
 				{
 					"id": "6af41b2e1501021f15a7f0f1",
 					"text": "**Before/after exports of all six product documents (44–49) are committed to the dev repo** under `specs/snapshots/`, so the document half of this change is versioned, reviewable and recoverable. The exports are taken from the live documents, not reconstructed."
 				},
 				{
-					"id": "6af41b2f81b1d750825259f4",
-					"text": "The gallery is verified **without HTTP** — via the Elementor MCP `get-page-structure` for the tree and PHP-CLI probes for the rendered markup and attachment ids. The local preview is not fetched over HTTP. The magnify’s presence is asserted from the theme’s own enqueued JS/CSS and the documents’ cssids."
+					"id": "6b1fcfe0656d54d5ebd27e69",
+					"text": "The gallery is verified **without HTTP** — via the Elementor MCP `get-page-structure` for the tree and PHP-CLI probes for the rendered markup and attachment ids. The local preview is not fetched over HTTP. The magnify's presence is asserted from the theme's own enqueued JS/CSS and the documents' cssids."
 				},
 				{
-					"id": "6af41b30e2fbd77099769717",
-					"text": "The six product pages still render: each document’s element count and the hero’s 2-column structure are unchanged apart from the two new cssids, and the gallery’s photo mapping (main + 3 thumbs per document, matching the PHP gallery lists in `inc/products-page-helpers.php`) is unchanged."
+					"id": "6b1fcfe1ff03e5ff3d72b4c5",
+					"text": "The six product pages still render: each document's element count and the hero's 2-column structure are unchanged apart from the two new cssids, and the gallery's photo mapping (main + 3 thumbs per document, matching the PHP gallery lists in `inc/products-page-helpers.php`) is unchanged."
 				},
 				{
 					"id": "6af41b30a61f077e7cf266e6",
 					"text": "`npm run build` succeeds in the theme directory after any CSS edit, and the new CSS lands in `assets/css/main.css` (or in the separately enqueued `product-elementor.css`, if that is the cleaner route — say which)."
+				},
+				{
+					"id": "6b1fceee03a4efbfc24c95bb",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfe204f930e92194b7c7",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				}
+			]
+		},
+		"2.4": {
+			"cardId": "6b1fcdd8c9fc4c8026615aff",
+			"name": "[Phase 2.4] Reconcile the Technology section with the classic theme (the 2026-12-01 cut and the 2026-12-07 re-cut)",
+			"list": "ASSIGNED",
+			"checklistId": "6b1fcfe3c0d33cf389457eed",
+			"items": [
+				{
+					"id": "6b1fcef117b6082106e194c5",
+					"text": "`pipeline/src/content.mjs`'s technology section matches the classic theme's CURRENT shape — the removed panels, the bullet lists, the subtitle and the description are gone; `claim`, `logo`, `logo_alt`, `logo_height` and `card_image` are present."
+				},
+				{
+					"id": "6b1fcef26f1ceaec7809a082",
+					"text": "The accent word treatment is preserved: the classic still renders the title as \"Choose the Right <accent>Filtration Technology</accent> for Your Process\", and the pipeline must keep the same split so the accent survives the port."
+				},
+				{
+					"id": "6b1fcef223eb47e749348292",
+					"text": "Each technology card carries ONE image, with the correct alt text — the step images (`Step1.1`, `Step2.1`, `Step3_clean`, `Step4`) that the classic dropped on 2026-12-01 are not reintroduced."
+				},
+				{
+					"id": "6b1fcef38c93afba719ab9dd",
+					"text": "The two images that survived the cut (`Step3_clean.webp` and the EARIA spiked-blade photograph) are the ones referenced, with their intrinsic dimensions used for the lazy-load box."
+				},
+				{
+					"id": "6b1fcef36c9ef7d3642c66bc",
+					"text": "`node tools/drift-gate.mjs` reports no drift in the `technology` section."
+				},
+				{
+					"id": "6b1fcef483d7333829ca3502",
+					"text": "The landing document (post 72) and the German one (post 135) are rebuilt and republished, and `node tools/verify-doc.mjs` is clean on both."
+				},
+				{
+					"id": "6b1fcef5ed8e8ea631748d39",
+					"text": "No Elementor document is edited by hand — the change goes through the pipeline and the three-step apply protocol."
+				},
+				{
+					"id": "6b1fcef5294951fe2cba3573",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcef6a85df6b945965e6c",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				}
+			]
+		},
+		"2.5": {
+			"cardId": "6b1fcdde5cf069ce47414c22",
+			"name": "[Phase 2.5] The AI-disclosure badge — an asset-parity check, and a decision for the Elementor pages",
+			"list": "ASSIGNED",
+			"checklistId": "6b1fcfe5aedb4141cf90d08d",
+			"items": [
+				{
+					"id": "6b1fcef8e03c90e123d4daff",
+					"text": "The classic theme's `inc/ai-disclosure.php` and its CSS are ported into the Elementor line, and the registry it carries is checked against the classic registry — the set of AI-generated assets must match."
+				},
+				{
+					"id": "6b1fcef94e733ab87f086cbe",
+					"text": "A **separate asset-parity check** exists: for every asset in the classic registry, the Elementor document must carry the badge. It is NOT implemented as a string diff — the badge is markup around an image, not copy."
+				},
+				{
+					"id": "6b1fcefa4d3d775e33c7bfac",
+					"text": "The decision is recorded in `specs/constraints.md`: widget next to the image, or a theme-side render filter — with the reason. Both are acceptable; leaving it undecided is not."
+				},
+				{
+					"id": "6b1fcefa4e2d9f841c1ea8b0",
+					"text": "Whichever is chosen, the badge is **visibly present** on posts 72 and 135 — verified with a `cdp.js` box screenshot, not by reading the document JSON."
+				},
+				{
+					"id": "6b1fcefb6c13112623716ea0",
+					"text": "The badge is positioned per-surface from the measured artwork offset, as the classic theme does — not centred by guesswork."
+				},
+				{
+					"id": "6b1fcefb3bde1b769668ca98",
+					"text": "The AI-disclosure badge layer does not regress the classic theme's own badge rendering."
+				},
+				{
+					"id": "6b1fcefc5ffd614dc8e16407",
+					"text": "`node tools/drift-gate.mjs` reports no drift, and the new asset-parity check passes."
+				},
+				{
+					"id": "6b1fcefc75a5f53fd0351cfe",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcefd313156fdd821196e",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				}
+			]
+		},
+		"2.6": {
+			"cardId": "6b1fcde784f0d6e3ae0b293d",
+			"name": "[Phase 2.6] The Spanish tree — the third language, with no pipeline content at all",
+			"list": "ASSIGNED",
+			"checklistId": "6b1fcfe742b0eca48e499ea6",
+			"items": [
+				{
+					"id": "6b1fcf00b72a0d173b673895",
+					"text": "`pipeline/src/product-content-es.mjs` exists, with the Spanish product copy transcribed from the classic `page-products-*-es.php` templates and `inc/products-page-helpers.php` (the helpers take a language argument)."
+				},
+				{
+					"id": "6b1fcf006801422b3979058e",
+					"text": "A `specs/es-landing-map.json` exists for the Spanish landing page, mirroring `specs/de-landing-map.json` — the Spanish landing page is a copy map over the EN document, not a per-section module."
+				},
+				{
+					"id": "6b1fcf011768e3a053e741bb",
+					"text": "**The per-language section sets are verified before any Spanish document is built** — the EN and ES landing pages do not include the same sections, and the difference is recorded rather than assumed away."
+				},
+				{
+					"id": "6b1fcf01b27a396066e79761",
+					"text": "The Spanish landing document and the three Spanish product documents are built and published through the three-step apply protocol."
+				},
+				{
+					"id": "6b1fcf024c3e657ba5b2adee",
+					"text": "The count is right: the product matrix goes from 6 to **9** payloads, and the landing matrix from 2 to 3."
+				},
+				{
+					"id": "6b1fcf0249cd1e0347ad1fd6",
+					"text": "`node tools/drift-gate.mjs` reports no drift in the `landing-es` section or in any `products-*-es` section."
+				},
+				{
+					"id": "6b1fcf03d5101dc2e637a7e6",
+					"text": "`scripts/verify-de-twin.php` is generalised (or a sibling is added) so the Spanish document is checked against the English one the way the German twin is."
+				},
+				{
+					"id": "6b1fcf034448779be526697e",
+					"text": "The Spanish pages render, in all three languages, with the URL scheme the classic theme already uses."
+				},
+				{
+					"id": "6b1fcf04d04785a950b6108d",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcf04d839a47ac7d529aa",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -302,7 +599,7 @@
 			"cardId": "6af2fd7a7ad6da10f0a92363",
 			"name": "[Phase 3.1] Rewrite blueprint 7.1-7.4 against the live Knowledge tree",
 			"list": "ASSIGNED",
-			"checklistId": "6af42297d65803f10c26cdc6",
+			"checklistId": "6b1fcfe93356ac422c08bf46",
 			"items": [
 				{
 					"id": "6af2fd7b91b6c57407a2d9a9",
@@ -335,6 +632,14 @@
 				{
 					"id": "6af2fd7ffb5995ccf8d32ee9",
 					"text": "No Elementor document is modified by this task."
+				},
+				{
+					"id": "6b1fcf076a8c3150eb64a4aa",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfea5ab10d55bbccd055",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -342,7 +647,7 @@
 			"cardId": "6af2fd7f58755cffbd0467fe",
 			"name": "[Phase 3.2] Fix blueprint 10.4 + retire flags 10, 17, 18, 19",
 			"list": "ASSIGNED",
-			"checklistId": "6af4229988d72a8369d91afa",
+			"checklistId": "6b1fcfec055722568b64285a",
 			"items": [
 				{
 					"id": "6af2fd80187c129cec96097c",
@@ -379,6 +684,14 @@
 				{
 					"id": "6af2fd8468ef0cf69db10b98",
 					"text": "No Elementor document is modified by this task."
+				},
+				{
+					"id": "6b1fcf0a90ad16b76b94ce7f",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfed8e9f5451bbd1f899",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -386,7 +699,7 @@
 			"cardId": "6af2fd846f17ac8236ba9be8",
 			"name": "[Phase 3.3] Write the \"editor changed only the German page\" explainer + the no-plugin decision",
 			"list": "ASSIGNED",
-			"checklistId": "6af4229b2ce061df37c6d6d4",
+			"checklistId": "6b1fcfeebd59baf5d1bb1853",
 			"items": [
 				{
 					"id": "6af2fd8590240ede3e085e42",
@@ -427,6 +740,14 @@
 				{
 					"id": "6af2fd8b3933b832d74e7877",
 					"text": "Both documents contain no secret, no credential and no absolute path that would be meaningless on another machine (relative paths only)."
+				},
+				{
+					"id": "6b1fcf0d7f8086e8f0c5d4e1",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcfef103d6bfef3045bd8",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -434,7 +755,7 @@
 			"cardId": "6af2fd8b7e862d4fe336b1cc",
 			"name": "[Phase 3.4] Write the idea-refine one-pager",
 			"list": "ASSIGNED",
-			"checklistId": "6af4229caca263103516dc44",
+			"checklistId": "6b1fcff138d8f601b550d5cc",
 			"items": [
 				{
 					"id": "6af2fd8c0e4109326819a57d",
@@ -467,6 +788,14 @@
 				{
 					"id": "6af2fd905425608a180ef82f",
 					"text": "The document is Markdown, self-contained, and contains no secret and no machine-specific absolute path."
+				},
+				{
+					"id": "6b1fcf0f4c8cd93bf977c560",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcff2bb1fcb94436a1cf2",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -474,7 +803,7 @@
 			"cardId": "6af2fd9006413af1fcbf62ca",
 			"name": "[Phase 4.1] Theme repo: verify the diff, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6af4229e56cc7b051f2b0efc",
+			"checklistId": "6b1fcff432c546c7f95bb0a1",
 			"items": [
 				{
 					"id": "6af2fd91ec9534fe2fc42f3b",
@@ -511,6 +840,14 @@
 				{
 					"id": "6af422779017babce50acfa4",
 					"text": "The report also states plainly that the **mu-plugin layer** — the 16 files in `wp-content/mu-plugins/` — is not tracked by git (`.gitignore` line for `/wp-content/mu-plugins/`) and does **not** travel with the theme ZIP. It holds the hero logo marquee (`emifree-logo-ticker.php`, which also carries the `.e-background-video` hero-video CSS fix and the slow-mo video JS) plus the local diagnostic helpers. The report lists the **manual production steps** explicitly: `wp-content/mu-plugins/` (16 files), `wp-content/plugins/emifree-elementor-bridge/` (Phase 1.3 changed it — a live-site change, not a commit) and the root `.htaccess` (the PHP-exec deny, from the 2026-10-08 hardening) are all outside the theme folder and must be deployed by hand. The handover doc carries the same list."
+				},
+				{
+					"id": "6b1fcf129ecc427ace9aa1e2",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcff5d8ce60da878efc72",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		},
@@ -518,7 +855,7 @@
 			"cardId": "6af2fd950e97af3f6ecf4a0a",
 			"name": "[Phase 4.2] Dev repo: gitignore the backups, drop the scratch files, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6af4229fc6edbe51acafa48c",
+			"checklistId": "6b1fcff6b8612be6ad1b6212",
 			"items": [
 				{
 					"id": "6af2fd966f4b57b3ba61373f",
@@ -563,6 +900,14 @@
 				{
 					"id": "6af2fd9cc049c3af103186b0",
 					"text": "`specs/constraints.md` §3.2 is refreshed with the **measured** depths from this cycle (hero 3, products 3, applications 3, technology 4, knowledge 5, contact 5; max container depth 5, max DOM depth 7) — the file still carries the 2026-11-04 numbers. The report names the command that produced each number."
+				},
+				{
+					"id": "6b1fcf158d912a7c1fa6fc48",
+					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+				},
+				{
+					"id": "6b1fcff8776184a4566c1c83",
+					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 				}
 			]
 		}

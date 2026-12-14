@@ -99,7 +99,7 @@
 				"`~/.claude/agents/phase-worker.md` and `~/.claude/agents/phase-reviewer.md` are updated to match `specs/worker-brief.md` and `specs/reviewer-brief.md` — the repo copies are the source of truth.",
 				"A grep for the old hardcoded path across `scripts/`, `tools/` and the agent briefs returns nothing.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/0-3-probe-migration",
 			"mergeTarget": "main"
@@ -165,7 +165,7 @@
 				"`front-page-elementor.php`, `inc/elementor-landing-docs.php`, `inc/elementor-product-docs.php` and `inc/translations.php` are **tracked** in the theme repo, and the Elementor wiring in `functions.php` is **committed**. A file the site needs but that lives only in a working tree is a defect: the next checkout destroys it.",
 				"A worker report is written and committed: branch, commit SHAs, files, raw probe output, and the probe exit codes.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/1-3-retire-bridge-test"
 		},
@@ -186,7 +186,7 @@
 				"`npm run build` succeeds in the theme directory after the edit.",
 				"The blueprint's §9.3 flag 17 is updated to closed, with the date and a pointer to the code that closes it.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/2-1-fonts-classic-pages"
 		},
@@ -208,7 +208,7 @@
 				"`npm run build` succeeds in the theme directory after the edit, and the new CSS lands in `assets/css/main.css` (or a separately enqueued stylesheet, if that is the cleaner route — say which in the report).",
 				"The blueprint's §9.3 flag 18 is updated to closed, with the date and a pointer to the code that closes it, and the D-11 / D-12 deviation rows are updated to say the detail is now delivered theme-side.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/2-2-accent-placeholder"
 		},
@@ -222,22 +222,22 @@
 			"description": "**Repo:** theme (JS/CSS) + dev repo (`specs/constraints.md`, `specs/snapshots/`) + the Elementor documents 44–49 (database).\n**Branches off:** `main` (dev) and `version_oct_2026` (theme).\n\nThe six product documents (44/45 mechanical, 46/47 electrostatic, 48/49 dust) carry a hand-built gallery: atomic image widgets plus the rotator in `assets/js/sections/product-page.js` and `assets/css/product-elementor.css`, keyed to the contract in `specs/constraints.md` §7. Two deviations are logged in §13 — **D1** (the hover magnify panel was lost in the port) and **D4** (the thumbnails pull the full-size file).\n\n**The reference is the PHP template, and it is intact.** `template-parts/page-products-{mechanical,electrostatic,dust}[-de].php` still carry the whole gallery, and emifree.com serves the same markup and the same photo filenames (`fotom1-gallery.webp` / `fotom5-gallery.webp` / `fotom6-gallery.webp`, \"Magnified view\" label present) — the local template is a faithful copy of production. The local routes resolve to Elementor, so capture the PHP behaviour from the template **before** touching the documents.\n\n**D1 is a hover magnifier, not a lightbox.** The PHP magnify is an Amazon-style hover magnifier in the hero's right column, *not* a click-to-open modal:\n- `.emifree-magnify-source` — the hero's 2-column grid (the hover source)\n- `.emifree-magnify-source--active` — toggled by JS on the main image's `mouseenter` / `mouseleave`\n- `.emifree-zoom-panel` — `position:absolute; inset:0` overlay inside the hero's right column\n- `.emifree-zoom-panel__bg` — `background-size: 250%`, `background-position: var(--emifree-mx) var(--emifree-my)`\n- `.emifree-zoom-text` — the title + CTA + intro, faded to `opacity: 0` while the panel is up\n- `lg+` only; `pointer-events: none`; the panel's background-image is re-seeded when a different thumb is clicked\n\n**Elementor Pro Lightbox is not the answer** — a click-to-open full-screen modal is a different interaction from the PHP's hover magnifier, so using it would *not* be parity. §13 D1 already reached the same conclusion: *\"A lightbox, if it is wanted, is a theme-level feature, not a document-level one.\"* Implement the magnify theme-side — **no Pro feature, no new paid plugin**.\n\n**D4 is not a parity gap — the PHP pulls the same bytes.** The PHP thumbnail strip is a plain `<img src=\"…/fotom1-gallery.webp\">` with no `srcset` and no `sizes`, so it also downloads the full file: mechanical 46.1 / 47.6 / 59.0 KB, electrostatic 54.8 / 155.8 / 27.4 KB, dust 81–107 KB. The WordPress attachments are the same files (att 189 = `fotom1-gallery.webp`, 46.1 KB; att 199 = `fotoe1.webp`, 54.8 KB; …). **The port is already at parity here.** Closing D4 is therefore an *improvement beyond parity* (thumbnails at the registered `thumbnail` size, ≈ 4–8 KB), not a parity fix — say so in the report and in §13, so nobody later reads it as the reference having changed.\n\n**The magnify needs two hooks the §7 contract does not have yet.** Post 46's hero tree is `emifree-hero` → three children, the third of which is the 2-column parent: `C` → `C1` (logo + `emifree-gallery-main` + the three `emifree-thumb-*`) and `C2` (title + CTA + intro). `C1` and `C2` **do** share a parent, so the geometry is reproducible — but none of `C`, `C1` or `C2` carries a `_cssid`. The theme cannot find the 2-column parent or the right column from the current contract. The card therefore requires stable cssids on `C` and `C2` and an extension of the §7 contract table.\n\n**Versioning gap.** `specs/snapshots/` holds exports for posts 72 and 135 only — **nothing for 44–49**. Any document edit for those six posts is currently unrecoverable and unreviewable. Before/after exports of all six documents are part of this card's deliverable.",
 			"criteria": [
 				"The PHP reference behaviour is captured in the branch **before** any document edit — main image, thumbnail strip, magnify panel, active-thumbnail state and transitions — recorded from `template-parts/page-products-*.php` and the `.emifree-zoom-panel` block in `assets/css/tailwind.src.css`, as a written reference note in the branch (not only a diff).",
-				"The hover magnify works on the Elementor product pages: hovering the main image fades in a magnified panel **in the hero’s right column** (not a modal), at `lg+` only, with `background-size: 250%` and the background position tracking the cursor via `--emifree-mx` / `--emifree-my` — matching the PHP’s `.emifree-zoom-panel__bg`.",
-				"The magnify is hover-only, as in the PHP: the panel is revealed by the main image’s `mouseenter` and hidden on `mouseleave` (the PHP’s `.emifree-magnify-source--active` class), it does **not** appear when the cursor is over the thumbnail strip or the right column, and it has `pointer-events: none` so the cursor never sticks. Keyboard users do not reveal it.",
-				"The hero’s title + CTA + intro fade to `opacity: 0` while the panel is up and fade back in when it leaves — the PHP’s `.emifree-zoom-text` behaviour.",
-				"Clicking a thumbnail re-seeds the magnify panel’s background image to that photo (the PHP swaps the zoom background on thumb click), so the magnified view always matches the selected photo.",
-				"The active-thumbnail state matches the PHP: the selected thumb carries `aria-current` and the `is-active` ring; the rotator’s auto-advance and its pause-when-scrolled-out behaviour are unchanged.",
+				"The hover magnify works on the Elementor product pages: hovering the main image fades in a magnified panel **in the hero's right column** (not a modal), at `lg+` only, with `background-size: 250%` and the background position tracking the cursor via `--emifree-mx` / `--emifree-my` — matching the PHP's `.emifree-zoom-panel__bg`.",
+				"The magnify is hover-only, as in the PHP: the panel is revealed by the main image's `mouseenter` and hidden on `mouseleave` (the PHP's `.emifree-magnify-source--active` class), it does **not** appear when the cursor is over the thumbnail strip or the right column, and it has `pointer-events: none` so the cursor never sticks. Keyboard users do not reveal it.",
+				"The hero's title + CTA + intro fade to `opacity: 0` while the panel is up and fade back in when it leaves — the PHP's `.emifree-zoom-text` behaviour.",
+				"Clicking a thumbnail re-seeds the magnify panel's background image to that photo (the PHP swaps the zoom background on thumb click), so the magnified view always matches the selected photo.",
+				"The active-thumbnail state matches the PHP: the selected thumb carries `aria-current` and the `is-active` ring; the rotator's auto-advance and its pause-when-scrolled-out behaviour are unchanged.",
 				"**No Pro feature is used** — the magnify is implemented theme-side in `assets/js/sections/product-page.js` + `assets/css/product-elementor.css` (or a new theme stylesheet), and §13 records **no** Pro Lightbox entry. If the worker concludes a Pro feature is unavoidable, it stops and reports instead of shipping it.",
-				"Two new stable cssids are added to the hero of all six product documents (44–49): one on the 2-column parent and one on the right column (proposed: `emifree-hero-grid`, `emifree-hero-side`), and **`specs/constraints.md` §7’s contract table is extended** to list them alongside `#emifree-gallery-main`, `img[id^=\"emifree-thumb-\"]` and `#emifree-back-to-top`.",
+				"Two new stable cssids are added to the hero of all six product documents (44–49): one on the 2-column parent and one on the right column (proposed: `emifree-hero-grid`, `emifree-hero-side`), and **`specs/constraints.md` §7's contract table is extended** to list them alongside `#emifree-gallery-main`, `img[id^=\"emifree-thumb-\"]` and `#emifree-back-to-top`.",
 				"**D4 is closed as an improvement beyond parity**, not as a parity fix: each thumbnail loads the registered `thumbnail` size (≈ 4–8 KB) instead of the full file, while the main-image swap still resolves the **full-size** URL for the clicked photo. The report states the measured before/after bytes.",
-				"The full-size URL for the swap is still obtainable after the thumbnail size change — the current `emifreeFullUrl()` reads the largest `w` candidate from the thumb’s own `srcset`, which no longer exists once the thumb is a small size. The worker states which mechanism replaces it (e.g. the attachment id that the atomic `e-image` emits as its second `id` attribute, mapped to a full URL the theme prints).",
-				"`specs/constraints.md` §13 is rewritten for D1 and D4 — D1 moves from \"accepted deviation\" to \"closed in Phase 2.3, theme-side hover magnify\", D4 to \"closed in Phase 2.3, thumbnails at the registered thumbnail size (an improvement beyond the PHP reference, which loads the full file)\". The §13 preamble that says *\"Do not ‘fix’ one of these by editing the document\"* is amended so the spec and the card no longer contradict each other.",
+				"The full-size URL for the swap is still obtainable after the thumbnail size change — the current `emifreeFullUrl()` reads the largest `w` candidate from the thumb's own `srcset`, which no longer exists once the thumb is a small size. The worker states which mechanism replaces it (e.g. the attachment id that the atomic `e-image` emits as its second `id` attribute, mapped to a full URL the theme prints).",
+				"`specs/constraints.md` §13 is rewritten for D1 and D4 — D1 moves from \"accepted deviation\" to \"closed in Phase 2.3, theme-side hover magnify\", D4 to \"closed in Phase 2.3, thumbnails at the registered thumbnail size (an improvement beyond the PHP reference, which loads the full file)\". The §13 preamble that says *\"Do not ‘fix' one of these by editing the document\"* is amended so the spec and the card no longer contradict each other.",
 				"**Before/after exports of all six product documents (44–49) are committed to the dev repo** under `specs/snapshots/`, so the document half of this change is versioned, reviewable and recoverable. The exports are taken from the live documents, not reconstructed.",
-				"The gallery is verified **without HTTP** — via the Elementor MCP `get-page-structure` for the tree and PHP-CLI probes for the rendered markup and attachment ids. The local preview is not fetched over HTTP. The magnify’s presence is asserted from the theme’s own enqueued JS/CSS and the documents’ cssids.",
-				"The six product pages still render: each document’s element count and the hero’s 2-column structure are unchanged apart from the two new cssids, and the gallery’s photo mapping (main + 3 thumbs per document, matching the PHP gallery lists in `inc/products-page-helpers.php`) is unchanged.",
+				"The gallery is verified **without HTTP** — via the Elementor MCP `get-page-structure` for the tree and PHP-CLI probes for the rendered markup and attachment ids. The local preview is not fetched over HTTP. The magnify's presence is asserted from the theme's own enqueued JS/CSS and the documents' cssids.",
+				"The six product pages still render: each document's element count and the hero's 2-column structure are unchanged apart from the two new cssids, and the gallery's photo mapping (main + 3 thumbs per document, matching the PHP gallery lists in `inc/products-page-helpers.php`) is unchanged.",
 				"`npm run build` succeeds in the theme directory after any CSS edit, and the new CSS lands in `assets/css/main.css` (or in the separately enqueued `product-elementor.css`, if that is the cleaner route — say which).",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			]
 		},
 		{
@@ -256,8 +256,7 @@
 				"The landing document (post 72) and the German one (post 135) are rebuilt and republished, and `node tools/verify-doc.mjs` is clean on both.",
 				"No Elementor document is edited by hand — the change goes through the pipeline and the three-step apply protocol.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/2-4-technology-delta",
 			"mergeTarget": "main"
@@ -278,8 +277,7 @@
 				"The AI-disclosure badge layer does not regress the classic theme's own badge rendering.",
 				"`node tools/drift-gate.mjs` reports no drift, and the new asset-parity check passes.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/2-5-ai-badge-parity",
 			"mergeTarget": "main"
@@ -301,8 +299,7 @@
 				"`scripts/verify-de-twin.php` is generalised (or a sibling is added) so the Spanish document is checked against the English one the way the German twin is.",
 				"The Spanish pages render, in all three languages, with the URL scheme the classic theme already uses.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/2-6-spanish-tree",
 			"mergeTarget": "main"
@@ -324,7 +321,7 @@
 				"The blueprint's own consistency is checked: if the old `knowledge-tools-button` / `knowledge-tab-*` / `knowledge-feature` / `knowledge-archive` names appear anywhere else in the blueprint (other sections, the §10.4 checklist, the deviation register), those references are updated too.",
 				"No Elementor document is modified by this task.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/3-1-blueprint-knowledge"
 		},
@@ -346,7 +343,7 @@
 				"The report states the measured numbers it wrote down, with the command that produced them.",
 				"No Elementor document is modified by this task.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/3-2-blueprint-flags"
 		},
@@ -369,7 +366,7 @@
 				"Both documents are cross-linked from the blueprint (§9.2 / §9.3 area) so they are findable from the spec that describes the architecture.",
 				"Both documents contain no secret, no credential and no absolute path that would be meaningless on another machine (relative paths only).",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/3-3-editor-explainer"
 		},
@@ -390,7 +387,7 @@
 				"The Open Questions section carries the genuinely open ones (the catalogue PDFs that do not exist on disk; the inquiry modal that was never built; the blue selected-state fill that only the editor can set).",
 				"The document is Markdown, self-contained, and contains no secret and no machine-specific absolute path.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/3-4-idea-refine"
 		},
@@ -412,7 +409,7 @@
 				"The report states plainly that the `emifree-elementor-bridge` plugin directory is **not tracked by git**, so Phase 1.3's change to it is a live-site change and is NOT part of this commit.",
 				"The report also states plainly that the **mu-plugin layer** — the 16 files in `wp-content/mu-plugins/` — is not tracked by git (`.gitignore` line for `/wp-content/mu-plugins/`) and does **not** travel with the theme ZIP. It holds the hero logo marquee (`emifree-logo-ticker.php`, which also carries the `.e-background-video` hero-video CSS fix and the slow-mo video JS) plus the local diagnostic helpers. The report lists the **manual production steps** explicitly: `wp-content/mu-plugins/` (16 files), `wp-content/plugins/emifree-elementor-bridge/` (Phase 1.3 changed it — a live-site change, not a commit) and the root `.htaccess` (the PHP-exec deny, from the 2026-10-08 hardening) are all outside the theme folder and must be deployed by hand. The handover doc carries the same list.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/4-1-theme-commit-push",
 			"mergeTarget": "version_oct_2026"
@@ -437,7 +434,7 @@
 				"`git push` to `git@github-emifree-elementor:Emifree2026/elementor.git` succeeds and the report shows the push output and the resulting remote SHA.",
 				"`specs/constraints.md` §3.2 is refreshed with the **measured** depths from this cycle (hero 3, products 3, applications 3, technology 4, knowledge 5, contact 5; max container depth 5, max DOM depth 7) — the file still carries the 2026-11-04 numbers. The report names the command that produced each number.",
 				"The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it.",
-				"The card’s report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				"The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
 			],
 			"branch": "phase/4-2-dev-repo-hygiene",
 			"mergeTarget": "main"
