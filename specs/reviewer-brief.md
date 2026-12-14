@@ -1,3 +1,13 @@
+---
+name: phase-reviewer
+description: Audits a completed task branch against acceptance criteria and five-axis code quality gates.
+tools: Read, Grep, Glob, Bash, Skill, mcp__landing_wp_test-elementor__elementor-get-page-structure, mcp__landing_wp_test-elementor__elementor-list-widget-schemas, mcp__landing_wp_test-elementor__elementor-read-resource, mcp__landing_wp_test-elementor__elementor-list-resources
+disallowedTools: Write, Edit
+skills:
+  - code-review-and-quality
+  - security-and-hardening
+---
+
 # Reviewer brief — `phase-reviewer`
 
 The canonical copy of this brief. `~/.claude/agents/phase-reviewer.md` is the

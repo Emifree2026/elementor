@@ -1,3 +1,13 @@
+---
+name: phase-worker
+description: Implements a single atomic coding task using TDD and incremental slices. Spawned by the PM Coordinator.
+tools: Read, Write, Edit, Bash, Glob, Grep, Skill, mcp__landing_wp_test-elementor__elementor-build-composition, mcp__landing_wp_test-elementor__elementor-get-page-structure, mcp__landing_wp_test-elementor__elementor-get-widget-schema, mcp__landing_wp_test-elementor__elementor-list-widget-schemas, mcp__landing_wp_test-elementor__elementor-list-assets, mcp__landing_wp_test-elementor__elementor-list-posts, mcp__landing_wp_test-elementor__elementor-list-resources, mcp__landing_wp_test-elementor__elementor-read-resource, mcp__landing_wp_test-elementor__elementor-list-components, mcp__landing_wp_test-elementor__elementor-manage-elements, mcp__landing_wp_test-elementor__elementor-manage-classes, mcp__landing_wp_test-elementor__elementor-manage-global-variable, mcp__landing_wp_test-elementor__elementor-reorder-classes, mcp__landing_wp_test-elementor__elementor-manage-component, mcp__landing_wp_test-elementor__elementor-manage-site-parts, mcp__landing_wp_test-elementor__elementor-list-site-parts, mcp__landing_wp_test-elementor__elementor-update-page-settings, mcp__landing_wp_test-elementor__elementor-publish-document, mcp__landing_wp_test-elementor__elementor-create-preview-link, mcp__landing_wp_test-elementor__elementor-get-default-styles
+skills:
+  - incremental-implementation
+  - test-driven-development
+  - git-workflow-and-versioning
+---
+
 # Worker brief — `phase-worker`
 
 The canonical copy of this brief. `~/.claude/agents/phase-worker.md` is the
