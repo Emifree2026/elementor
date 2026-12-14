@@ -235,6 +235,23 @@ async function main() {
 		process.exit(2);
 	}
 
+	// The environment-independence guard runs first: a probe that hardcodes a
+	// site path or a port can report a content failure that does not exist, so
+	// the drift result would not be trustworthy until that is clean.
+	try {
+		const guardPath = fileURLToPath(new URL('./check-env-independence.mjs', import.meta.url));
+		execFileSync(process.execPath, [guardPath], {
+			encoding: 'utf8',
+			stdio: 'pipe',
+		});
+	} catch (e) {
+		throw new Error(
+			`the environment-independence guard failed — a probe hardcodes a site path or a port.\n` +
+				(e.stdout ?? '') +
+				(e.stderr ?? '')
+		);
+	}
+
 	const { comparableBySection, stringsOf } = await import(
 		new URL('../pipeline/src/comparable.mjs', import.meta.url).href
 	);

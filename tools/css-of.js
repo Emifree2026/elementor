@@ -14,7 +14,12 @@
 const fs = require('fs');
 const path = require('path');
 
-const PUB = 'C:/Users/vpedr/Local Sites/landingwptest/app/public';
+// The site root is resolved from specs/environment.json — it is not
+// hardcoded. Local assigns the ports dynamically, and a hardcoded path here
+// would silently point at the wrong site.
+const REPO = path.resolve(__dirname, '..');
+const ENV = JSON.parse(fs.readFileSync(path.join(REPO, 'specs', 'environment.json'), 'utf8'));
+const PUB = ENV.sites[process.env.EMIFREE_SITE || 'elementor'].wpRoot.replace(/^~/, process.env.USERPROFILE);
 const html = fs.readFileSync(path.join(PUB, 'wp-content/emifree-live-72.html'), 'utf8');
 const css = fs.readFileSync(path.join(PUB, 'wp-content/uploads/elementor/css/local-72-frontend-desktop.css'), 'utf8');
 
