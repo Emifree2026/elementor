@@ -9,8 +9,8 @@
  * build-composition ability may have staged into.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $emifree_ids = array_slice( $argv, 1 );
 if ( ! $emifree_ids ) {

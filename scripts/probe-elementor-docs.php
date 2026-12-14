@@ -9,8 +9,8 @@
  * row carry the PHP shim template?
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $ids = array( 42, 43, 44, 45, 46, 47, 48, 49, 72, 135, 157 );
 

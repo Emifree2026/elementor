@@ -10,8 +10,8 @@
  * JavaScript and the CSS can be written against it.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $emifree_post_id = isset( $argv[1] ) ? (int) $argv[1] : 44;
 $emifree_needle  = isset( $argv[2] ) ? $argv[2] : 'emifree-thumb';

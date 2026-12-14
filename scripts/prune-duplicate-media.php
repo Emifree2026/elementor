@@ -18,8 +18,8 @@
  * scripts/sideload-product-media.php — keep them in sync.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $emifree_dry_run = in_array( '--dry-run', $argv, true );
 

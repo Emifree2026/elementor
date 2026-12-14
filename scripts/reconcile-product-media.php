@@ -27,8 +27,8 @@
  * reports what it would do.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $emifree_apply = in_array( '--apply', $argv, true );
 $emifree_theme = get_template_directory();

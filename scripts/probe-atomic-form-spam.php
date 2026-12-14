@@ -34,8 +34,8 @@
  * it again before it exits.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 if ( ! function_exists( 'emifree_contact_antispam_core' ) ) {
 	fwrite( STDERR, "The theme is not active — inc/atomic-form.php was not loaded.\n" );

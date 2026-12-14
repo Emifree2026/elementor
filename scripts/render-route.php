@@ -11,10 +11,10 @@
  * Read-only: it renders the markup, it does not modify anything.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
-$root = 'C:/Users/vpedr/Local Sites/landingwptest/app/public';
+$root = $emifree_site['wpRoot'];
 $dir  = get_template_directory();
 
 $parts = array(

@@ -7,8 +7,8 @@
  * Read-only. Answers "which document lives where" for the migration.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $posts = get_posts(
 	array(

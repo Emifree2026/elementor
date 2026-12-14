@@ -12,8 +12,8 @@
  * that it is the page whose post_name matches that language.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $emifree_cases = array(
 	// family slug, language, route slug, expected page post_name.

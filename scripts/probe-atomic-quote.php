@@ -30,8 +30,8 @@
  * and checks the result. It never touches the database.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 if ( ! function_exists( 'emifree_contact_prefill_messages' ) ) {
 	fwrite( STDERR, "The theme is not active — inc/atomic-form.php was not loaded.\n" );

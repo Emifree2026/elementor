@@ -78,9 +78,16 @@ define( 'WP_USE_THEMES', false );
  * pointed at a COPY of the plugin that still carries the retired handler,
  * so the red run never has to modify the live plugin file.
  */
+// The plugins directory is resolved from specs/environment.json — the site
+// path is not hardcoded. The STATIC checks below run BEFORE WordPress boots
+// (they read the plugin file as text), so the path is resolved with
+// emifree_resolve_site(), which needs no database.
+require_once __DIR__ . '/../tools/wp-env.php';
+
 $emifree_plugin_file = getenv( 'EMIFREE_BRIDGE_PLUGIN' );
 if ( ! $emifree_plugin_file ) {
-	$emifree_plugin_file = 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-content/plugins/emifree-elementor-bridge/emifree-elementor-bridge.php';
+	$emifree_plugin_file = emifree_resolve_site( getenv( 'EMIFREE_SITE' ) ?: 'elementor' )['pluginsDir']
+		. '/emifree-elementor-bridge/emifree-elementor-bridge.php';
 }
 
 $emifree_fail = 0;
@@ -337,7 +344,8 @@ $_SERVER['HTTPS']          = '';
 $_SERVER['SCRIPT_NAME']    = '/index.php';
 $_SERVER['PHP_SELF']       = '/index.php';
 
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 /*
  * Optional mutant harness — RED SIDE OF THE PROOF ONLY.

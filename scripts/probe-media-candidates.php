@@ -10,8 +10,8 @@
  * post or Elementor document references the id.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $emifree_basenames = array( 'eco_air_final.png', 'fotoe2.webp' );
 

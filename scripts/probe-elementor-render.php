@@ -16,8 +16,8 @@
  * Reports the markup, the enqueued stylesheets and any PHP notices.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $doc_id = isset( $argv[1] ) ? (int) $argv[1] : 72;
 

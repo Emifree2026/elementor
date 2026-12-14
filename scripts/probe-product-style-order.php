@@ -14,8 +14,8 @@
  * every stylesheet in the order the browser receives it.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 // Pretend the request is /en/products/mechanical/.
 set_query_var( 'emifree_product', 'post' );

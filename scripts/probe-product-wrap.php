@@ -10,8 +10,8 @@
  * the page renders unstyled.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $emifree_post_id = isset( $argv[1] ) ? (int) $argv[1] : 44;
 

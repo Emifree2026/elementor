@@ -15,8 +15,8 @@
  * This script only READS. It never touches `_elementor_element_cache` or `_elementor_css`.
  */
 
-define( 'WP_USE_THEMES', false );
-require 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-load.php';
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
 
 $post_id = (int) ( $argv[1] ?? 0 );
 $out_dir = rtrim( $argv[2] ?? '.', '/' );

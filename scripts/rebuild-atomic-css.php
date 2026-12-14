@@ -1,0 +1,69 @@
+<?php
+/**
+ * Rebuild an Elementor atomic stylesheet for one document, from PHP CLI.
+ *
+ * WHY THIS EXISTS
+ * ---------------
+ * Elementor writes the atomic-widget stylesheet as a side effect of a normal
+ * front-end render, not when the document is read:
+ *
+ *   elementor/post/render                     -> Atomic_Styles_Manager::$post_ids[]
+ *   elementor/frontend/after_enqueue_post_styles -> Atomic_Styles_Manager::enqueue_styles()
+ *       -> do_action('elementor/atomic-widgets/styles/register')  (registers ['local',<id>,'frontend'])
+ *       -> CSS_Files_Manager::get()  -> writes
+ *          uploads/elementor/css/local-<id>-frontend-{desktop,tablet,mobile}.css
+ *
+ * `Document::save()` (what the theme's emifree_flush_elementor_document_cache()
+ * calls) regenerates the classic per-post CSS and drops the 24h element cache,
+ * but NOT the atomic `local-*.css` files — those only appear on a render.
+ * `CSS_Files_Manager::get()` regenerates whenever the expected file is missing
+ * on disk, so a document that has never been rendered simply produces its
+ * stylesheet on the first front-end hit.
+ *
+ * This script runs that same pipeline in CLI so the files exist without
+ * waiting for a page view, and so a diff against the source document can be
+ * taken at any time.
+ *
+ * It does NOT delete `_elementor_element_cache` / `_elementor_css`: use
+ * elementor/update-page-settings with `{}` for that.
+ *
+ *   php rebuild-atomic-css.php <post_id> [post_id ...]
+ */
+
+require_once __DIR__ . '/../tools/wp-env.php';
+$emifree_site = emifree_wp_boot();
+
+$emifree_ids = array_slice( $argv, 1 );
+if ( ! $emifree_ids ) {
+	fwrite( STDERR, "Usage: php rebuild-atomic-css.php <post_id> [post_id ...]\n" );
+	exit( 1 );
+}
+
+$emifree_css_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'elementor/css/';
+
+\Elementor\Plugin::$instance->frontend->init();
+
+foreach ( $emifree_ids as $emifree_arg ) {
+	$emifree_pid = (int) $emifree_arg;
+
+	if ( ! get_post( $emifree_pid ) ) {
+		printf( "post %d: MISSING\n", $emifree_pid );
+		continue;
+	}
+
+	do_action( 'elementor/post/render', $emifree_pid );
+	do_action( 'elementor/frontend/after_enqueue_post_styles' );
+
+	$emifree_files = glob( $emifree_css_dir . 'local-' . $emifree_pid . '-*.css' );
+	sort( $emifree_files );
+
+	printf( "post %d (%s): %d stylesheet(s)\n", $emifree_pid, get_the_title( $emifree_pid ), count( $emifree_files ) );
+	foreach ( $emifree_files as $emifree_file ) {
+		printf(
+			"   %-46s %7d bytes  %s\n",
+			basename( $emifree_file ),
+			filesize( $emifree_file ),
+			gmdate( 'Y-m-d H:i:s', filemtime( $emifree_file ) )
+		);
+	}
+}

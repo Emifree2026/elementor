@@ -221,10 +221,21 @@ function emifree_mysql_reachable( $port ) {
 /**
  * Boot WordPress against a resolved site, with the port applied first.
  *
- * @param string $key Logical site name.
+ * The site defaults to the `elementor` site — the one the migration works on.
+ * A different site can be selected with the EMIFREE_SITE environment variable,
+ * which keeps the probes' own $argv[1] arguments free for their real purpose
+ * (a case name, a post id, a language).
+ *
+ * @param string|null $key Logical site name, or null to take it from the env.
  * @return array The resolved descriptor.
  */
-function emifree_wp_boot( $key ) {
+function emifree_wp_boot( $key = null ) {
+	if ( null === $key || '' === $key ) {
+		$key = getenv( 'EMIFREE_SITE' );
+	}
+	if ( ! $key ) {
+		$key = 'elementor';
+	}
 	$site = emifree_resolve_site( $key );
 
 	if ( ! $site['mysqlPort'] ) {
