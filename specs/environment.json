@@ -1,0 +1,68 @@
+{
+	"_readme": "Environment as data. Every probe, tool and brief reads this file instead of hardcoding a path, a domain or a port. The dynamic parts (nginx/mysql ports, the php.ini path) are resolved at runtime from Local's own registry — see tools/resolve-env.mjs — so a site restart or a port re-assignment needs no edit here.",
+	"sites": {
+		"elementor": {
+			"role": "The Elementor working site. Holds the live Elementor documents (posts 72 / 135 / 44-49) and the theme tree that renders them. This is where the migration work happens.",
+			"localName": "landing_wp_test",
+			"domain": "landingwptest.local",
+			"path": "~/Local Sites/landingwptest",
+			"wpRoot": "~/Local Sites/landingwptest/app/public",
+			"themeDir": "~/Local Sites/landingwptest/app/public/wp-content/themes/emifree-landing",
+			"pluginsDir": "~/Local Sites/landingwptest/app/public/wp-content/plugins",
+			"muPluginsDir": "~/Local Sites/landingwptest/app/public/wp-content/mu-plugins",
+			"gitRepo": "~/Local Sites/landingwptest/app/public",
+			"gitRemote": "git@github.com:Emifree2026/themeWP_SEP_26.git",
+			"baseBranch": "version_oct_2026",
+			"expectsPlugins": [
+				"elementor/elementor.php",
+				"elementor-pro/elementor-pro.php",
+				"emifree-elementor-bridge/emifree-elementor-bridge.php"
+			],
+			"expectsMuPlugins": true,
+			"expectsPosts": [72, 135, 44, 45, 46, 47, 48, 49]
+		},
+		"classic": {
+			"role": "The production-parity clone. Holds the CLASSIC PHP theme at the current release (v1.8.29) — the site that is live in production and that the Elementor line must converge on. It carries no Elementor documents; it is the reference, not the target.",
+			"localName": "emifree_ki",
+			"domain": "emifreeki.local",
+			"path": "~/Local Sites/emifreeki",
+			"wpRoot": "~/Local Sites/emifreeki/app/public",
+			"themeDir": "~/Local Sites/emifreeki/app/public/wp-content/themes/emifree-landing",
+			"pluginsDir": "~/Local Sites/emifreeki/app/public/wp-content/plugins",
+			"muPluginsDir": "~/Local Sites/emifreeki/app/public/wp-content/mu-plugins",
+			"gitRepo": "~/Projects/emifree-landing-classic",
+			"gitRemote": "git@github-emifree-classic:Emifree2026/landing-classic.git",
+			"baseBranch": "main",
+			"expectsPlugins": [],
+			"expectsMuPlugins": false,
+			"expectsPosts": []
+		}
+	},
+	"repos": {
+		"elementor": {
+			"path": "~/Projects/emifree-elementor",
+			"remote": "git@github-emifree-elementor:Emifree2026/elementor.git",
+			"baseBranch": "main",
+			"role": "The Elementor build pipeline, the specs and the tooling. Dev-only — never deployed to production."
+		},
+		"classic": {
+			"path": "~/Projects/emifree-landing-classic",
+			"remote": "git@github-emifree-classic:Emifree2026/landing-classic.git",
+			"baseBranch": "main",
+			"role": "The classic PHP theme as the deployable production line. This is the theme that ships as the production ZIP."
+		}
+	},
+	"tools": {
+		"php": "C:/Users/vpedr/AppData/Roaming/Local/lightning-services/php-8.2.29+0/bin/win64/php.exe",
+		"node": "node",
+		"chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+		"localRegistry": "~/AppData/Roaming/Local/sites.json",
+		"localRunDir": "~/AppData/Roaming/Local/run"
+	},
+	"conventions": {
+		"languages": ["en", "de", "es"],
+		"note": "The classic theme serves three languages. The Elementor pipeline carried only en/de; es is the third language and has no pipeline content yet.",
+		"themeVersionFiles": ["style.css", "functions.php"],
+		"themeVersionNote": "style.css `Version:` and the EMIFREE_THEME_VERSION constant in functions.php must be bumped together — WordPress compares style.css against the installed theme when uploading."
+	}
+}
