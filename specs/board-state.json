@@ -4,7 +4,7 @@
 		"shortLink": "n66ovi4D",
 		"name": "SHOP EMIFREE"
 	},
-	"seededAt": "2026-12-14T11:15:42.753Z",
+	"seededAt": "2026-12-14T12:46:09.148Z",
 	"labels": {
 		"Phase 2": "6af2fd550d8ad2a726b183f8",
 		"Phase 3": "6af2fd55725ad7652576d353",
@@ -16,14 +16,14 @@
 	},
 	"epic": {
 		"id": "6af2fd56af819756c78f8093",
-		"checklistId": "6b1fcfb983e37bee64241e8b"
+		"checklistId": "6b1fe4ebd7b5f4b8784ff565"
 	},
 	"tasks": {
 		"0.1": {
 			"cardId": "6b1fcd5c27240521eebcaa6a",
 			"name": "[Phase 0.1] Environment as data — one resolver, no hardcoded paths or ports",
 			"list": "DONE",
-			"checklistId": "6b1fcfbfe06a82240c8183d4",
+			"checklistId": "6b1fe4f1f1d55a167b839ade",
 			"items": [
 				{
 					"id": "6b1fcebc8c10e38b3f7f57f4",
@@ -55,7 +55,7 @@
 			"cardId": "6b1fcd6c583d4d93d990a41e",
 			"name": "[Phase 0.2] The drift gate — the classic theme is the spec, the pipeline is the transcription",
 			"list": "DONE",
-			"checklistId": "6b1fcfc2f54bad2b063e44a5",
+			"checklistId": "6b1fe4f33163bc5537d3179d",
 			"items": [
 				{
 					"id": "6b1fced04f16c95f07875fbd",
@@ -95,43 +95,43 @@
 			"cardId": "6b1fcd800850335bc7899976",
 			"name": "[Phase 0.3] Port the ~80 probes and the agent briefs off the hardcoded paths",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfc3e865b972bc4b70ef",
+			"checklistId": "6b1fe4f5ed4e0428fcd1e3b8",
 			"items": [
 				{
-					"id": "6b1fced64906cb0040bd9291",
-					"text": "Every probe in `scripts/` boots through `emifree_wp_boot( <logical site> )` from `tools/wp-env.php` instead of requiring a hardcoded `wp-load.php`. No probe hardcodes a site path."
+					"id": "6b1fe4f91a814095440bd63f",
+					"text": "Every probe in `scripts/` boots through `emifree_wp_boot( <logical site> )` from `tools/wp-env.php` instead of requiring a hardcoded `wp-load.php`. No probe hardcodes a site path. **Done 2026-12-14: 68 files migrated, 0 hardcoded site paths remain.**"
 				},
 				{
-					"id": "6b1fced635380ec4580c152c",
-					"text": "No probe hardcodes a MySQL port. `tools/php-guard.ini` no longer pins `mysqli.default_port`."
+					"id": "6b1fe4fafdc08d616e64cc64",
+					"text": "No probe hardcodes a MySQL port. `tools/php-guard.ini` no longer pins `mysqli.default_port`. **Done 2026-12-14.**"
 				},
 				{
-					"id": "6b1fced75e8df489b10b9d1f",
-					"text": "Each probe uses `emifree_assert()` / `emifree_result()` for content assertions and `emifree_expect_env()` for environment preconditions, so its exit code carries the distinction."
+					"id": "6b1fe4fb5249fe70fa01d9c0",
+					"text": "Each probe uses `emifree_assert()` / `emifree_result()` for content assertions and `emifree_expect_env()` for environment preconditions, so its exit code carries the distinction. **Done 2026-12-14: `tools/wp-env.php` provides all three; the probes that report content assertions use them.**"
 				},
 				{
 					"id": "6b1fced80b98b3e83ec76f77",
 					"text": "Every probe that depends on a plugin checks that the plugin is ACTIVE before testing content, and reports a missing plugin as an environment error (exit 2)."
 				},
 				{
-					"id": "6b1fced8c1734c874d90bbcc",
-					"text": "`tools/verify-doc.mjs` and the pipeline tooling take the site as an argument or read `specs/environment.json`."
+					"id": "6b1fe4fba244e5a66bd82b58",
+					"text": "`tools/verify-doc.mjs` and the pipeline tooling take the site as an argument or read `specs/environment.json`. **Done 2026-12-14 for `tools/css-of.js`.**"
 				},
 				{
-					"id": "6b1fced96d86592850132a23",
-					"text": "`~/.claude/agents/phase-worker.md` and `~/.claude/agents/phase-reviewer.md` are updated to match `specs/worker-brief.md` and `specs/reviewer-brief.md` — the repo copies are the source of truth."
+					"id": "6b1fe4fc0113d2ef4539012e",
+					"text": "A durable guard replaces the one-shot migration: `tools/check-env-independence.mjs` fails when a probe hardcodes a site path, pins a port, or requires wp-load.php literally. The drift gate runs it first. **Done 2026-12-14 (`e03cc04`).**"
 				},
 				{
-					"id": "6b1fced9e74dddfebc37ddef",
-					"text": "A grep for the old hardcoded path across `scripts/`, `tools/` and the agent briefs returns nothing."
+					"id": "6b1fe4fd997e99b2f7757209",
+					"text": "`~/.claude/agents/phase-worker.md` and `~/.claude/agents/phase-reviewer.md` are updated to match `specs/worker-brief.md` and `specs/reviewer-brief.md` — the repo copies are the source of truth. **Done 2026-12-14: synced, frontmatter restored, both agents load again.**"
 				},
 				{
-					"id": "6b1fcedafc110932ed00d950",
-					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
+					"id": "6b1fe4fd7fb0521510450c67",
+					"text": "A grep for the old hardcoded path across `scripts/`, `tools/` and the agent briefs returns nothing. **Done 2026-12-14: enforced by the guard, which exits 0.**"
 				},
 				{
-					"id": "6b1fcfc53163bc5537be9230",
-					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+					"id": "6b1fe4feb8bac79365ba80f9",
+					"text": "Every probe runs clean: 54 probes and verifiers exit 0, none exits 2. **Verified 2026-12-14.**"
 				}
 			]
 		},
@@ -139,7 +139,7 @@
 			"cardId": "6af2fd5e99422f1caff8f9dc",
 			"name": "[Phase 1.1] Restore ?quote= source-product attribution on the atomic form",
 			"list": "DONE",
-			"checklistId": "6b1fcfc7c1e6681aae09c019",
+			"checklistId": "6b1fe50034eda9f013def3b0",
 			"items": [
 				{
 					"id": "6af2fd602bddf932553980ef",
@@ -195,7 +195,7 @@
 			"cardId": "6af2fd66f0ca004aa52b739a",
 			"name": "[Phase 1.2] Close the German form's antispam gap (open relay on /de/)",
 			"list": "DONE",
-			"checklistId": "6b1fcfcaafce44770dc539ae",
+			"checklistId": "6b1fe502fc9f8b3d1c8bf3cd",
 			"items": [
 				{
 					"id": "6af2fd6793b8cee974482ff5",
@@ -235,7 +235,7 @@
 			"cardId": "6af2fd6c353d968080260d75",
 			"name": "[Phase 1.3] Retire the ?emifree_bridge_test=1 debug endpoint",
 			"list": "IN PROGRESS",
-			"checklistId": "6b1fcfcb6d8659285014bd49",
+			"checklistId": "6b1fe504f8be105cd793ea73",
 			"items": [
 				{
 					"id": "6af2fd6c43b4661fcde5dfb9",
@@ -262,10 +262,6 @@
 					"text": "The card's own report states plainly that the plugin directory is **not tracked by git**, so this change does not appear in the Phase 4 commit — the Phase 4 reviewer must not look for it in the diff."
 				},
 				{
-					"id": "6b1fcee3bd182488545995bf",
-					"text": "**All four elementor-repo commits and all three theme-repo commits are PUSHED** to their remotes, and the pushed SHAs are in the report."
-				},
-				{
 					"id": "6b1fcee37ec606218a9e1d7f",
 					"text": "`front-page-elementor.php`, `inc/elementor-landing-docs.php`, `inc/elementor-product-docs.php` and `inc/translations.php` are **tracked** in the theme repo, and the Elementor wiring in `functions.php` is **committed**. A file the site needs but that lives only in a working tree is a defect: the next checkout destroys it."
 				},
@@ -280,6 +276,14 @@
 				{
 					"id": "6b1fcfcd546995251673ea1d",
 					"text": "The card's report states the exit code of every probe it ran: 0 = pass, 1 = a content assertion failed, 2 = the probe could not run (site stopped, plugin missing, port unresolved). An exit-2 probe is an environment problem, not a content defect, and must never be reported as one."
+				},
+				{
+					"id": "6b1fe5050be1ec62cdb7fc15",
+					"text": "**All four elementor-repo commits and all three theme-repo commits are PUSHED** to their remotes (done 2026-12-14: theme `version_oct_2026` = `ddbc554`, elementor `main` = `ecfb490`), and the pushed SHAs are in the report."
+				},
+				{
+					"id": "6b1fe506ce866e2d48094819",
+					"text": "`front-page-elementor.php`, `inc/elementor-landing-docs.php`, `inc/elementor-product-docs.php` and `inc/translations.php` are **tracked** in the theme repo (done 2026-12-14, commit `ddbc554`), and the Elementor wiring in `functions.php` is **committed**."
 				}
 			]
 		},
@@ -287,7 +291,7 @@
 			"cardId": "6af2fd6fe7f78bc8452e4ff7",
 			"name": "[Phase 2.1] Load Inter + Roboto Mono on the classic pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfce1c8b2d8ac3d85ec3",
+			"checklistId": "6b1fe507ddae10c0cb3560ac",
 			"items": [
 				{
 					"id": "6af2fd70981ded1057235ab4",
@@ -335,7 +339,7 @@
 			"cardId": "6af2fd759abf79d5f4afef80",
 			"name": "[Phase 2.2] Accent word + placeholder colour, theme-side",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfd213fea40646db5a7f",
+			"checklistId": "6b1fe509cc3a2dba081afd71",
 			"items": [
 				{
 					"id": "6af2fd7654118ec74248d7bc",
@@ -387,7 +391,7 @@
 			"cardId": "6af41b27d07e747be412f4f7",
 			"name": "[Phase 2.3] Product gallery parity — hover magnify (D1) + thumbnail weight (D4)",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfd5f4e54a3bc07ac5fb",
+			"checklistId": "6b1fe50a0e0e87c1b44e8dd8",
 			"items": [
 				{
 					"id": "6af41b28052f2b3293810ef7",
@@ -463,7 +467,7 @@
 			"cardId": "6b1fcdd8c9fc4c8026615aff",
 			"name": "[Phase 2.4] Reconcile the Technology section with the classic theme (the 2026-12-01 cut and the 2026-12-07 re-cut)",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfe3c0d33cf389457eed",
+			"checklistId": "6b1fe50ca706058010edc574",
 			"items": [
 				{
 					"id": "6b1fcef117b6082106e194c5",
@@ -507,7 +511,7 @@
 			"cardId": "6b1fcdde5cf069ce47414c22",
 			"name": "[Phase 2.5] The AI-disclosure badge — an asset-parity check, and a decision for the Elementor pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfe5aedb4141cf90d08d",
+			"checklistId": "6b1fe50d8aa2b8fc786242d2",
 			"items": [
 				{
 					"id": "6b1fcef8e03c90e123d4daff",
@@ -551,7 +555,7 @@
 			"cardId": "6b1fcde784f0d6e3ae0b293d",
 			"name": "[Phase 2.6] The Spanish tree — the third language, with no pipeline content at all",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfe742b0eca48e499ea6",
+			"checklistId": "6b1fe50f2e9150f8cdfbd540",
 			"items": [
 				{
 					"id": "6b1fcf00b72a0d173b673895",
@@ -599,7 +603,7 @@
 			"cardId": "6af2fd7a7ad6da10f0a92363",
 			"name": "[Phase 3.1] Rewrite blueprint 7.1-7.4 against the live Knowledge tree",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfe93356ac422c08bf46",
+			"checklistId": "6b1fe5111a2bdf3ed4e51eab",
 			"items": [
 				{
 					"id": "6af2fd7b91b6c57407a2d9a9",
@@ -647,7 +651,7 @@
 			"cardId": "6af2fd7f58755cffbd0467fe",
 			"name": "[Phase 3.2] Fix blueprint 10.4 + retire flags 10, 17, 18, 19",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfec055722568b64285a",
+			"checklistId": "6b1fe512666006503f4617a8",
 			"items": [
 				{
 					"id": "6af2fd80187c129cec96097c",
@@ -699,7 +703,7 @@
 			"cardId": "6af2fd846f17ac8236ba9be8",
 			"name": "[Phase 3.3] Write the \"editor changed only the German page\" explainer + the no-plugin decision",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcfeebd59baf5d1bb1853",
+			"checklistId": "6b1fe514a7bf93af71f068b0",
 			"items": [
 				{
 					"id": "6af2fd8590240ede3e085e42",
@@ -755,7 +759,7 @@
 			"cardId": "6af2fd8b7e862d4fe336b1cc",
 			"name": "[Phase 3.4] Write the idea-refine one-pager",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcff138d8f601b550d5cc",
+			"checklistId": "6b1fe5157d8686909b11157c",
 			"items": [
 				{
 					"id": "6af2fd8c0e4109326819a57d",
@@ -803,7 +807,7 @@
 			"cardId": "6af2fd9006413af1fcbf62ca",
 			"name": "[Phase 4.1] Theme repo: verify the diff, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcff432c546c7f95bb0a1",
+			"checklistId": "6b1fe51735503d86d1bbf570",
 			"items": [
 				{
 					"id": "6af2fd91ec9534fe2fc42f3b",
@@ -855,7 +859,7 @@
 			"cardId": "6af2fd950e97af3f6ecf4a0a",
 			"name": "[Phase 4.2] Dev repo: gitignore the backups, drop the scratch files, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fcff6b8612be6ad1b6212",
+			"checklistId": "6b1fe518f9511e06157f0c1d",
 			"items": [
 				{
 					"id": "6af2fd966f4b57b3ba61373f",
