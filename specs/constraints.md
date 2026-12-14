@@ -148,21 +148,39 @@ restyle. The button semantics are added at runtime by
 ### 3.2 Measured baseline of the live documents — READ THIS
 
 The rule above is the **target**. The live documents are **not yet compliant**, and a previous
-handover note claimed the depth check had been verified as passing. **It was not.** Measured on a
-fresh `_elementor_data` dump of post 72 (2026-11-03, `backups/post-72-elementor-20261103-104522.json`):
+handover note claimed the depth check had been verified as passing. **It was not.**
 
-| Section | Container depth | Status |
-|---|---|---|
-| `hero-root` | 3 | ✅ compliant |
-| `products-section` | 6 | ❌ over by 3 |
-| `applications-section` | 6 | ❌ over by 3 |
-| `technology-section` | 7 | ❌ over by 4 |
-| `knowledge-section` | 5 | ❌ over by 2 |
-| `contact-section` | 5 | ❌ over by 2 |
+**Measure it, don't guess:**
+
+```bash
+php -c tools/php-guard.ini scripts/backup-post.php 72      # dump _elementor_data + the CSS
+node tools/verify-doc.mjs post-72-elementor-*.json          # depth per section + the deepest path
+```
+
+The checker applies the **native-widget exemption** of §3.1: an `e-accordion`, `e-tabs`,
+`e-background-video` or `e-form` is a **widget**, not an editor container — it adds no level and
+its internals are exempt. Measured on a fresh dump of post 72 (2026-11-04,
+`post-72-elementor-20261104-122045.json`):
+
+| Section | Container depth | Status | Deepest path |
+|---|---|---|---|
+| `hero-root` | 3 | ✅ compliant | — |
+| `products-section` | 6 | ❌ over by 3 | `products-inner > products-grid > card-mechanical > card-mechanical-footer > card-mechanical-cta` |
+| `applications-section` | 3 | ✅ compliant | — |
+| `technology-section` | 7 | ❌ over by 4 | `technology-inner > technology-block-eco > technology-eco-tail > technology-eco-steps > technology-eco-step-1 > technology-eco-step-1-num` |
+| `knowledge-section` | 5 | ❌ over by 2 | `knowledge-inner > knowledge-tabs-bar > knowledge-tabs > knowledge-tab-insights` |
+| `contact-section` | 5 | ❌ over by 2 | `contact-inner > contact-columns > contact-info > contact-info-email` |
 
 **Max container depth in the live document = 7.** DOM depth is 8.
 
-Every one of those violations is already on the remediation list in `elementor-blueprint.md` §4
+> **Correction (2026-11-04).** An earlier version of this table reported
+> `applications-section` as "6 ❌ over by 3". That was a **false positive**: the checker counted
+> the accordion's own internals (`e-accordion-item` → `-header` → `-title`) as editor containers.
+> With the exemption applied the section is **3 — compliant**, and it must not be rebuilt. The
+> same correction applies to the `e-form` fields: `contact-row-name` and its siblings live inside
+> the form widget and do not count.
+
+Every remaining violation is already on the remediation list in `elementor-blueprint.md` §4
 (the "current element → problem → resolution" table: `card-mechanical-media` L5, `card-*-cta`
 L4/L5, `technology-eco-head` L4, `technology-eco-step-N` L5, `knowledge-masthead-text` L4,
 `contact-info-email` L5, `contact-row-name` L4, `hero-logos-row` L4). **The flattening pass was

@@ -483,7 +483,6 @@ nested selectors**:
 ```
 width: 100%;
 position: relative;
-box-sizing: border-box;
 padding-block: 96px;            /* 48px @ --mobile */
 scroll-margin-top: 80px;        /* clears the 64px fixed header + 16px */
 ```
@@ -494,7 +493,45 @@ and on every L2 `boxed` container:
 max-width: 1280px;
 margin-inline: auto;
 padding-inline: 32px;           /* 24px @ --tablet, 16px @ --mobile */
-box-sizing: border-box;
+```
+
+> ⚠️ **`box-sizing: border-box` is NOT written here.** The atomic converter **drops** the
+> declaration (verified 2026-11-09: zero occurrences of `box-sizing` in
+> `uploads/elementor/css/local-72-frontend-*.css`). Elementor's own base layer already sets
+> `box-sizing: border-box` on its containers, so the visual result is the same — but the
+> declaration is inert, and writing it creates the false impression that a padding change will be
+> absorbed. **Sizing rules must therefore assume `border-box`.** See §1.9.
+
+### 1.9 Atomic style-converter limits (declaration → prop)
+
+**Verified 2026-11-09** by running the real production chain
+(`Style_Variants_Merger::parse_css_string()` → `Css_Converter::convert()` →
+`build_variants_with_fallback_css()`) — see `scripts/probe-style-variants.php` and
+`scripts/probe-css-converter.php`. These are *converter* limits, distinct from the *selector* limits
+in §1.7.
+
+| Declaration | What the converter does | Consequence |
+|---|---|---|
+| `box-sizing: border-box` | **dropped** | Assume `border-box` is already on; never rely on writing it. |
+| `text-shadow: …` | **dropped** | Not available — use `box-shadow`. |
+| `background-image: none` | becomes a `background` prop whose `background-overlay` list is **empty** → `Background_Overlay_Transformer::transform()` returns `null` → **no `background-image` longhand is emitted** | The reset **silently vanishes**. It can never cancel a background inherited from the desktop band. |
+| `background: null` in a variant | only *removes* that variant's prop; emits no CSS | Cannot cancel a lower-priority band either. |
+| `background-image: none !important` | the token is no longer `none`, so the parser **declines** it → falls through to `custom_css` | **The only working background reset.** Emitted into that band's stylesheet, where it wins over the desktop rule. |
+| `linear-gradient(to bottom right, …)` | **declined** — `Background_Image_Value_Parser` does not accept direction keywords → `custom_css` | Not editable in the Elementor UI; the declaration survives only as raw CSS. |
+| `linear-gradient(135deg, …)` | **native typed prop** (`background-gradient-overlay` with `angle: 135`) | Editable in the UI. `to bottom right` ≡ `135deg`. |
+| `background: linear-gradient(135deg, …)` | native prop + `background-repeat/attachment/size/position` longhands | Same rendering as `background-image:` + the gradient prop. |
+
+**Rule of thumb:** write gradients with an **angle** (`135deg`), never a direction keyword, so they
+land as native props a non-coder can edit. When a lower-priority band must **cancel** a background
+image, write `background-image: none !important;` — nothing else works.
+
+**Verified background reset in place (post 72, `technology-section`):**
+
+```css
+/* local-72-frontend-desktop.css */
+.e-47287576-315f{ … background-image:linear-gradient(135deg, #F8FAFC 0%,#FFFFFF 50%,#EFF6FF 100%); … }
+/* local-72-frontend-mobile.css */
+.e-47287576-315f{ … background-image: none !important; }
 ```
 ---
 
@@ -1143,26 +1180,32 @@ L1 ▸ technology-section          e-flexbox   column · full width · ambient g
     • technology-title           e-heading   h2
     • technology-lead            e-paragraph
     • technology-note            e-paragraph
-  L2 ▸ technology-cards          e-grid      boxed 1280 · 2 col / 1 col · gap 32 · rows 1fr
-    L3 ▸ tech-card-eco           e-flexbox   column · gap 24 · card surface
-      • tech-eco-badge           e-paragraph (span)
-      • tech-eco-title           e-heading   h3
-      • tech-eco-subtitle        e-paragraph
-      • tech-eco-description     e-paragraph
-      • tech-eco-bullets         e-paragraph   (tag: span · inline <ul><li>)
-      • tech-eco-cta             e-paragraph   (link prop → #technology-eco-air)
-    L3 ▸ tech-card-earia         e-flexbox   column · gap 24 · card surface
-      • tech-earia-badge         e-paragraph (span)
-      • tech-earia-title         e-heading   h3
-      • tech-earia-subtitle      e-paragraph
-      • tech-earia-description   e-paragraph
-      • tech-earia-bullets       e-paragraph   (tag: span · inline <ul><li>)
-      • tech-earia-cta           e-paragraph   (link prop → #technology-earia)
   L2 ▸ technology-process         e-grid      boxed 1280 · 2 col / 1 col · gap 48 · rows 1fr
-    L3 ▸ panel-eco                e-flexbox   column · gap 24 · card surface   → §6.4
-    L3 ▸ panel-earia              e-flexbox   column · gap 24 · card surface   → §6.4
-  L2 ▸ technology-cta             e-flexbox   column · align center · gap 32 · boxed 896
+    L3 ▸ panel-eco                e-flexbox   column · card surface   → §6.4
+    L3 ▸ panel-earia              e-flexbox   column · card surface   → §6.4
+  L2 ▸ technology-cta             e-flexbox   column · align center · boxed 1280
+    L3 ▸ technology-cta-card      e-flexbox   column · align center · gap 32 · max-width 896 · card surface
+      • technology-cta-title     e-heading   h3
+      • technology-cta-body      e-paragraph
+      L4 ▸ technology-cta-actions e-flexbox   [E1-c]  row · wrap · gap 16 · align center · justify center
+        • technology-cta-primary   e-button
+        • technology-cta-secondary e-button
 ```
+
+> **The CTA is two containers, not one.** The PHP nests a `max-w-4xl` (896px) blue card **inside** the
+> page's `max-w-7xl` (1280px) gutter box (`section-technology.php:171–172`). If the blue card were the
+> L2 container it would lose the 16/24/32px page gutters between 768px and 1024px and sit wider than
+> the PHP. So: **L2 = the 1280px gutter wrapper, L3 = the 896px blue card**, and the button group is
+> the single **L4 leaf** — the one registered **E1-c** exception (§1.2).
+
+> **The selector cards are gone (2026-11-10).** The two `tech-card-*` cards — *Best for Oil Mist &
+> Emulsions / ECO AIR CLEANER* and *Best for Smoke & Fine Aerosols / EARIA / Electrostatic Filtration
+> System* — were **deleted from the live document by the site owner**. The two panels below
+> (*How ECO AIR Works* / *How EARIA Works*) already carry the same information, so the cards were a
+> duplicate. **Do not rebuild them.** Their markup, their style rules and their anchors
+> (`tech-eco-cta` → `#technology-eco-air`, `tech-earia-cta` → `#technology-earia`) are removed from
+> this blueprint; the anchor targets themselves (`#technology-eco-air`, `#technology-earia`) stay —
+> they live on the panels. Logged as **D-17**.
 
 ### 6.2 Widget map — header
 
@@ -1172,7 +1215,19 @@ L1 ▸ technology-section          e-flexbox   column · full width · ambient g
 | `technology-lead` | `e-paragraph` | Whether you handle oil mist, emulsions, smoke, or ultra-fine aerosols, our self-cleaning filtration systems deliver cleaner air, lower maintenance, and stable performance. |
 | `technology-note` | `e-paragraph` | Compare technologies below or jump directly to the right solution. |
 
-### 6.3 Widget map — selector cards
+> **Loose end (2026-11-10).** The note still promises a "jump directly to the right solution", which
+> was the job of the deleted selector cards' *Learn How It Works →* links. The two panels below
+> answer "which one" and the closing CTA answers "which one for me", so the sentence still reads —
+> but if the owner wants it exact, the wording is theirs to change. **Not changed unilaterally:**
+> the English landing page is approved as-is.
+
+### 6.3 Widget map — selector cards (REMOVED)
+
+> **This widget map no longer describes the document.** The selector cards were deleted from the
+> live document on 2026-11-10 (see the note in §6.1 and **D-17**). The table is kept only as the
+> record of what was removed — **do not build from it**. The information it carried now lives in
+> the two process panels (§6.4): the panel title names the technology, the panel subtitle names
+> what it is, and the panel body explains how it works step by step.
 
 | Field | ECO AIR | EARIA |
 |---|---|---|
@@ -1183,23 +1238,9 @@ L1 ▸ technology-section          e-flexbox   column · full width · ambient g
 | `*-bullets` (`e-paragraph`, **`tag: "span"`**, inline `<ul><li>`) | Self-cleaning system · No filter mats · Oil recycling · Up to 1,500 m³/h | Smoke & aerosol capture · Electrostatic filtration · No cartridge exchange · Adjustable up to 1000 m³/h |
 | `*-cta` (`e-paragraph` with the **`link` prop**, `tag: "a"`) | Learn How It Works → (`#technology-eco-air`) | Learn How It Works → (`#technology-earia`) |
 
-Bullet markup (one native widget, fully editable):
-```html
-<ul><li>Self-cleaning system</li><li>No filter mats</li><li>Oil recycling</li><li>Up to 1,500 m³/h</li></ul>
-```
-
-> **`tag: "span"` is mandatory here, not cosmetic.** The widget renders
-> `<p class="…">…</p>` by default, and the HTML parser **auto-closes an open `<p>`** when it meets
-> a `<ul>` — the list would be hoisted out of the paragraph and would lose the widget's own
-> `font-size` / `color`. With `tag: "span"` the parser keeps the `<ul>` inside the element, the
-> widget's typography **inherits** into the `<li>`s, and `display: block` on the widget makes the
-> span behave like a block. (`<span><ul>` is not valid HTML, but the browser keeps the
-> nesting — it is the only way to get a styled native list out of `e-paragraph`.)
->
-> The source's emerald check glyph per bullet is dropped — the list markers carry the same meaning
-> and adding 4 `e-svg` widgets would need a per-bullet container. Logged as **D-07**.
-> The `<ul>` / `<li>` **indent, spacing and marker colour cannot be styled** (descendant rules
-> are impossible in V4 — §1.7); the list renders with the browser defaults. Logged as **D-13**.
+> The two bullet lists (the `*-bullets` rows) were the only inline `<ul>` in the document. Their
+> `tag: "span"` trick and their unstyleable list markers are documented in **D-07** / **D-13** and
+> no longer apply to anything that is still built.
 
 ### 6.4 Widget map — process panels (interactive step switcher)
 
@@ -1441,12 +1482,13 @@ This is the no-JS baseline — every word survives, but the step switcher is gon
 ### 6.5 Widget map — CTA card
 
 ```
-  L2 ▸ technology-cta            e-flexbox   column · align center · gap 32 · max-width 896 · margin-inline auto
-    • technology-cta-title       e-heading   h3
-    • technology-cta-body        e-paragraph
-    L3 ▸ technology-cta-actions  e-flexbox  [E1-c]  row · wrap · gap 16 · align center · justify center
-      • technology-cta-primary   e-button
-      • technology-cta-secondary e-button
+  L2 ▸ technology-cta            e-flexbox   column · align center · boxed 1280
+    L3 ▸ technology-cta-card     e-flexbox   column · align center · gap 32 · max-width 896
+      • technology-cta-title     e-heading   h3
+      • technology-cta-body      e-paragraph
+      L4 ▸ technology-cta-actions e-flexbox  [E1-c]  row · wrap · gap 16 · align center · justify center
+        • technology-cta-primary   e-button
+        • technology-cta-secondary e-button
 ```
 
 | Element | Content | Link |
@@ -1456,78 +1498,138 @@ This is the no-JS baseline — every word survives, but the step switcher is gon
 | `technology-cta-primary` | **Get expert recommendation** | `#contact` (see **D-08**) |
 | `technology-cta-secondary` | **View more Technical Specs →** | `#knowledge` |
 
-`technology-cta` = the blue-tint card itself (`max-width: 896px; margin-inline: auto; padding: 48px;
-background-color: #EFF6FF; border-radius: 24px; box-shadow: …xl; text-align: center;`) — it is the
-L2 container, so the button group lands at L3 and no depth exception is needed *for the card*.
+`technology-cta` (L2) is the **1280px gutter wrapper** — it reproduces the PHP's
+`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` box and adds nothing else.
+`technology-cta-card` (L3) **is** the blue-tint card (`max-width: 896px; margin-inline: auto;
+padding: 48px; background-color: #EFF6FF; border-radius: 24px; box-shadow: …xl; text-align: center;`).
 
-> **E1-c** is still required because the two buttons must sit side by side inside the card.
-> Fallback: stack them vertically.
+> **E1-c is required** because the two buttons must sit side by side inside the card, and the card
+> itself is already L3. Fallback: stack them vertically (`flex-direction: column` on the actions row).
+
 
 ### 6.6 Style
 
+> **Encoding rule used throughout §6.** Every rule below was checked against
+> `template-parts/section-technology.php` and against the **live document** (post 72, read back
+> from `_elementor_data` on 2026-11-09). Where the PHP states a value at **two** widths
+> (`p-6 md:p-8`) the **≥768px** value goes in the **base** and the **<768px** value in
+> `@media (--mobile)` — **not** in `@media (--tablet)` (§1.3, two-state exception). The PHP's
+> `md:` breakpoint is exactly Elementor's tablet/desktop boundary, so a `--tablet` override is
+> only legitimate where the PHP genuinely distinguishes 768–1024px from >1024px (one case:
+> `lg:grid-cols-2` on the process grid).
+
 **`technology-section`**
 ```
-width: 100%; position: relative; box-sizing: border-box; padding-block: 96px; scroll-margin-top: 80px;
+width: 100%; position: relative; scroll-margin-top: 80px;
+padding-block-start: 96px; padding-block-end: 96px;
+padding-inline-start: 0px; padding-inline-end: 0px;
 background-color: #F8FAFC;
-background-image: linear-gradient(to bottom right, #F8FAFC 0%, #FFFFFF 50%, #EFF6FF 100%);
+background-image: linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 50%, #EFF6FF 100%);
 display: flex; flex-direction: column; gap: 80px;
-@media (--mobile) { padding-block: 48px; gap: 48px; background-image: none; }
+@media (--mobile) {
+  padding-block-start: 48px; padding-block-end: 48px;
+  gap: 80px;
+  background-image: none !important;
+}
 ```
-> The ambient gradient switches on at `md:` (**768px min-width**) in the PHP. Elementor's Mobile
-> breakpoint is **≤767px** (§1.3), so the base rule + a `--mobile` reset reproduces it exactly —
-> no pixel query needed. The gradient is therefore **in the base rule**, not in `@media (--tablet)`:
-> `--tablet` (≤1024px) is *inside* the PHP's gradient range, so putting it there would wrongly
-> switch the gradient **off** above 1024px.
+> **The gradient.** The PHP switches it on at `md:` (768px min-width). Elementor's mobile band is
+> **≤767px**, so the base rule + a `--mobile` reset reproduces it exactly. `to bottom right` is
+> **not** expressible as a native prop (direction keywords are unsupported — §1.9), so the gradient
+> is written as **`135deg`**, which *is* native and therefore editable by a non-coder.
+> `to bottom right` ≡ `135deg`.
+>
+> **The reset.** `background-image: none` **silently vanishes** — the converter turns it into a
+> `background` prop with an empty overlay list and emits no `background-image` longhand at all
+> (§1.9). The only working reset is **`background-image: none !important;`**, which the parser
+> declines, so it lands in `custom_css` and is emitted into the mobile stylesheet where it beats
+> the desktop rule.
+>
+> **`gap` is 80px at every width** — the PHP's `mb-20` on each block, not a responsive value.
+> The `@media (--tablet) { }` block is deliberately **empty** so the redundant tablet variant is
+> dropped from the generated CSS (a non-coder editor must not see a second value to keep in sync).
 
-**`technology-title`** → `color: #0F172A; font-size: 48px; font-weight: 700; line-height: 1.2; text-align: center;`
-**`technology-lead`** → `color: #475569; font-size: 20px; line-height: 1.4; max-width: 768px; margin-inline: auto; text-align: center;`
-**`technology-note`** → `color: #64748B; font-size: 14px; line-height: 1.43; margin: 0; text-align: center;`
-
-**`tech-card-*`**
+**`technology-header`** (L2, boxed 1280)
 ```
-display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px;
-background-color: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 24px;
-box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.10), 0 8px 10px -6px rgb(0 0 0 / 0.10);
-transition: box-shadow 0.3s ease;
-&:hover { box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
+max-width: 1280px; margin-inline: auto; width: 100%;
+padding-block-start: 0px; padding-block-end: 0px;
+padding-inline-start: 32px; padding-inline-end: 32px;
+display: flex; flex-direction: column; gap: 12px; align-items: center;
+@media (--tablet) { padding-inline-start: 24px; padding-inline-end: 24px; }
+@media (--mobile) { padding-inline-start: 16px; padding-inline-end: 16px; }
 ```
-`@media (--tablet) { padding: 32px; }`
+> The header's own spacing is a **flex gap of 12px**, and the title carries `margin-block-end:
+> 12px` — together the 24px the PHP asks for (`mb-6`) between the H2 and the lead. The note's own
+> 12px (`mt-3`) is the gap alone. The section's `gap: 80px` reproduces the PHP's `mb-20` between
+> the four blocks.
 
-**`tech-eco-badge`** → `background-color: #FEF3C7; color: #92400E; font-size: 12px; font-weight: 600;
-line-height: 1.33; padding: 4px 12px; border-radius: 9999px; display: inline-block;`
-**`tech-earia-badge`** → `background-color: #F3E8FF; color: #6B21A8;` (same metrics)
+**`technology-title`** → `color: #0F172A; font-size: 48px; font-weight: 700; line-height: 1.2;
+text-align: center; margin-block-start: 0px; margin-block-end: 12px;`
+`@media (--mobile) { font-size: 36px; }`
+> PHP `text-4xl md:text-5xl` = 36px below 768, 48px from 768 → base 48 / mobile 36.
 
-**`tech-*-title`** → `color: #0F172A; font-size: 36px; font-weight: 700; line-height: 1.2; margin: 0;`
-`@media (--tablet) { font-size: 24px; }`
-**`tech-*-subtitle`** → `color: #64748B; font-size: 14px; line-height: 1.43; margin: 0;`
-**`tech-*-description`** → `color: #475569; font-size: 16px; line-height: 1.5; margin: 0;`
-**`tech-*-bullets`** → `display: block; color: #334155; font-size: 16px; line-height: 1.5; margin: 0;`
-> The `<ul>` / `<li>` keep the browser's default indent, spacing and marker colour — descendant
-> rules are impossible in V4 (§1.7). Do **not** add `ul { … }`: without a leading `&` it **fails
-> the whole build**, with `&` it is dead CSS. Logged as **D-13**.
+**`technology-lead`** → `color: #475569; font-size: 20px; line-height: 1.4; max-width: 768px;
+margin-inline: auto; text-align: center; margin-block-start: 0px; margin-block-end: 0px;`
+**`technology-note`** → `color: #64748B; font-size: 14px; line-height: 1.43; margin-block-start: 0px;
+margin-block-end: 0px; text-align: center;`
 
-**`tech-*-cta`** → `color: #2563EB; font-size: 16px; font-weight: 500; margin: 0; text-decoration: none;`
-`&:hover { color: #1D4ED8; }`
-> The CTA is an `e-paragraph` with `link: {destination: "#technology-eco-air", tag: "a"}`.
-> Elementor puts `all: unset` on the inner anchor (`link-base` base style), so the anchor
-> **inherits** the paragraph's colour and its `:hover` state — no `a { … }` rule is needed, and
-> none is possible.
+> **The style blocks below for `technology-cards` and `tech-card-*` were removed with the cards**
+> (2026-11-10, **D-17**). Nothing in the live document carries them any more; the section's own
+> `gap: 80px` now separates the header, the process grid and the CTA.
 
-**`panel-*`**
+**`technology-process`** (L2 grid, boxed 1280)
 ```
-display: flex; flex-direction: column; gap: 24px; padding: 24px;
+max-width: 1280px; margin-inline: auto; width: 100%;
+padding-block-start: 0px; padding-block-end: 0px;
+padding-inline-start: 32px; padding-inline-end: 32px;
+display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr;
+column-gap: 48px; row-gap: 48px;
+@media (--tablet) {
+  padding-inline-start: 24px; padding-inline-end: 24px;
+  grid-template-columns: 1fr; grid-template-rows: repeat(2, 1fr);
+}
+@media (--mobile) { padding-inline-start: 16px; padding-inline-end: 16px; }
+```
+> PHP `grid-cols-1 lg:grid-cols-2 gap-12` → **one** column below 1024px, **two** from 1024px.
+> This is a genuine three-band rule, so the `--tablet` band (768–1024px) carries `1fr` and the
+> base (desktop) carries `repeat(2, 1fr)`. The mobile band needs no column rule of its own — the
+> tablet band cascades down (mobile.css loads after tablet.css, so a tablet value still applies
+> below 768px unless mobile overrides it).
+
+**`panel-*`** (L3)
+```
+display: flex; flex-direction: column; align-items: stretch;
+padding: 32px;
 background-color: #FFFFFF; border: 1px solid #F1F5F9; border-radius: 24px;
 box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.10), 0 8px 10px -6px rgb(0 0 0 / 0.10);
 scroll-margin-top: 80px;
+@media (--mobile) { padding: 24px; }
 ```
-`@media (--tablet) { padding: 32px; }`
-**`panel-*-title`** → `color: #0F172A; font-size: 24px; font-weight: 700; line-height: 1.33; margin: 0;`
-**`panel-*-subtitle`** → `color: #64748B; font-size: 14px; line-height: 1.43; margin: 0;`
-**`panel-*-image`** → `width: 100%; height: auto; border-radius: 16px; object-fit: contain;
-background-color: #F1F5F9; padding: 16px; box-sizing: border-box;`
+> **No `gap` on the panel** — the children carry the PHP's own margins (the subtitle's `mb-6`,
+> the tab block's `mb-6`). **Padding**: `p-6 md:p-8` → base 32px, mobile 24px.
+
+**`panel-*-title`** → `color: #0F172A; font-size: 24px; font-weight: 700; line-height: 1.33;
+margin-block-start: 0px; margin-block-end: 0px;`
+**`panel-*-subtitle`** → `color: #64748B; font-size: 14px; line-height: 1.43;
+margin-block-start: 0px; margin-block-end: 24px;` (PHP `mb-6`)
+**`panel-*-image`** → `width: 100%; height: auto; max-height: 320px; object-fit: contain;
+border-radius: 16px; background-color: #F1F5F9;`
+`@media (--mobile) { max-height: 192px; }`
+> PHP `h-48 md:h-80` = a **192px** box below 768px, **320px** from 768px, with `object-contain`
+> inside. The box height is expressed as a `max-height` on the image itself — the atomic
+> `e-image` has no inner wrapper to give a height to. There is **no `padding`** on the image: the
+> PHP's `p-4` belongs to the *box*, and the box's grey background is reproduced by the image's own
+> `background-color`; padding on the image would push the photo inside the grey area and crop it
+> (`box-sizing` is dropped by the converter — §1.9).
+
 **`panel-*-step`** → `color: #0F172A; font-size: 18px; font-weight: 700; line-height: 1.4;
-margin: 0; text-align: center;` — the numbered step title that names the open panel.
-**`panel-*-caption`** → `color: #475569; font-size: 16px; line-height: 1.5; margin: 0; text-align: center;`
+margin-block-start: 0px; margin-block-end: 0px; text-align: center;` — the numbered step title
+that names the open panel.
+> PHP `text-lg font-semibold` = 18px / **600**. The built card uses **700** — a deliberate
+> deviation: the step title is a **new** element (the PHP has no equivalent — it names the step
+> only in the tab) and needs to stand out from the 16px caption. Logged as **D-14**.
+
+**`panel-*-caption`** → `color: #475569; font-size: 16px; line-height: 1.5;
+margin-block-start: 0px; margin-block-end: 0px; text-align: center;`
 > The caption keeps `<strong>` for the bold phrase. A `<strong>` inside the paragraph **inherits**
 > the caption colour — it cannot be given its own colour (descendant rule impossible, §1.7), so
 > the bold phrase is bold, not darker. Part of **D-13**.
@@ -1610,20 +1712,53 @@ display: flex; flex-direction: column; gap: 16px; align-items: center; padding: 
 > `tag: "span"` + inline `<ol><li>` (same rule as the bullets — §6.3). The list keeps the browser
 > defaults for indent and spacing.
 
-**`technology-cta`** → `max-width: 896px; margin-inline: auto; width: 100%; box-sizing: border-box;
-padding: 32px; background-color: #EFF6FF; border-radius: 24px;
+**`technology-cta`** (L2, boxed 1280)
+```
+max-width: 1280px; margin-inline: auto; width: 100%;
+padding-block-start: 0px; padding-block-end: 0px;
+padding-inline-start: 32px; padding-inline-end: 32px;
+display: flex; flex-direction: column; align-items: center;
+@media (--tablet) { padding-inline-start: 24px; padding-inline-end: 24px; }
+@media (--mobile) { padding-inline-start: 16px; padding-inline-end: 16px; }
+```
+**`technology-cta-card`** (L3) — the blue-tint card itself
+```
+width: 100%; max-width: 896px; margin-inline: auto;
+padding: 48px;
+background-color: #EFF6FF; border-radius: 24px;
 box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.10), 0 8px 10px -6px rgb(0 0 0 / 0.10);
-display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center;`
-`@media (--tablet) { padding: 48px; }`
-**`technology-cta-title`** → `color: #0F172A; font-size: 48px; font-weight: 700; line-height: 1.2; margin: 0;`
-`@media (--tablet) { font-size: 30px; }`
-**`technology-cta-body`** → `color: #334155; font-size: 18px; line-height: 1.55; margin: 0; max-width: 672px;`
+display: flex; flex-direction: column; align-items: center; gap: 32px; text-align: center;
+@media (--mobile) { padding: 32px; }
+```
+> PHP `p-8 md:p-12` → base 48px, mobile 32px. `max-w-4xl` = 896px.
+
+**`technology-cta-actions`** (L4, **E1-c**)
+```
+display: flex; flex-direction: row; flex-wrap: wrap; gap: 16px;
+justify-content: center; align-items: center;
+margin-block-start: 32px; margin-block-end: 0px;
+```
+> PHP `flex flex-col sm:flex-row justify-center gap-4 mt-8` — column below 640px, row from 640px.
+> Elementor has no 640px band, so the row is used at every width with `flex-wrap: wrap`: the two
+> buttons sit side by side when they fit and stack when they do not (the PHP's own mobile
+> behaviour). `mt-8` = 32px.
+
+**`technology-cta-title`** → `color: #0F172A; font-size: 36px; font-weight: 700; line-height: 1.2;
+margin-block-start: 0px; margin-block-end: 0px;`
+`@media (--mobile) { font-size: 30px; }`
+> PHP `text-3xl md:text-4xl` = 30px below 768, 36px from 768 → base 36 / mobile 30.
+
+**`technology-cta-body`** → `color: #334155; font-size: 18px; line-height: 1.55;
+margin-block-start: 16px; margin-block-end: 0px; max-width: 672px;` (PHP `mt-4 max-w-2xl`)
 **`technology-cta-primary`** → `background-color: #FFFFFF; color: #334155; border: 1px solid #CBD5E1;
 border-radius: 9999px; padding: 14px 24px; min-height: 44px; font-size: 16px; font-weight: 500;
+display: inline-flex; justify-content: center; align-items: center;
 &:hover { background-color: #F8FAFC; }`
-**`technology-cta-secondary`** → `background: transparent; color: #1E40AF; border-radius: 9999px;
+**`technology-cta-secondary`** → `background-color: transparent; color: #1E40AF; border-radius: 9999px;
 padding: 14px 24px; min-height: 44px; font-size: 16px; font-weight: 500;
+display: inline-flex; justify-content: center; align-items: center;
 &:hover { color: #1E3A8A; }`
+
 
 ---
 
@@ -2008,6 +2143,11 @@ None of them is a placeholder.
 | **D-11** | **The blue accent word inside a heading is dropped — every heading is one colour.** | Classic PHP: `<span class="text-blue-700">Filtration Technology</span>` (technology), "Knowledge" (knowledge), "cleaner air?" (contact) | Elementor **strips the attributes of nested inline elements**, so an inline `style` on the span is lost; and the CSS engine **rejects** a descendant rule (`span { color: … }`) as *"Unsupported nested selector"* — it is a hard build error, not a silent no-op (§1.7). There is no MCP route to a second colour inside one heading. | All headings ship in a single colour (`#0F172A` / `#FFFFFF`), which is exactly what the **live post 72** already renders (its headings have no span). If the accent is required on the production page, the only route is **theme-side CSS** in `wp_enqueue_style` targeting the section — outside this blueprint. See §9.3 flag 18. |
 | **D-12** | **Form placeholder text keeps the browser's default colour.** | Design token `#94A3B8` for placeholder text | The atomic `e-form-input` / `e-form-textarea` have **no placeholder-colour prop**, and `&::placeholder` is not expressible (§1.7). The live page 72 form already ships with the browser default. | Nothing to do — the placeholder inherits the UA default (≈ `#757575`) on the white field, next to the `#0F172A` typed text. A grey placeholder would need theme-side CSS. |
 | **D-13** | **Inline `<ul>` / `<ol>` / `<strong>` / `<a>` descendants keep the browser's typography.** | The design tokens for list indents, marker colour and the darker `<strong>` | Descendant rules are impossible in V4 (§1.7) — and a top-level descendant selector **fails the whole build**. The `e-paragraph` can only carry the *host* element's style. | The bullet list renders with the browser's default indent, spacing and marker; the caption's `<strong>` is bold but inherits the caption colour. The `tech-*-cta` and the contact email/phone values avoid the problem entirely by using the **`link` prop** (Elementor puts `all: unset` on the inner anchor, so it inherits the host's colour and `:hover`). §6.3, §6.6, §8.4. |
+| **D-14** | **The technology panel gains a numbered step heading the PHP does not have.** | `section-technology.php:158–165` — the PHP names the active step only in the tab button; the panel itself shows just the image and the caption | With the Tabs build (D-05) only **one** step is visible at a time, so the panel needs to say which step it is. The PHP gets that from the highlighted tab button; in V4 the selected fill is not reachable through the MCP (§1.7), so the panel carries the step number and title itself. | `panel-*-step` — an `e-paragraph` above the image: `18px` / **700** (the PHP's caption-adjacent `h4` is `font-semibold` = 600; the step heading is a new element and is set bolder so it reads as a heading rather than as caption text) / `#0F172A` / centred. §6.6. |
+| **D-15** | **The Knowledge section is the site owner's redesign — the blueprint follows the live tree, not the PHP.** | `template-parts/section-knowledge.php` (the PHP source this section was originally specified from) | The owner redesigned the section in the Elementor editor (2026-11-09/10) and **approved it as-is**. The PHP's masthead + 3 pills + one card + one archive button is no longer what the page shows; the live section is a masthead with a tools link, a tab bar with a "view all" link, a **feature row** (image + meta + title + excerpt) and a **list row** (title + meta). Rebuilding the PHP shape would throw away an approved design. | §7.1–§7.4 now describe the **live tree**. The depth overage it introduces (L5 leaves against §3.1's L3 cap) is accepted for this section — see the note in §7.1. |
+| **D-16** | **`/en/` and `/de/` serve the Elementor document; the PHP landing page is the fallback.** | `front-page.php` / `front-page-de.php` (the PHP landing pages) | One document per language, linked as translation twins, with the theme routing the two virtual routes to them. The PHP pages stay in the repository as the reference and as the fallback for a language that has no document. | `inc/elementor-landing-docs.php` (theme) resolves the document id per language from the options `emifree_landing_document_en` / `_de`; `front-page-elementor.php` is the shim; `emifree_route_homepage_lang_template()` picks the shim when a document exists. `scripts/set-landing-documents.php` writes the options. Verified by `scripts/probe-landing-route.php` (4 modes: en/de × elementor/fallback). |
+| **D-17** | **The two technology selector cards are removed.** | This blueprint's own §6.3 widget map (*Best for Oil Mist & Emulsions / ECO AIR CLEANER* and *Best for Smoke & Fine Aerosols / EARIA / Electrostatic Filtration System*) | The owner deleted them from the live document on 2026-11-10: the two panels below (*How ECO AIR Works* / *How EARIA Works*) already carry the same information, so the cards were a duplicate. | The cards, their style rules and their two CTA links are gone. The anchor targets `#technology-eco-air` / `#technology-earia` stay — they live on the panels. §6.1, §6.3, §6.6. |
+
 
 ### 9.2 Confirmed decisions (already settled by the map — do not reopen)
 
@@ -2243,8 +2383,8 @@ remove the repetition if the Builder prefers them:
 - [ ] `id="hero"`, `id="products"`, `id="applications"`, `id="technology"`,
       `id="technology-eco-air"`, `id="technology-earia"`, `id="knowledge"`, `id="contact"` all resolve.
 - [ ] `hero-primary` → `#contact`; `applications-cta-button` → `#products`;
-      `tech-eco-cta` → `#technology-eco-air`; `tech-earia-cta` → `#technology-earia`;
-      `technology-cta-secondary` → `#knowledge`.
+      `technology-cta-primary` → `#contact`; `technology-cta-secondary` → `#knowledge`.
+      (The two `tech-*-cta` links are gone with the selector cards — D-17.)
 
 **Form** (the only interactive part — test it)
 - [ ] `form-name` starts with **“Emifree Contact”**.
