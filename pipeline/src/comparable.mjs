@@ -68,7 +68,15 @@ export function normalizeCopy(value) {
 	if (typeof value !== 'string') return null;
 	const s = value
 		.replace(/<[^>]*>/g, '') // strip HTML: `<strong>x</strong>` -> `x`
-		.replace(/&[a-z]+;/gi, ' ') // strip entities
+		// Decode the entities both sides use, so `&amp;` (the pipeline's
+		// stored form) and `&` (the classic's rendered form) compare equal.
+		// The classic template writes `&amp;` inside a PHP array and the
+		// extractor decodes it; the pipeline stores the encoded string.
+		.replace(/&amp;/gi, '&')
+		.replace(/&quot;/gi, '"')
+		.replace(/&#0?39;|&apos;/gi, "'")
+		.replace(/&nbsp;/gi, ' ')
+		.replace(/&[a-z]+;/gi, ' ') // strip any other entity
 		.replace(/\s+/g, ' ')
 		.trim();
 	if (s.length < 2) return null;
@@ -122,10 +130,62 @@ export function toComparable() {
 		products: stringsOf(products),
 	};
 
-	// The knowledge section's copy lives in content.mjs; the classic side
-	// reads it from the database (blog posts), so it is compared only where
-	// both sides have literal copy.
-	out.knowledge = stringsOf(knowledge);
+	/*
+	 * The knowledge module carries copy from TWO different surfaces, and the
+	 * classic theme keeps them in two different files:
+	 *
+	 *   the LANDING section   template-parts/section-knowledge.php
+	 *                          title, lead, the chip row, the featured
+	 *                          article, Our Story, Our Mission, the clients
+	 *                          strip
+	 *   the KNOWLEDGE HUB     template-parts/page-knowledge-about.php,
+	 *   sub-pages             -downloads.php, -insights.php, -tools.php
+	 *                          "Trusted by Industry Leaders", "View All
+	 *                          Articles", "Need Custom Documentation?", the
+	 *                          brochure list
+	 *
+	 * Comparing them as one section makes every hub string look like landing
+	 * drift. They are compared separately, against the classic file each one
+	 * actually comes from.
+	 */
+	out.knowledge = stringsOf({
+		titleLead: knowledge.titleLead,
+		titleAccent: knowledge.titleAccent,
+		title: knowledge.title,
+		lead: knowledge.lead,
+		chips: knowledge.chips,
+		feature: knowledge.feature,
+		story: knowledge.story,
+		mission: knowledge.mission,
+		clientsTitle: knowledge.clientsTitle,
+		clients: knowledge.clients,
+	});
+
+	/*
+	 * The Knowledge HUB's own copy — the parts of the module that belong to
+	 * the hub's sub-pages rather than to the landing section: the "View All
+	 * Articles" link, the "Open Our Free Engineering Tools" CTA and the
+	 * "Product Brochures" heading.
+	 *
+	 * The hub PAGES themselves (page-knowledge-insights.php and friends) are
+	 * separate routes with their own copy, and the landing section renders
+	 * none of it — so the gate compares the hub's module copy against the
+	 * hub's module copy, not against the sub-page templates.
+	 */
+	out['knowledge-hub'] = stringsOf({
+		ctaLabel: knowledge.ctaLabel,
+		ctaHref: knowledge.ctaHref,
+		viewAllLabel: knowledge.viewAllLabel,
+		viewAllHref: knowledge.viewAllHref,
+		brochuresTitle: knowledge.brochuresTitle,
+		customDocTitle: knowledge.customDocTitle,
+		customDocLead: knowledge.customDocLead,
+		customDocCta: knowledge.customDocCta,
+		customDocHref: knowledge.customDocHref,
+	});
+
+	// The catalogue PDF list — pure data on the classic side too.
+	out.catalogue = stringsOf(knowledge.brochures ?? []);
 
 	// The nav labels: EN from the product module, DE from its counterpart.
 	out.nav = stringsOf([...Object.values(NAV_LABELS), ...Object.values(NAV_LABELS_DE)]);

@@ -215,14 +215,22 @@ export const technology = {
 export const knowledge = {
 	titleLead: 'Resources & ',
 	titleAccent: 'Knowledge',
+	title: 'Resources & Knowledge',
 	lead:
-		'Explore our latest insights, company updates, and technical resources to stay informed about industrial air filtration.',
+		'Select a category below to access technical guides, free sizing calculators, and product brochures.',
 	ctaLabel: 'Open Our Free Engineering Tools',
 	ctaHref: '/en/knowledge/tools/',
-	tabs: [
-		{ id: 'blog', label: 'Industry Insights', icon: 'bookOpen', href: '/en/knowledge/insights/' },
+	// Since 2026-12-07 the chip row is no longer a tablist. The four chips
+	// are plain links to four crawlable sub-pages, so Googlebot, screen
+	// readers and no-JS visitors all get a real link, and every chip
+	// navigates on click. Nothing on the homepage is a "selected" chip, so
+	// no chip carries aria-current, there is no role="tab" / role="tabpanel"
+	// and no in-page switching JS.
+	chips: [
+		{ id: 'blog', label: 'Technical Guides', icon: 'book-open', href: '/blog/' },
 		{ id: 'about', label: 'About Us', icon: 'users', href: '/en/knowledge/about/' },
-		{ id: 'downloads', label: 'Downloads', icon: 'download', href: '/en/knowledge/downloads/' },
+		{ id: 'downloads', label: 'Brochures', icon: 'download', href: '/en/knowledge/downloads/' },
+		{ id: 'tools', label: 'Free Calculators', icon: 'wrench', href: '/en/knowledge/tools/' },
 	],
 	feature: {
 		url: '/en/knowledge/hepa-filters-cnc-industrial-workshops/',
@@ -289,33 +297,36 @@ export const knowledge = {
 	],
 	brochuresTitle: 'Product Brochures',
 	brochures: [
+		// The Nov 2026 print catalogue replaced the v4.2 PDF. Watch the file
+		// names: the German edition carries NO language suffix, the English
+		// one ends in _EN.
 		{
-			title: 'ECO AIR Cleaner Catalog',
+			title: 'ECO AIR Cleaner Catalog — November 2026',
 			lang: 'EN',
-			size: '2.1 MB',
-			file: 'emifree_eco_air_cleaner_katalog_ENG_v4.2.pdf',
+			size: '3.9 MB',
+			file: 'emifree_eco_air_cleaner_manometer_print_Nov_2026_v2_EN.pdf',
 			available: true,
 		},
 		{
-			title: 'ECO AIR Cleaner Katalog',
+			title: 'ECO AIR Cleaner Katalog — November 2026',
 			lang: 'DE',
-			size: '2.1 MB',
-			file: 'emifree_eco_air_cleaner_katalog_DE_v4.2.pdf',
+			size: '3.5 MB',
+			file: 'emifree_eco_air_cleaner_manometer_print_Nov_2026_v2.pdf',
 			available: true,
 		},
 		{
-			title: 'EARIA Electrostatic Catalog',
+			title: 'EARIA 1000 Product Brochure — 2026',
 			lang: 'EN',
-			size: '3.8 MB',
-			file: 'earia-catalog-en.pdf',
-			available: false,
+			size: '5.3 MB',
+			file: 'emifree_EARIA_1000_electrostatic_brochure_EN_2026.pdf',
+			available: true,
 		},
 		{
-			title: 'Full Product Range 2026',
-			lang: 'EN',
-			size: '12.5 MB',
-			file: 'full-range-2026.pdf',
-			available: false,
+			title: 'EARIA 1000 Product Brochure — 2026',
+			lang: 'DE',
+			size: '5.2 MB',
+			file: 'emifree_EARIA_1000_Elektrostatische_Filtration_Broschuere_DE.pdf',
+			available: true,
 		},
 	],
 	customDocTitle: 'Need Custom Documentation?',

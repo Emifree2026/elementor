@@ -139,6 +139,11 @@ function classicBySection(classic, stringsOf) {
 			}
 			continue;
 		}
+		if (section === 'catalogue') {
+			// The catalogue PDF list — pure data on both sides.
+			merge('catalogue', stringsOf(value));
+			continue;
+		}
 		if (section === 'templates') {
 			// The section HEADINGS and CTA labels live in the templates, not in
 			// the data functions. Fold them into their section so the two sides
@@ -150,6 +155,12 @@ function classicBySection(classic, stringsOf) {
 			// copy map over the EN document, not a per-section module).
 			for (const [key, lines] of Object.entries(value)) {
 				const lang = langOf(key);
+				// The Knowledge HUB's sub-pages fold into one section — they
+				// are one surface, not four.
+				if (key.startsWith('knowledge-hub')) {
+					merge(lang === 'en' ? 'knowledge-hub' : `landing-${lang}`, lines.flatMap((l) => stringsOf(l)));
+					continue;
+				}
 				const base = key.replace(/-de$|-es$/, '');
 				const target = lang === 'en' ? base : `landing-${lang}`;
 				// Each line is one element's text — flatten them SEPARATELY.

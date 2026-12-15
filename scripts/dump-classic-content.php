@@ -149,11 +149,25 @@ $emifree_modules = array(
 );
 
 $emifree_skipped = array(
-	'knowledge' => 'inc/knowledge.php — reads WordPress posts and catalogue PDFs, not theme copy',
-	'products'  => 'inc/products-page-helpers.php — per-product copy; see the product extractors below',
+	'knowledge-posts' => 'inc/knowledge.php — the blog-post query reads WordPress content, not theme copy',
+	'products'        => 'inc/products-page-helpers.php — per-product copy; see the product extractors below',
 );
 
 $emifree_out = array();
+
+/*
+ * The catalogue PDFs are PURE DATA — a literal array with no database call
+ * — so the catalogue's copy (titles and file sizes) is part of the
+ * specification and has to be compared. The blog-post query in the same file
+ * DOES read the database, so that part stays skipped.
+ */
+$emifree_knowledge_php = $emifree_theme_dir . '/inc/knowledge.php';
+if ( is_readable( $emifree_knowledge_php ) ) {
+	require_once $emifree_knowledge_php;
+	if ( function_exists( 'emifree_catalog_pdfs' ) ) {
+		$emifree_out['catalogue'] = emifree_catalog_pdfs();
+	}
+}
 
 foreach ( $emifree_modules as $key => $spec ) {
 	$path = $emifree_theme_dir . '/' . $spec['file'];
@@ -247,6 +261,20 @@ $emifree_templates = array(
 	'knowledge'    => 'template-parts/section-knowledge.php',
 	'knowledge-de' => 'template-parts/section-knowledge-de.php',
 	'knowledge-es' => 'template-parts/section-knowledge-es.php',
+	/*
+	 * The Knowledge HUB's own pages (page-knowledge-insights.php and
+	 * friends) are SEPARATE ROUTES with their own copy. The landing section
+	 * renders none of it — verified: section-knowledge.php does not include
+	 * any of them. So their copy is NOT part of the landing page's
+	 * specification, and comparing it against the landing module would
+	 * report every hub string as landing drift.
+	 *
+	 * They are therefore not extracted. The hub's copy that the landing
+	 * page DOES reference — the "View All Articles" link, the "Open Our
+	 * Free Engineering Tools" CTA, the "Product Brochures" heading — lives
+	 * in the same files, and the catalogue PDF list is pure data that IS
+	 * compared (see the 'catalogue' section).
+	 */
 	'contact'      => 'template-parts/section-contact.php',
 	'contact-de'   => 'template-parts/section-contact-de.php',
 	'contact-es'   => 'template-parts/section-contact-es.php',
@@ -270,8 +298,61 @@ foreach ( $emifree_templates as $key => $rel ) {
 	 * on the pipeline side. Extracting per element gives one string per piece
 	 * of copy, which is the same granularity the pipeline stores it at.
 	 */
+	$src = preg_replace( '#<!--.*?-->#s', ' ', $src );
+
+	/*
+	 * The inline PHP arrays carry copy too — the Knowledge section's stats
+	 * ("500+", "Clients Worldwide"), its mission values, the catalogue
+	 * entries. They are stripped along with the PHP blocks, so without this
+	 * pass the gate would report every one of them as "the classic dropped
+	 * it", which is the opposite of the truth.
+	 *
+	 * Two shapes are taken:
+	 *   'key' => 'text'   a keyed value (the stats, the mission values)
+	 *   'text',           a BARE value in a list (the clients strip)
+	 *
+	 * Nested arrays and function calls are skipped — they are structure,
+	 * not copy.
+	 */
+	if ( preg_match_all( "/'([a-z_]+)'\s*=>\s*'((?:[^'\\\\]|\\\\.)*)'/i", (string) $src, $emifree_pairs, PREG_SET_ORDER ) ) {
+		foreach ( $emifree_pairs as $emifree_pair ) {
+			$emifree_value = wp_strip_all_tags( $emifree_pair[2] );
+			$emifree_value = html_entity_decode( $emifree_value, ENT_QUOTES, 'UTF-8' );
+			$emifree_value = trim( preg_replace( '/\s+/', ' ', $emifree_value ) );
+			if ( '' === $emifree_value || strlen( $emifree_value ) > 160 ) {
+				continue;
+			}
+			$emifree_template_literals[ $key ][] = $emifree_value;
+		}
+	}
+
+	// A bare list of strings: 'Mercedes-Benz', 'BMW', 'General Motors', …
+	// The clients strip and the logo row are plain lists, not keyed values.
+	// The value must look like COPY — a short phrase with no markup, no
+	// path and no punctuation soup — or it is a fragment of some other
+	// construct that happens to be a quoted string.
+	if ( preg_match_all( "/^\s*'((?:[^'\\\\<>]|\\\\.){3,60})',\s*$/m", (string) $src, $emifree_bare, PREG_SET_ORDER ) ) {
+		foreach ( $emifree_bare as $emifree_item ) {
+			$emifree_value = wp_strip_all_tags( $emifree_item[1] );
+			$emifree_value = html_entity_decode( $emifree_value, ENT_QUOTES, 'UTF-8' );
+			$emifree_value = trim( preg_replace( '/\s+/', ' ', $emifree_value ) );
+			if ( '' === $emifree_value ) {
+				continue;
+			}
+			// Copy-like: letters and spaces, maybe a hyphen or an ampersand.
+			if ( ! preg_match( "/^[A-Za-z0-9][A-Za-z0-9 &.,'’()\\/-]*$/u", $emifree_value ) ) {
+				continue;
+			}
+			$emifree_template_literals[ $key ][] = $emifree_value;
+		}
+	}
+
+	// The PHP comments are NOT copy. A comment often QUOTES the visible
+	// string ("the \"View All Articles\" button"), and taking it would
+	// report a button that was removed as still present.
+	$src = preg_replace( '#/\*.*?\*/#s', ' ', (string) $src );
+	$src = preg_replace( '#//[^\n]*#', ' ', (string) $src );
 	$src = preg_replace( '#<\?php.*?\?>#s', ' ', $src );
-	$src = preg_replace( '#<!--.*?-->#s', ' ', (string) $src );
 
 	if ( preg_match_all(
 		'#<(h1|h2|h3|h4|p|li|a|button|span|figcaption|blockquote)\b[^>]*>(.*?)</\1>#is',
@@ -280,7 +361,12 @@ foreach ( $emifree_templates as $key => $rel ) {
 		PREG_SET_ORDER
 	) ) {
 		foreach ( $matches as $m ) {
-			$inner = wp_strip_all_tags( $m[2] );
+			// An inline SVG icon inside a heading contributes no copy. Left in
+			// place it glues itself to the text around it ("Read article
+			// Based in Berlin, Germany ..."), which matches nothing on the
+			// pipeline side.
+			$inner = preg_replace( '#<svg\b.*?</svg>#is', ' ', $m[2] );
+			$inner = wp_strip_all_tags( (string) $inner );
 			$inner = html_entity_decode( $inner, ENT_QUOTES, 'UTF-8' );
 			$inner = trim( preg_replace( '/\s+/', ' ', $inner ) );
 			if ( '' === $inner ) {
