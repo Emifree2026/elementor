@@ -11,14 +11,12 @@
 		"See the technology behind it →": "Die Technologie dahinter ansehen →",
 		"Contact Us!": "Kontakt aufnehmen!",
 		"Trusted by industry leaders": "Vertraut von Branchenführern",
-
 		"Industrial Air Filtration Product Range": "Industrielles Luftfiltrations-Produktsortiment",
 		"Professional-grade filtration systems designed for CNC workshops, metalworking shops, and industrial manufacturing environments.": "Professionelle Filtrationssysteme für CNC-Werkstätten, Metallbearbeitungsbetriebe und industrielle Fertigungsumgebungen.",
 		"Mechanical Filtration": "Mechanische Filtration",
 		"Electrostatic Filtration": "Elektrostatische Filtration",
 		"Dust Filtration": "Staubfiltration",
 		"Learn more →": "Mehr anzeigen →",
-
 		"Industrial Air Filtration for Every Application": "Industrielle Luftfiltration für jede Anwendung",
 		"From small tool shops to large manufacturing facilities, Emifree systems capture oil mist, welding fumes, and dust at the source.": "Vom kleinen Handwerksbetrieb bis zur großen Produktionshalle, Emifree-Systeme erfassen Ölnebel, Schweißrauch und Staub direkt an der Quelle.",
 		"CNC Machining &amp; Tool Shops": "CNC-Bearbeitung &amp; Werkzeugbau",
@@ -40,7 +38,6 @@
 		"Capture oil mist, coolant aerosol, and welding fumes from automotive production lines. Keep paint booths particle-free and EV battery assembly clean room compliant.": "Erfassen Sie Ölnebel, Kühlmittelaerosole und Schweißrauch in Fertigungslinien der Automobilindustrie. Halten Sie Lackierkabinen partikelfrei und Reinräume für die EV-Batteriemontage normkonform.",
 		"“Best air filtration system for automotive manufacturing plant oil mist and welding fume extraction”": "“Beste Luftfiltrationsanlage für Ölnebel- und Schweißrauchabsaugung in der Automobilfertigung”",
 		"Find Your Solution": "Finden Sie Ihre Lösung",
-
 		"Choose the Right Filtration Technology for Your Process": "Wählen Sie die richtige Filtrationstechnologie für Ihren Prozess",
 		"Whether you handle oil mist, emulsions, smoke, or ultra-fine aerosols, our self-cleaning filtration systems deliver cleaner air, lower maintenance, and stable performance.": "Ob Ölnebel, Emulsionen, Rauch oder ultrafeine Aerosole, unsere selbstreinigenden Filtersysteme liefern sauberere Luft, geringeren Wartungsaufwand und stabile Leistung.",
 		"Compare technologies below or jump directly to the right solution.": "Vergleichen Sie die Technologien unten oder springen Sie direkt zur passenden Lösung.",
@@ -73,7 +70,6 @@
 		"Tell us your contamination type, airflow requirements, or machine setup, we'll recommend the right solution.": "Nennen Sie uns Ihre Verunreinigungsart, Ihren Luftleistungsbedarf oder Ihren Maschinenaufbau, wir empfehlen die passende Lösung.",
 		"Get expert recommendation": "Expertenempfehlung anfordern",
 		"View more Technical Specs →": "Weitere technische Daten anzeigen →",
-
 		"Resources &amp; Knowledge": "Ressourcen &amp; Wissen",
 		"Insights, updates and technical resources on industrial air filtration.": "Erkunden Sie unsere neuesten Einblicke, Unternehmensupdates und technischen Ressourcen, um über industrielle Luftfiltration informiert zu bleiben.",
 		"Free Engineering Tools": "Kostenlose Ingenieur-Werkzeuge",
@@ -89,7 +85,6 @@
 		"How to Calculate Air Pressure Loss in a Duct: Worked Example &amp; Guide": "Luftdruckverlust im Kanal berechnen: Ausführliches Rechenbeispiel mit Darcy-Weisbach",
 		"Calculation Tutorial": "Rechentutorial",
 		"August 25, 2026": "25. August 2026",
-
 		"Ready for cleaner air?": "Bereit für sauberere Luft?",
 		"Plan your next filtration project with us and schedule a free consultation with our engineering team.": "Planen Sie Ihr nächstes Filtrationsprojekt mit uns und vereinbaren Sie eine kostenlose Beratung mit unserem Engineering-Team.",
 		"Send us a message": "Schreiben Sie uns eine Nachricht",
@@ -113,7 +108,18 @@
 		"Mon-Fri from 8am to 6pm": "Mo bis Fr von 8 bis 18 Uhr",
 		"Direction": "Anfahrt",
 		"Pestalozzistraße 13": "Pestalozzistraße 13",
-		"12557 Berlin, Germany.": "12557 Berlin, Deutschland."
+		"12557 Berlin, Germany.": "12557 Berlin, Deutschland.",
+		"Forget frequent manual maintenance with our automatic <strong>self-cleaning</strong> system": "Vergessen Sie häufige manuelle Wartung mit unserem automatischen <strong>Selbstreinigungssystem</strong>",
+		"Eliminates broken wires and the unplanned shutdowns thanks to our <strong>spiked-blade technology</strong>": "Beseitigt gebrochene Drähte und ungeplante Stillstände dank unserer <strong>Spikelblatt-Technologie</strong>",
+		"Get free expert recommendation": "Kostenlose Expertenempfehlung anfordern",
+		"Learn more": "Mehr anzeigen",
+		"Whether you handle oil mist, emulsions, smoke, or ultra-fine aerosols, our filtration systems deliver cleaner air, lower maintenance, and stable performance.": "Ob Ölnebel, Emulsionen, Rauch oder ultrafeine Aerosole, unsere Filtersysteme liefern sauberere Luft, geringeren Wartungsaufwand und stabile Leistung.",
+		"Best for Oil Mist & Emulsions": "Ideal für Ölnebel & Emulsionen",
+		"Best for Smoke & Fine Aerosols": "Ideal für Rauch & feine Aerosole",
+		"Self-cleaning nozzles rinse the separation medium and recycle the collected oil": "Selbstreinigende Düsen spülen das Abscheidemedium ab und recyceln das gesammelte Öl",
+		"Close-up of the ionizer spiked blades that charge the particles without any wire to break": "Nahaufnahme der Spikelblatt-Ionisatoren, die die Partikel ohne einen zu brechenden Draht aufladen",
+		"ECO AIR Cleaner": "ECO AIR Cleaner",
+		"EARIA": "EARIA"
 	},
 	"links": {
 		"http://landingwptest.local/en/knowledge/hepa-filters-cnc-industrial-workshops/": "http://landingwptest.local/de/wissen/hepa-filter-cnc-industrielle-werkstaetten/",
