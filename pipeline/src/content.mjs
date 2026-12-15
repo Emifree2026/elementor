@@ -144,6 +144,11 @@ export const technology = {
 	titleLead: 'Choose the Right ',
 	titleAccent: 'Filtration Technology',
 	titleTail: ' for Your Process',
+	// The accent word is the ONLY thing that differs between the three parts,
+	// so the classic template's heading — "Choose the Right Filtration
+	// Technology for Your Process" — is the three joined. The drift gate
+	// compares against the whole string, so it needs the joined form too.
+	title: 'Choose the Right Filtration Technology for Your Process',
 	lead:
 		'Whether you handle oil mist, emulsions, smoke, or ultra-fine aerosols, our filtration systems deliver cleaner air, lower maintenance, and stable performance.',
 	technologies: [
@@ -170,6 +175,12 @@ export const technology = {
 			aiGenerated: true,
 			imageWidth: 1024,
 			imageHeight: 1024,
+			// The "Learn more" cue at the foot of each card. The classic
+			// template renders it as a SPAN, not a nested link — the card
+			// itself is the link, and a nested <a> would be invalid HTML.
+			// From md up it collapses to zero height and fades in on hover or
+			// keyboard focus; on phones it stays in the flow.
+			learnMoreLabel: 'Learn more',
 		},
 		{
 			id: 'earia',
@@ -189,6 +200,12 @@ export const technology = {
 			aiGenerated: false,
 			imageWidth: 1888,
 			imageHeight: 1280,
+			// The "Learn more" cue at the foot of each card. The classic
+			// template renders it as a SPAN, not a nested link — the card
+			// itself is the link, and a nested <a> would be invalid HTML.
+			// From md up it collapses to zero height and fades in on hover or
+			// keyboard focus; on phones it stays in the flow.
+			learnMoreLabel: 'Learn more',
 		},
 	],
 	ctaTitle: 'Not sure which filtration technology fits your application?',
