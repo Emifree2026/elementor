@@ -4,7 +4,7 @@
 		"shortLink": "n66ovi4D",
 		"name": "SHOP EMIFREE"
 	},
-	"seededAt": "2026-12-14T13:08:41.351Z",
+	"seededAt": "2026-12-15T08:33:17.237Z",
 	"labels": {
 		"Phase 2": "6af2fd550d8ad2a726b183f8",
 		"Phase 3": "6af2fd55725ad7652576d353",
@@ -16,14 +16,14 @@
 	},
 	"epic": {
 		"id": "6af2fd56af819756c78f8093",
-		"checklistId": "6b1fea33f8d41d9fa86fe4b3"
+		"checklistId": "6b20fb262d94d570b11fa07d"
 	},
 	"tasks": {
 		"0.1": {
 			"cardId": "6b1fcd5c27240521eebcaa6a",
 			"name": "[Phase 0.1] Environment as data — one resolver, no hardcoded paths or ports",
 			"list": "DONE",
-			"checklistId": "6b1fea391ecff1ee42ce3299",
+			"checklistId": "6b20fb2c8681926b0f4a1f71",
 			"items": [
 				{
 					"id": "6b1fcebc8c10e38b3f7f57f4",
@@ -55,7 +55,7 @@
 			"cardId": "6b1fcd6c583d4d93d990a41e",
 			"name": "[Phase 0.2] The drift gate — the classic theme is the spec, the pipeline is the transcription",
 			"list": "DONE",
-			"checklistId": "6b1fea3c9fd1b01a52da5b98",
+			"checklistId": "6b20fb2eca28c42a24187bfa",
 			"items": [
 				{
 					"id": "6b1fced04f16c95f07875fbd",
@@ -95,7 +95,7 @@
 			"cardId": "6b1fcd800850335bc7899976",
 			"name": "[Phase 0.3] Port the ~80 probes and the agent briefs off the hardcoded paths",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea3d88ea8fed7134a5f5",
+			"checklistId": "6b20fb30cc5b2d8a8ffe1582",
 			"items": [
 				{
 					"id": "6b1fe4f91a814095440bd63f",
@@ -139,7 +139,7 @@
 			"cardId": "6af2fd5e99422f1caff8f9dc",
 			"name": "[Phase 1.1] Restore ?quote= source-product attribution on the atomic form",
 			"list": "DONE",
-			"checklistId": "6b1fea404c57b594c748f356",
+			"checklistId": "6b20fb320d0bf9da20ae5a16",
 			"items": [
 				{
 					"id": "6af2fd602bddf932553980ef",
@@ -195,7 +195,7 @@
 			"cardId": "6af2fd66f0ca004aa52b739a",
 			"name": "[Phase 1.2] Close the German form's antispam gap (open relay on /de/)",
 			"list": "DONE",
-			"checklistId": "6b1fea422344d6fc02d000e6",
+			"checklistId": "6b20fb35c6b3073639345cbb",
 			"items": [
 				{
 					"id": "6af2fd6793b8cee974482ff5",
@@ -235,7 +235,7 @@
 			"cardId": "6af2fd6c353d968080260d75",
 			"name": "[Phase 1.3] Retire the ?emifree_bridge_test=1 debug endpoint",
 			"list": "IN PROGRESS",
-			"checklistId": "6b1fea449d7cab71191be545",
+			"checklistId": "6b20fb36a283ecb6d82ce5a9",
 			"items": [
 				{
 					"id": "6af2fd6c43b4661fcde5dfb9",
@@ -291,7 +291,7 @@
 			"cardId": "6af2fd6fe7f78bc8452e4ff7",
 			"name": "[Phase 2.1] Load Inter + Roboto Mono on the classic pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea4626c595c555ef6b55",
+			"checklistId": "6b20fb38a114b0717f6857f7",
 			"items": [
 				{
 					"id": "6af2fd70981ded1057235ab4",
@@ -339,7 +339,7 @@
 			"cardId": "6af2fd759abf79d5f4afef80",
 			"name": "[Phase 2.2] Accent word + placeholder colour, theme-side",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea487fe96192c3fbc99d",
+			"checklistId": "6b20fb3a545c8b086a22fed1",
 			"items": [
 				{
 					"id": "6af2fd7654118ec74248d7bc",
@@ -391,7 +391,7 @@
 			"cardId": "6af41b27d07e747be412f4f7",
 			"name": "[Phase 2.3] Product gallery parity — hover magnify (D1) + thumbnail weight (D4)",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea4942562dc308978af9",
+			"checklistId": "6b20fb3bdb0a0bb2c1740cf9",
 			"items": [
 				{
 					"id": "6af41b28052f2b3293810ef7",
@@ -467,35 +467,39 @@
 			"cardId": "6b1fcdd8c9fc4c8026615aff",
 			"name": "[Phase 2.4] Reconcile the Technology section with the classic theme (the 2026-12-01 cut and the 2026-12-07 re-cut)",
 			"list": "IN PROGRESS",
-			"checklistId": "6b1fea4b4448779be552a363",
+			"checklistId": "6b20fb3d040b04f5a31c591f",
 			"items": [
 				{
 					"id": "6b1fe6557b51b7363e48185c",
 					"text": "A **landing-section builder** exists in the repo — `pipeline/src/landing-sections.mjs` — modelled on `product-sections.mjs`, and it builds the Technology section in the classic theme's CURRENT shape. The landing page has no builder today: the six product documents have one, the landing sections were built by unversioned one-off scripts."
 				},
 				{
-					"id": "6b1fcef117b6082106e194c5",
-					"text": "`pipeline/src/content.mjs`'s technology section matches the classic theme's CURRENT shape — the removed panels, the bullet lists, the subtitle and the description are gone; `claim`, `logo`, `logo_alt`, `logo_height` and `card_image` are present."
+					"id": "6b20fb40385e4f878f12681f",
+					"text": "`pipeline/src/content.mjs`'s technology section matches the classic theme's CURRENT shape — the removed panels, the bullet lists, the subtitle and the description are gone; `claim`, `logo`, `logo_alt`, `logo_height` and `card_image` are present. **Done 2026-12-14.**"
 				},
 				{
 					"id": "6b1fcef26f1ceaec7809a082",
 					"text": "The accent word treatment is preserved: the classic still renders the title as \"Choose the Right <accent>Filtration Technology</accent> for Your Process\", and the pipeline must keep the same split so the accent survives the port."
 				},
 				{
-					"id": "6b1fcef223eb47e749348292",
-					"text": "Each technology card carries ONE image, with the correct alt text — the step images (`Step1.1`, `Step2.1`, `Step3_clean`, `Step4`) that the classic dropped on 2026-12-01 are not reintroduced."
+					"id": "6b20fb41003ffdbf4dcd0abe",
+					"text": "Each technology card carries ONE image, with the correct alt text — the step images (`Step1.1`, `Step2.1`, `Step4`) that the classic dropped on 2026-12-01 are not reintroduced."
 				},
 				{
-					"id": "6b1fcef38c93afba719ab9dd",
-					"text": "The two images that survived the cut (`Step3_clean.webp` and the EARIA spiked-blade photograph) are the ones referenced, with their intrinsic dimensions used for the lazy-load box."
+					"id": "6b20fb41c20ec5e6469b3e35",
+					"text": "The two images that survived the cut are the ones referenced (`Step3_clean.webp` 1024x1024, `spikedblade_closeup.jpg` 1888x1280), with their intrinsic dimensions used for the lazy-load box."
+				},
+				{
+					"id": "6b20fb42fc76ec0ba7e3c88b",
+					"text": "**The missing EARIA card image is brought across.** `assets/tech/spikedblade_closeup.jpg` is in the classic theme and not in the Elementor theme, which still carries the pre-2026-12-01 `assets/tech/` set. The file is copied across and both card images are sideloaded into the Media Library so the atomic `e-image` widget has real attachment ids."
 				},
 				{
 					"id": "6b1fe6557e24b5abe4828229",
 					"text": "The **tab widget and the step panels are gone** from the document. The live section currently holds `panel-eco-tabs` / `panel-earia-tabs` with three step panels each; the new shape is two selector cards. Leaving the tabs in place would ship a design the site dropped in December."
 				},
 				{
-					"id": "6b1fe6566be20c97605f7f7d",
-					"text": "The **AI badge rides on the card image**, as the classic theme does — `emifree_ai_disclosure_badge()` is called from the classic template next to the image. On the Elementor side the badge needs its own treatment (see card 2.5); this card must not silently drop it."
+					"id": "6b20fb42d60e20812cc4f9b7",
+					"text": "The **AI badge rides on the card image**, as the classic theme does. The badge mechanism itself is card 2.5 — this card must place the badge hook on the ECO AIR card (AI artwork) and NOT on the EARIA card (a real photograph)."
 				},
 				{
 					"id": "6b1fe657fcf42ee3c737eea6",
@@ -514,6 +518,10 @@
 					"text": "No Elementor document is edited by hand — the change goes through the builder and the three-step apply protocol."
 				},
 				{
+					"id": "6b20fb43d44408b88be45e38",
+					"text": "**The convergence of the 66 classic-only theme files is NOT this card's job** — it belongs to card 4.1. This card brings across only the one asset it needs (`spikedblade_closeup.jpg`), and says so in its report."
+				},
+				{
 					"id": "6b1fcef5294951fe2cba3573",
 					"text": "The drift gate is green for the sections this card touches: `node tools/drift-gate.mjs` reports no drift for them. The classic theme is the specification — a card cannot pass while the classic line has moved underneath it."
 				},
@@ -527,15 +535,19 @@
 			"cardId": "6b1fcdde5cf069ce47414c22",
 			"name": "[Phase 2.5] The AI-disclosure badge — an asset-parity check, and a decision for the Elementor pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea4e2a41261d0dea24c1",
+			"checklistId": "6b20fb45ab66b958a87e3a1b",
 			"items": [
 				{
-					"id": "6b1fcef8e03c90e123d4daff",
-					"text": "The classic theme's `inc/ai-disclosure.php` and its CSS are ported into the Elementor line, and the registry it carries is checked against the classic registry — the set of AI-generated assets must match."
+					"id": "6b20fb4794f51d650c3d5e00",
+					"text": "The classic theme's `inc/ai-disclosure.php` and `assets/css/ai-disclosure.css` are ported into the Elementor line."
 				},
 				{
-					"id": "6b1fcef94e733ab87f086cbe",
-					"text": "A **separate asset-parity check** exists: for every asset in the classic registry, the Elementor document must carry the badge. It is NOT implemented as a string diff — the badge is markup around an image, not copy."
+					"id": "6b20fb476f3c83384a1b0eea",
+					"text": "**The registry's matching key is changed so it survives the move to Media Library URLs.** The registry currently matches URL fragments, and the `blog-hero` entry's `wp-content/uploads/*` wildcard catches every uploaded image — which would badge the EARIA photograph (a real photo, no badge in the classic theme) and the logos. The report states the chosen key (attachment id, a per-surface explicit list, or another mechanism) and shows, for each of the three cases above, that the verdict matches the classic theme's."
+				},
+				{
+					"id": "6b20fb48c30832115f3c1180",
+					"text": "A **separate asset-parity check** exists: for every asset the classic theme badges, the Elementor document must carry the badge — AND for every asset the classic theme does NOT badge, the Elementor document must not either. It is NOT implemented as a string diff — the badge is markup around an image, not copy. A check that only tests for presence would pass while the false-positive case shipped."
 				},
 				{
 					"id": "6b1fcefa4d3d775e33c7bfac",
@@ -550,8 +562,8 @@
 					"text": "The badge is positioned per-surface from the measured artwork offset, as the classic theme does — not centred by guesswork."
 				},
 				{
-					"id": "6b1fcefb3bde1b769668ca98",
-					"text": "The AI-disclosure badge layer does not regress the classic theme's own badge rendering."
+					"id": "6b20fb496ffb7324e2ef3825",
+					"text": "The AI-disclosure badge layer does not regress the classic theme's own badge rendering — the classic theme still badges exactly what it badged before."
 				},
 				{
 					"id": "6b1fcefc5ffd614dc8e16407",
@@ -571,7 +583,7 @@
 			"cardId": "6b1fcde784f0d6e3ae0b293d",
 			"name": "[Phase 2.6] The Spanish tree — the third language, with no pipeline content at all",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea4fd178b0cc6b82fd25",
+			"checklistId": "6b20fb4a255a829f5b60adcc",
 			"items": [
 				{
 					"id": "6b1fcf00b72a0d173b673895",
@@ -623,7 +635,7 @@
 			"cardId": "6af2fd7a7ad6da10f0a92363",
 			"name": "[Phase 3.1] Rewrite blueprint 7.1-7.4 against the live Knowledge tree",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea53c7a8528155ce844e",
+			"checklistId": "6b20fb4c246245d300348cae",
 			"items": [
 				{
 					"id": "6af2fd7b91b6c57407a2d9a9",
@@ -671,7 +683,7 @@
 			"cardId": "6af2fd7f58755cffbd0467fe",
 			"name": "[Phase 3.2] Fix blueprint 10.4 + retire flags 10, 17, 18, 19",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea54e8e21f5c1a1a8f9f",
+			"checklistId": "6b20fb4d9ff1bd8ad4995847",
 			"items": [
 				{
 					"id": "6af2fd80187c129cec96097c",
@@ -723,7 +735,7 @@
 			"cardId": "6af2fd846f17ac8236ba9be8",
 			"name": "[Phase 3.3] Write the \"editor changed only the German page\" explainer + the no-plugin decision",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea56abc078c6ab950755",
+			"checklistId": "6b20fb4f5070578362840752",
 			"items": [
 				{
 					"id": "6af2fd8590240ede3e085e42",
@@ -779,7 +791,7 @@
 			"cardId": "6af2fd8b7e862d4fe336b1cc",
 			"name": "[Phase 3.4] Write the idea-refine one-pager",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea589fe9fb0bff5baabf",
+			"checklistId": "6b20fb502c61bb8c7e6894f1",
 			"items": [
 				{
 					"id": "6af2fd8c0e4109326819a57d",
@@ -827,7 +839,7 @@
 			"cardId": "6af2fd9006413af1fcbf62ca",
 			"name": "[Phase 4.1] Theme repo: verify the diff, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea594458847f2131d9db",
+			"checklistId": "6b20fb529cb9000be5b95e82",
 			"items": [
 				{
 					"id": "6af2fd91ec9534fe2fc42f3b",
@@ -879,7 +891,7 @@
 			"cardId": "6af2fd950e97af3f6ecf4a0a",
 			"name": "[Phase 4.2] Dev repo: gitignore the backups, drop the scratch files, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b1fea5b0432dcfcd1fd176c",
+			"checklistId": "6b20fb541aee8845fd7d143a",
 			"items": [
 				{
 					"id": "6af2fd966f4b57b3ba61373f",

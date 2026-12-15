@@ -145,87 +145,54 @@ export const technology = {
 	titleAccent: 'Filtration Technology',
 	titleTail: ' for Your Process',
 	lead:
-		'Whether you handle oil mist, emulsions, smoke, or ultra-fine aerosols, our self-cleaning filtration systems deliver cleaner air, lower maintenance, and stable performance.',
-	note: 'Compare technologies below or jump directly to the right solution.',
+		'Whether you handle oil mist, emulsions, smoke, or ultra-fine aerosols, our filtration systems deliver cleaner air, lower maintenance, and stable performance.',
 	technologies: [
 		{
 			id: 'eco-air',
 			badge: 'Best for Oil Mist & Emulsions',
 			badgeBg: '#FEF3C7',
 			badgeFg: '#92400E',
-			title: 'ECO AIR CLEANER',
-			subtitle: 'Mechanical Oil Mist Separator',
-			description:
-				'Constant suction performance through self-cleaning mechanical filtration and oil recycling.',
-			bullets: [
-				'Self-cleaning system',
-				'No filter mats',
-				'Oil recycling',
-				'Up to 1,500 m³/h',
-			],
-			anchor: 'technology-eco-air',
-			ctaLabel: 'Learn How It Works',
-			processTitle: 'How ECO AIR Works',
-			processSubtitle: 'Mechanical separation + coalescence',
-			steps: [
-				{
-					title: 'Pre-Filtration',
-					desc: 'Stainless steel mesh captures larger droplets before separation.',
-				},
-				{
-					title: 'Coalescence',
-					desc: 'Rotating drums enlarge tiny oil particles into larger droplets for efficient separation and oil recovery.',
-				},
-				{
-					title: 'Self-Cleaning & Recycling',
-					desc: 'Integrated spraying nozzles maintain constant performance and recycle collected oil.',
-				},
-			],
+			title: 'Mechanical Filtration',
+			url: '/en/products/mechanical/',
+			logo: 'mechanical/eco_air_final.png',
+			logoAlt: 'ECO AIR Cleaner',
+			logoHeight: 'h-11',
+			claim:
+				'Forget frequent manual maintenance with our automatic <strong>self-cleaning</strong> system',
+			cardImage: 'Step3_clean.webp',
+			cardImageAlt:
+				'Self-cleaning nozzles rinse the separation medium and recycle the collected oil',
+			// The EU AI Act Art. 50 badge rides on the card image. The ECO AIR
+			// stage is generated artwork and gets the label; the EARIA photo
+			// below is a real photograph and gets none. See
+			// inc/ai-disclosure.php (classic) and card 2.5 for the Elementor
+			// side, where the registry's matching key has to change.
+			aiGenerated: true,
+			imageWidth: 1024,
+			imageHeight: 1024,
 		},
 		{
 			id: 'earia',
 			badge: 'Best for Smoke & Fine Aerosols',
 			badgeBg: '#F3E8FF',
 			badgeFg: '#6B21A8',
-			title: 'EARIA',
-			subtitle: 'Electrostatic Filtration System',
-			description:
-				'Electrostatic filtration for smoke, oil mist and ultra-fine particles with minimal maintenance.',
-			bullets: [
-				'Smoke & aerosol capture',
-				'Electrostatic filtration',
-				'No cartridge exchange',
-				'Adjustable up to 1000 m³/h',
-			],
-			anchor: 'technology-earia',
-			ctaLabel: 'Learn How It Works',
-			processTitle: 'How EARIA Works',
-			processSubtitle: 'Electrostatic filtration',
-			steps: [
-				{
-					title: 'Stainless steel pre-filter',
-					desc: 'First stage captures larger particles to protect ionizer.',
-				},
-				{
-					title: 'Ionization',
-					desc: 'High voltage ionizer charges particles for electrostatic capture.',
-				},
-				{
-					title: 'Collector plates',
-					desc: 'Alternating plates attract and hold charged particles.',
-				},
-				{
-					title: 'Oil particle collection',
-					desc: 'Self-cleaning drain removes collected oil automatically.',
-				},
-			],
+			title: 'Electrostatic Filtration',
+			url: '/en/products/electrostatic/',
+			logo: 'electrostatic/earia_final.png',
+			logoAlt: 'EARIA',
+			logoHeight: 'h-7',
+			claim:
+				'Eliminates broken wires and the unplanned shutdowns thanks to our <strong>spiked-blade technology</strong>',
+			cardImage: 'spikedblade_closeup.jpg',
+			cardImageAlt:
+				'Close-up of the ionizer spiked blades that charge the particles without any wire to break',
+			aiGenerated: false,
+			imageWidth: 1888,
+			imageHeight: 1280,
 		},
 	],
 	ctaTitle: 'Not sure which filtration technology fits your application?',
-	ctaBody:
-		"Tell us your contamination type, airflow requirements, or machine setup, we'll recommend the right solution.",
-	ctaPrimaryLabel: 'Get expert recommendation',
-	ctaSecondaryLabel: 'View more Technical Specs',
+	ctaPrimaryLabel: 'Get free expert recommendation',
 };
 
 export const knowledge = {
