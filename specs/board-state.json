@@ -4,7 +4,7 @@
 		"shortLink": "n66ovi4D",
 		"name": "SHOP EMIFREE"
 	},
-	"seededAt": "2026-12-15T08:33:17.237Z",
+	"seededAt": "2026-12-15T14:21:31.357Z",
 	"labels": {
 		"Phase 2": "6af2fd550d8ad2a726b183f8",
 		"Phase 3": "6af2fd55725ad7652576d353",
@@ -16,14 +16,14 @@
 	},
 	"epic": {
 		"id": "6af2fd56af819756c78f8093",
-		"checklistId": "6b20fb262d94d570b11fa07d"
+		"checklistId": "6b214cc42c61bb8c7ef50f15"
 	},
 	"tasks": {
 		"0.1": {
 			"cardId": "6b1fcd5c27240521eebcaa6a",
 			"name": "[Phase 0.1] Environment as data — one resolver, no hardcoded paths or ports",
 			"list": "DONE",
-			"checklistId": "6b20fb2c8681926b0f4a1f71",
+			"checklistId": "6b214cca4a20f7d395852b04",
 			"items": [
 				{
 					"id": "6b1fcebc8c10e38b3f7f57f4",
@@ -55,7 +55,7 @@
 			"cardId": "6b1fcd6c583d4d93d990a41e",
 			"name": "[Phase 0.2] The drift gate — the classic theme is the spec, the pipeline is the transcription",
 			"list": "DONE",
-			"checklistId": "6b20fb2eca28c42a24187bfa",
+			"checklistId": "6b214ccd1e8faa6b59169289",
 			"items": [
 				{
 					"id": "6b1fced04f16c95f07875fbd",
@@ -95,7 +95,7 @@
 			"cardId": "6b1fcd800850335bc7899976",
 			"name": "[Phase 0.3] Port the ~80 probes and the agent briefs off the hardcoded paths",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb30cc5b2d8a8ffe1582",
+			"checklistId": "6b214ccf256517cd7669f248",
 			"items": [
 				{
 					"id": "6b1fe4f91a814095440bd63f",
@@ -139,7 +139,7 @@
 			"cardId": "6af2fd5e99422f1caff8f9dc",
 			"name": "[Phase 1.1] Restore ?quote= source-product attribution on the atomic form",
 			"list": "DONE",
-			"checklistId": "6b20fb320d0bf9da20ae5a16",
+			"checklistId": "6b214cd1f841b2735d294161",
 			"items": [
 				{
 					"id": "6af2fd602bddf932553980ef",
@@ -195,7 +195,7 @@
 			"cardId": "6af2fd66f0ca004aa52b739a",
 			"name": "[Phase 1.2] Close the German form's antispam gap (open relay on /de/)",
 			"list": "DONE",
-			"checklistId": "6b20fb35c6b3073639345cbb",
+			"checklistId": "6b214cd440a1fff8700d2ff7",
 			"items": [
 				{
 					"id": "6af2fd6793b8cee974482ff5",
@@ -235,7 +235,7 @@
 			"cardId": "6af2fd6c353d968080260d75",
 			"name": "[Phase 1.3] Retire the ?emifree_bridge_test=1 debug endpoint",
 			"list": "IN PROGRESS",
-			"checklistId": "6b20fb36a283ecb6d82ce5a9",
+			"checklistId": "6b214cd55e52d08094d3148c",
 			"items": [
 				{
 					"id": "6af2fd6c43b4661fcde5dfb9",
@@ -291,7 +291,7 @@
 			"cardId": "6af2fd6fe7f78bc8452e4ff7",
 			"name": "[Phase 2.1] Load Inter + Roboto Mono on the classic pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb38a114b0717f6857f7",
+			"checklistId": "6b214cd77ece31815fd191f3",
 			"items": [
 				{
 					"id": "6af2fd70981ded1057235ab4",
@@ -339,7 +339,7 @@
 			"cardId": "6af2fd759abf79d5f4afef80",
 			"name": "[Phase 2.2] Accent word + placeholder colour, theme-side",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb3a545c8b086a22fed1",
+			"checklistId": "6b214cd945ce852ef9f5228f",
 			"items": [
 				{
 					"id": "6af2fd7654118ec74248d7bc",
@@ -391,7 +391,7 @@
 			"cardId": "6af41b27d07e747be412f4f7",
 			"name": "[Phase 2.3] Product gallery parity — hover magnify (D1) + thumbnail weight (D4)",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb3bdb0a0bb2c1740cf9",
+			"checklistId": "6b214cdb7c69ce9bbcb9df67",
 			"items": [
 				{
 					"id": "6af41b28052f2b3293810ef7",
@@ -467,7 +467,7 @@
 			"cardId": "6b1fcdd8c9fc4c8026615aff",
 			"name": "[Phase 2.4] Reconcile the Technology section with the classic theme (the 2026-12-01 cut and the 2026-12-07 re-cut)",
 			"list": "IN PROGRESS",
-			"checklistId": "6b20fb3d040b04f5a31c591f",
+			"checklistId": "6b214cdca42f596c95839e71",
 			"items": [
 				{
 					"id": "6b1fe6557b51b7363e48185c",
@@ -535,7 +535,7 @@
 			"cardId": "6b1fcdde5cf069ce47414c22",
 			"name": "[Phase 2.5] The AI-disclosure badge — an asset-parity check, and a decision for the Elementor pages",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb45ab66b958a87e3a1b",
+			"checklistId": "6b214cde2598672c79044632",
 			"items": [
 				{
 					"id": "6b20fb4794f51d650c3d5e00",
@@ -583,7 +583,7 @@
 			"cardId": "6b1fcde784f0d6e3ae0b293d",
 			"name": "[Phase 2.6] The Spanish tree — the third language, with no pipeline content at all",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb4a255a829f5b60adcc",
+			"checklistId": "6b214cdf86726984894852cb",
 			"items": [
 				{
 					"id": "6b1fcf00b72a0d173b673895",
@@ -635,7 +635,7 @@
 			"cardId": "6af2fd7a7ad6da10f0a92363",
 			"name": "[Phase 3.1] Rewrite blueprint 7.1-7.4 against the live Knowledge tree",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb4c246245d300348cae",
+			"checklistId": "6b214ce1ae05160033596e75",
 			"items": [
 				{
 					"id": "6af2fd7b91b6c57407a2d9a9",
@@ -683,7 +683,7 @@
 			"cardId": "6af2fd7f58755cffbd0467fe",
 			"name": "[Phase 3.2] Fix blueprint 10.4 + retire flags 10, 17, 18, 19",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb4d9ff1bd8ad4995847",
+			"checklistId": "6b214ce2a3b068c8cbc4d2ec",
 			"items": [
 				{
 					"id": "6af2fd80187c129cec96097c",
@@ -735,7 +735,7 @@
 			"cardId": "6af2fd846f17ac8236ba9be8",
 			"name": "[Phase 3.3] Write the \"editor changed only the German page\" explainer + the no-plugin decision",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb4f5070578362840752",
+			"checklistId": "6b214ce4ef2b914655e25cec",
 			"items": [
 				{
 					"id": "6af2fd8590240ede3e085e42",
@@ -791,7 +791,7 @@
 			"cardId": "6af2fd8b7e862d4fe336b1cc",
 			"name": "[Phase 3.4] Write the idea-refine one-pager",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb502c61bb8c7e6894f1",
+			"checklistId": "6b214ce5ef033a09cb2820f2",
 			"items": [
 				{
 					"id": "6af2fd8c0e4109326819a57d",
@@ -839,7 +839,7 @@
 			"cardId": "6af2fd9006413af1fcbf62ca",
 			"name": "[Phase 4.1] Theme repo: verify the diff, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb529cb9000be5b95e82",
+			"checklistId": "6b214ce7d852c211f601f5b5",
 			"items": [
 				{
 					"id": "6af2fd91ec9534fe2fc42f3b",
@@ -891,7 +891,7 @@
 			"cardId": "6af2fd950e97af3f6ecf4a0a",
 			"name": "[Phase 4.2] Dev repo: gitignore the backups, drop the scratch files, commit, push",
 			"list": "ASSIGNED",
-			"checklistId": "6b20fb541aee8845fd7d143a",
+			"checklistId": "6b214ce966a33c037ab5170a",
 			"items": [
 				{
 					"id": "6af2fd966f4b57b3ba61373f",
