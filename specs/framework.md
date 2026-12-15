@@ -145,11 +145,18 @@ The endpoint is fine: `tools/mcpcall.js` reaches it with the headers the MCP
 HTTP transport requires and lists all 22 abilities.
 
 `tools/elementor-mcp-bridge.mjs` speaks the HTTP transport upstream (which
-works) and stdio downstream (which every MCP client speaks). Registered as a
-stdio server, agents get `mcp__elementor__elementor-*` tools directly instead
-of shelling out to `mcprun.js` and parsing files.
-`tools/bridge-selftest.mjs` proves it: handshake, 22 abilities, real
-`tools/call`.
+works) and stdio downstream (which every MCP client speaks). **Registered in
+`~/.claude.json` on 2026-12-14** — the abilities appear as
+`mcp__elementor__elementor-*` after a session restart.
+
+Verified: `tools/bridge-selftest.mjs` (handshake, 22 abilities, real
+`tools/call`) and a cold start from an unrelated working directory, so the
+client's spawn works regardless of cwd.
+
+Until the session restarts, agents reach the abilities through
+`node tools/mcprun.js` — which works, but writes to a file the caller must
+parse. The bridge removes that step and makes the abilities available to
+subagents as ordinary MCP tools.
 
 ### On WP-Ultra-MCP
 
@@ -190,5 +197,7 @@ PHP exec + SQL to an MCP client.
 
 **Blocked on the user**
 
-- Registering the MCP bridge in `~/.claude.json` (one config write).
-- Restoring the landing documents' cache after any change.
+- The Elementor cache bust for posts 72/135. The *data* is restored and
+  verified, but until `_elementor_element_cache` is busted the front end may
+  still serve the stale one-section tree. The bust is one MCP call per post:
+  `elementor-update-page-settings { post_id, settings: {} }`.
