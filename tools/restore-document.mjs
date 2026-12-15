@@ -1,241 +1,35 @@
 #!/usr/bin/env node
 /**
- * Restore an Elementor document from a `_elementor_data` backup.
+ * DEPRECATED — use `scripts/restore-elementor-data.php` instead.
  *
- *   node tools/restore-document.mjs <post_id> <backup.json>
+ * This tool reconstructed an atomic `build-composition` payload from a
+ * backup dump and published it. That reconstruction is LOSSY:
  *
- * WHY THIS EXISTS
- * ---------------
- * `pipeline/build-landing.mjs` emits `mode: 'replace_children'` with
- * `parent_id: 'document'` — correct for the PRODUCT pages, where one
- * document IS the page. It was WRONG for the landing page, whose document
- * carries six sections: publishing it replaced the whole document and
- * removed the other five. This script puts a backed-up tree back.
+ *   - the dump stores `elType: "widget"` plus a `widgetType`, and the
+ *     payload needs the widgetType as the TAG;
+ *   - the editor requires an `e-background-video-controls` child even when
+ *     the dump's `show_controls` is false;
+ *   - the global class handles (`e-225deb18-a850`) are not the label names
+ *     the payload's `classes` map takes.
  *
- * It goes through the SAME MCP protocol as a normal write —
+ * And it REPORTED SUCCESS when `build-composition` had errored, so a failed
+ * restore looked like a successful one. Do not use this for restores.
  *
- *   build-composition -> publish-document -> update-page-settings
+ * A backup dump IS `_elementor_data`, so the correct restore writes it back
+ * verbatim:
  *
- * so the Elementor caches are busted the same way. It does NOT write
- * `_elementor_data` directly.
+ *   php scripts/restore-elementor-data.php <post_id> <backup.json>
  *
- * ── The shape problem ──────────────────────────────────────────────────────
+ * That script round-trip-checks the stored tree against the backup and
+ * refuses to claim success on a mismatch. The Elementor cache is then
+ * busted with `elementor-update-page-settings { post_id, settings: {} }`.
  *
- * A `_elementor_data` dump and an atomic `build-composition` payload are
- * DIFFERENT shapes:
- *
- *   dump          elType: "widget"  + widgetType: "e-heading"  + settings
- *                 the id is the ELEMENT id (the editor's own id)
- *
- *   payload       <e-heading configuration-id="…">  with the settings split
- *                 into element_config / style
- *
- * So the dump cannot be replayed verbatim:
- *
- *   - the TAG is `widgetType`, not `elType` ("widget" is not an element)
- *   - `configuration-id` must be a NAME, not the editor's element id
- *   - the settings have to be split into element_config (props) and
- *     style (the CSS string)
- *
- * The configuration-id is therefore DERIVED — a slug from the element's
- * title, made unique per document. The editor assigns the real ids back
- * and returns them in `resolved_xml`.
- *
+ * @deprecated
  * @module restore-document
  */
 
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const { init, callTool } = require('./mcpcall.js');
-
-const postId = Number(process.argv[2]);
-const file = process.argv[3];
-
-if (!postId || !file) {
-	console.error('usage: node tools/restore-document.mjs <post_id> <backup.json>');
-	process.exit(1);
-}
-
-/** Turn a title or id into a slug usable as a configuration-id. */
-const slug = (s) =>
-	String(s)
-		.toLowerCase()
-		.replace(/[^a-z0-9]+/g, '-')
-		.replace(/^-+|-+$/g, '')
-		.slice(0, 48) || 'el';
-
-/**
- * The CSS-ish settings that belong in `style` rather than in `element_config`.
- *
- * A `_elementor_data` dump keeps the styles as an Elementor "styles" object
- * keyed by breakpoint. The atomic payload wants a plain CSS string, which the
- * `css.mjs` compiler produces — but a restore must not re-compile (that could
- * change the rendered result). The styles are therefore emitted as custom CSS
- * per breakpoint, which the editor honours verbatim.
- */
-function styleOf(node) {
-	const styles = node.styles ?? node.style;
-	if (!styles) return '';
-	if (typeof styles === 'string') return styles;
-	// An Elementor styles object: { desktop: {...}, tablet: {...}, mobile: {...} }
-	const out = [];
-	for (const [breakpoint, decls] of Object.entries(styles)) {
-		if (!decls || typeof decls !== 'object') continue;
-		const body = Object.entries(decls)
-			.map(([k, v]) => `${k}: ${v}`)
-			.join('; ');
-		if (!body) continue;
-		out.push(breakpoint === 'desktop' ? body : `@media(--${breakpoint}) { ${body} }`);
-	}
-	return out.join('\n');
-}
-
-/**
- * The props that belong in `element_config` — everything in settings that is
- * not a style.
- */
-function configOf(node) {
-	const cfg = {};
-	for (const [k, v] of Object.entries(node.settings ?? {})) {
-		if (k === 'classes' || k === 'label') continue;
-		cfg[k] = v;
-	}
-	return cfg;
-}
-
-/**
- * Walk the dump, building the atomic XML plus the config and style maps.
- */
-function build(elements) {
-	const used = new Set();
-	const config = {};
-	const style = {};
-	const classes = {};
-	const titles = new Map();
-
-	const walk = (node) => {
-		const isWidget = node.elType === 'widget';
-		const tag = isWidget ? node.widgetType : node.elType;
-		if (!tag || tag === 'widget') return '';
-
-		// The configuration-id carries the element's EDITOR TITLE when it has
-		// one, so the restored document keeps the same titles the editor sees
-		// (the ids are regenerated by the server anyway). The title lives in
-		// `editor_settings.title`, NOT in `settings.title` — the latter is the
-		// widget's own text.
-		const editorTitle = node.editor_settings?.title;
-		const base = editorTitle ? slug(editorTitle) : slug(node.id ?? tag);
-		let id = base;
-		let n = 2;
-		while (used.has(id)) id = `${base}-${n++}`;
-		used.add(id);
-
-		const children = (node.elements ?? []).map(walk).filter(Boolean).join('');
-
-		const props = configOf(node);
-		if (Object.keys(props).length) config[id] = props;
-
-		const css = styleOf(node);
-		if (css) style[id] = css;
-
-		const cls = node.settings?.classes;
-		if (cls) classes[id] = Array.isArray(cls) ? cls : [cls];
-
-		// Keep the mapping so the preview can be rebuilt in the dump's shape.
-		titles.set(id, node.editor_settings?.title ?? node.id);
-
-		return children
-			? `<${tag} configuration-id="${id}">${children}</${tag}>`
-			: `<${tag} configuration-id="${id}"></${tag}>`;
-	};
-
-	const xml = elements.map(walk).join('');
-	return { xml, config, style, classes };
-}
-
-const dump = JSON.parse(readFileSync(file, 'utf8'));
-const elements = dump.elements ?? dump;
-
-if (!Array.isArray(elements) || !elements.length) {
-	console.error(`no elements in ${file}`);
-	process.exit(1);
-}
-
-const { xml, config, style, classes } = build(elements);
-
-console.log(
-	`post ${postId}: restoring ${elements.length} top-level element(s) from ${file}\n` +
-		`  xml ${xml.length} bytes | ${Object.keys(config).length} configured | ${Object.keys(style).length} styled`
+process.stderr.write(
+	'tools/restore-document.mjs is deprecated.\n' +
+		'Use: php scripts/restore-elementor-data.php <post_id> <backup.json>\n'
 );
-
-/* ------------------------------------------------------------------ *
- * Dry run — reconstruct the tree and let the verifier check it BEFORE
- * anything is written to WordPress.
- * ------------------------------------------------------------------ */
-
-if (process.argv.includes('--dry')) {
-	const { writeFileSync } = await import('node:fs');
-	const out = process.argv[5] || `restore-preview-post-${postId}.json`;
-
-	// Rebuild a `_elementor_data`-shaped tree from the SOURCE, with the
-	// settings/style the payload would carry — so the same verifier that
-	// checks a real document can check this one, and the result is directly
-	// comparable with the backup.
-	const rebuild = (nodes) =>
-		nodes.map((n) => {
-			const out = {
-				id: n.id,
-				elType: n.elType,
-				settings: { ...configOf(n) },
-				elements: rebuild(n.elements ?? []),
-			};
-			if (n.widgetType) out.widgetType = n.widgetType;
-			// The editor title travels with the element, so the preview can be
-			// compared with the backup line for line.
-			if (n.editor_settings?.title) out.editor_settings = { title: n.editor_settings.title };
-			const css = styleOf(n);
-			if (css) out.styles = css;
-			return out;
-		});
-
-	const reconstructed = { elements: rebuild(elements) };
-	writeFileSync(out, JSON.stringify(reconstructed, null, '\t'), 'utf8');
-	console.log(`  [dry] preview written -> ${out}`);
-	console.log(`  [dry] run: node tools/verify-doc.mjs ${out}`);
-	process.exit(0);
-}
-
-await init();
-
-const call = async (name, args) => {
-	const r = await callTool(name, args);
-	if (r?.error) throw new Error(`${name}: ${JSON.stringify(r.error)}`);
-	const content = r?.result?.content ?? [];
-	return (
-		content
-			.filter((b) => b.type === 'text')
-			.map((b) => b.text)
-			.join('\n') || JSON.stringify(r, null, 1)
-	);
-};
-
-const built = await call('elementor-build-composition', {
-	post_id: postId,
-	xml_structure: xml,
-	element_config: config,
-	style,
-	classes,
-	mode: 'replace_children',
-	parent_id: 'document',
-});
-console.log(`  build-composition: ${built.replace(/\s+/g, ' ').slice(0, 300)}`);
-
-const published = await call('elementor-publish-document', { post_id: postId });
-console.log(`  publish-document: ${published.replace(/\s+/g, ' ').slice(0, 200)}`);
-
-const settings = await call('elementor-update-page-settings', { post_id: postId, settings: {} });
-console.log(`  update-page-settings: ${settings.replace(/\s+/g, ' ').slice(0, 200)}`);
-
-console.log('restored.');
+process.exit(1);
