@@ -41,6 +41,7 @@
 
 import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs';
 import { technology as technologyContent } from './content.mjs';
+import manifest from './media-manifest.json' with { type: 'json' };
 
 /* ------------------------------------------------------------------ *
  * Palette — the resolved values from tokens.mjs
@@ -208,18 +209,24 @@ const LEARN_MORE = [
 ].join('\n');
 
 /**
- * Build the Technology section.
+ * Build the Technology section's CHILDREN.
  *
  * The classic theme cut this section twice (2026-12-01 and 2026-12-07) and
  * the shape is now: a heading, a lead, TWO selector cards (one image, a
  * badge, a logo, the type of filtration, a claim, a "Learn more" cue), and a
  * CTA block at the foot. The tabbed "How it works" panels are gone.
  *
- * @param {object} media Media manifest (`{ id, url, alt, … }` per key).
- * @returns {object[]} The section roots.
+ * The SECTION ELEMENT itself is not built here: it already exists in the live
+ * document, and the section is written by replacing its CHILDREN
+ * (`parent_id` = the section's id, `mode` = replace_children). Building the
+ * section element here as well would give it a new id and lose its cssid.
+ *
+ * @param {string} lang 'en' | 'de' | 'es'.
+ * @returns {object[]} The section's children.
  */
-export function buildTechnology(media = {}) {
+export function buildTechnology(lang = 'en') {
 	const t = technologyContent;
+	const media = manifest.media ?? {};
 
 	/* ---- the heading, with the accent word ---- */
 
@@ -411,30 +418,52 @@ export function buildTechnology(media = {}) {
 		children: [ctaTitle, ctaButton],
 	});
 
-	/* ---- the section ---- */
+	/* ---- the section's children ---- */
+
+	// The section ELEMENT already exists in the live document, and the section
+	// is written by replacing its children. So what is returned here is the
+	// section's CONTENT — the heading block, the cards grid and the CTA card —
+	// and the band style is applied by the caller to the existing element.
+	//
+	// The heading block and the cards are siblings inside the band. The band is
+	// the L1, and its children are L2 — so the heading block is an L2 too, and
+	// the cards grid is an L2.
 
 	return [
-		el('e-flexbox', {
-			id: 'technology-section',
-			cssid: 'technology',
-			style: band({ bg: C.slate50, padTop: 40, padBottom: 40 }),
-			children: [
-				// The heading block and the cards are siblings inside the band.
-				// The band IS the L1, and its children are L2 — so the heading
-				// block is an L2 too, and the cards grid is an L2.
-				flex({
-					id: 'technology-header',
-					style: [
-						'display: flex;',
-						'flex-direction: column;',
-						'align-items: center;',
-						'margin: 0 0 32px;',
-					].join('\n'),
-					children: [headingNode, leadNode],
-				}),
-				cardsGrid,
-				ctaCard,
-			],
+		flex({
+			id: 'technology-header',
+			style: [
+				'display: flex;',
+				'flex-direction: column;',
+				'align-items: center;',
+				'margin: 0 0 32px;',
+			].join('\n'),
+			children: [headingNode, leadNode],
 		}),
+		cardsGrid,
+		ctaCard,
 	];
 }
+
+/**
+ * The band style for each section.
+ *
+ * The section ELEMENT lives in the live document, so its background and
+ * padding are not rebuilt with the content — they are applied to the existing
+ * element by the caller. The map is here so that the caller can style the
+ * element it is replacing the children of.
+ */
+export const SECTION_BANDS = {
+	technology: band({ bg: C.slate50, padTop: 40, padBottom: 40 }),
+};
+
+/**
+ * The landing page's sections, by the EDITOR TITLE the live document uses.
+ *
+ * The key is the editor title, because that is what
+ * `scripts/landing-section-ids.php` looks the element up by.
+ */
+export const buildSections = {
+	// The editor title in the live document (post 72 / 135).
+	'technology-section': buildTechnology,
+};

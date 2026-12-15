@@ -94,15 +94,31 @@ method gets proven before it is repeated a dozen times.
 
 ---
 
-## 5. The Spanish question — deliberately deferred, but not forgotten
+## 5. The three languages
 
-The classic theme serves **three** languages (`en`, `de`, `es`); the pipeline
-serves two. The drift gate reports **97 Spanish strings with no pipeline
-content at all**.
+**Decision (2026-12-14):** each landing page — English, German, Spanish —
+is a **clone of the corresponding classic landing page**. The classic theme is
+the source for each language's copy, and each language's Elementor document
+is owned by the site owner directly.
 
-Facts that will shape the decision, gathered now so the decision is informed
-later:
+That settles the question the framework previously left open:
 
+- **Not** copy-plus-string-map. The copy-map approach ("copy the EN document,
+  then map the strings") was a scaffold for getting the German page up. It
+  cannot survive an owner editing the German page, because the next map
+  application overwrites their edit.
+- Each language gets its own content module and its own document, and the
+  owner edits each one directly. The cost is three times the build work; the
+  benefit is the thing the migration exists for.
+
+**So: the German page also becomes section-owned.** It stops being a mapped
+copy of the English one.
+
+What this means in practice:
+
+- The classic theme serves three languages (`en`, `de`, `es`); the pipeline
+  serves two. The drift gate reports **97 Spanish strings with no pipeline
+  content at all**.
 - The classic's language routing is by **template filename suffix**
   (`-de.php`, `-es.php`), recorded at `template_include` priority 999.
 - The ES tree is complete in the classic: `front-page-es.php`, `header-es.php`,
@@ -114,16 +130,17 @@ later:
   salir de él"*.
 - The ES URLs are **Spanish slugs**, not prefixes: `/es/productos/filtracion-mecanica/`,
   with its own canonical, BreadcrumbList and hreflang set (es/en/de + x-default).
-- The German landing page is **not** a translation module — it is a copy map
-  (`specs/de-landing-map.json`) applied over a copy of the EN document. That
-  pattern may or may not suit Spanish; the German approach is "copy the EN
-  document and map the strings", which does not survive an owner editing the
-  German page directly.
 
-**The question to answer when we get there:** is the Spanish page a *copy of
-the English page with a string map* (like German), or an *independent
-document* the owner edits directly? The second is more useful to the owner and
-costs three times the build work.
+### The order of the languages
+
+English first, then German, then Spanish — because German already has a
+document (post 135) with the section structure in place, and the German copy
+is the one with a copy map to unpick. Spanish starts from nothing.
+
+The three languages are **not** built in lockstep. Each section is cloned in
+all three, one card per section per language, so a section that is wrong in
+one language does not hold up the others.
+
 
 ---
 
@@ -166,38 +183,96 @@ abilities ours lacks: `elementor-validate`, `elementor-render-check`,
 `elementor-clone-url`, dynamic tags.
 
 But its Elementor surface **duplicates** ours, and ours is first-party and
-schema-validated. Its real value is the **system layer** — PHP execution, SQL,
-WP-CLI, file management — where we currently have 80 hand-rolled CLI probes and
-**no WP-CLI at all**.
+schema-validated. Its real value would be the **system layer** — PHP execution,
+SQL, WP-CLI, file management.
 
-Novamira already provides that layer and is already installed; its OAuth
-token expired on 2026-10-21 and it has never been used in this project.
-Re-auth is a browser round-trip. **WP-Ultra is the alternative if the OAuth
-round-trip is unwanted** — but it should be installed on the `emifreeki` clone
-first, never on production, because it grants `manage_options` + file write +
-PHP exec + SQL to an MCP client.
+### The system-layer tool: NEITHER, for now
+
+**Decision (2026-12-14): we do not install WP-Ultra-MCP, and we do not
+re-auth Novamira.** The gap I thought existed does not.
+
+The system layer is what a generic WordPress control plane gives: read options
+and posts, list plugins, run PHP, touch the database. Every one of those is
+already available:
+
+| Need | Already have |
+|---|---|
+| Read options / posts / meta / users | PHP CLI + `wp-load.php` — the same bootstrap WP-CLI uses |
+| List plugins / themes | `get_option('active_plugins')`, `wp_get_theme()` |
+| Run PHP against the site | the PHP CLI, and 80 probes that already do it |
+| SQL | `$wpdb` inside a probe, parameterised |
+| Read and write theme files | the filesystem, and git |
+| The Elementor document layer | the Elementor MCP, via the bridge |
+
+Verified on 2026-12-14 — one PHP CLI script answered every operation:
+
+```
+wp_option_get   : landing_wp_test
+wp_theme_list   : Emifree Landing v1.7.0
+wp_plugin_list  : 6 active
+wp_post_list    : 1 published posts / 10 published pages
+wp_user_list    : 1 users
+```
+
+What WP-Ultra-MCP would add is an **MCP interface** to that — convenient for a
+subagent that wants to ask "what plugins are active?" without writing a script.
+Its price is `manage_options` + file write + PHP exec + SQL granted to an MCP
+client on the site, and it is a young project (3 stars). Novamira's price is a
+browser round-trip to re-arm an OAuth token that lapsed on 2026-10-21, and it
+has never been used in this project.
+
+Neither is needed for the migration. **If a task ever needs a generic WordPress
+control plane** — a bulk operation the probes cannot express, or a subagent
+needing to inspect site state without a script — then re-auth Novamira (it is
+already installed and already has a skill) rather than adding a second control
+plane. **Until then: no.**
 
 ---
 
 ## 7. What is settled, and what is not
 
-**Settled**
+**Settled (2026-12-14)**
 
 - The classic theme is the specification and the checkpoint.
 - We work section by section, never document by document.
-- The main landing page first (EN), then Spanish, then the rest.
-- A migrated section is owned by the Elementor document.
-- The Elementor MCP is the Elementor tool; a system-layer tool is needed.
+- **Each language is an independent, section-owned document** — English,
+  German and Spanish are three clones of the three classic landing pages, and
+  the owner edits each one directly. The copy-plus-string-map approach is
+  **retired**.
+- The main landing page first, then the dedicated product pages, the
+  calculators and the blog.
+- The Elementor MCP (via the stdio bridge) is the Elementor tool.
+- **No system-layer tool** — neither WP-Ultra-MCP nor a Novamira re-auth. The
+  PHP CLI and the 80 probes already cover it.
 
-**Open — needs a decision**
+**How a section is written (2026-12-14)**
 
-- The Spanish model: copy-plus-map (like German) or an independent document?
-- Which system-layer tool: re-auth Novamira, or install WP-Ultra on the clone?
-- Does the DE landing page also become section-owned, or stay a mapped copy?
+`elementor-build-composition` takes a `parent_id` and a `mode`:
 
-**Blocked on the user**
+- `parent_id` — "ID of the parent container. Omit to insert at document root."
+- `mode` — `append` (default) inserts under `parent_id`; `replace_children`
+  removes the existing **direct children** of `parent_id` first, then inserts.
 
-- The Elementor cache bust for posts 72/135. The *data* is restored and
-  verified, but until `_elementor_element_cache` is busted the front end may
-  still serve the stale one-section tree. The bust is one MCP call per post:
-  `elementor-update-page-settings { post_id, settings: {} }`.
+So a section is written by passing the section's own element id as `parent_id`
+with `mode: replace_children`. The other five sections of the document are
+untouched, and the blast radius of a mistake is one section. **This is the
+mechanism. `parent_id: 'document'` is what wiped the page on 2026-12-14 and
+must never be used for a landing page.**
+
+**Open**
+
+- The section order within a language. The classic reads hero → products →
+  applications → technology → knowledge → contact; the Technology section goes
+  first because its content is already reconciled and the drift gate is clean
+  for it.
+- Whether the ES landing page needs URL work beyond the classic's Spanish
+  slugs (recorded in §5).
+
+**Done and verified (2026-12-14)**
+
+- The Elementor MCP bridge is registered; the abilities load as
+  `mcp__elementor__elementor-*`.
+- The landing documents are restored (six sections each) and the Elementor
+  cache is busted for both — the pages render 6/6 sections.
+- Card 1.3 is closed: the endpoint is retired, the commits are pushed, the
+  probe passes.
