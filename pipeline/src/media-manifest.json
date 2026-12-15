@@ -1,5 +1,5 @@
 {
-    "generated": "2026-11-04T10:11:18+00:00",
+    "generated": "2026-12-15T08:37:08+00:00",
     "media": {
         "mech-logo": {
             "id": 188,
@@ -208,6 +208,38 @@
             "width": 1400,
             "height": 523,
             "mime": ""
+        },
+        "eco-air-card-image": {
+            "id": 272,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/Step3_clean.webp",
+            "alt": "Self-cleaning nozzles rinse the separation medium and recycle the collected oil",
+            "width": 1024,
+            "height": 1024,
+            "mime": "image/webp"
+        },
+        "earia-card-image": {
+            "id": 273,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/spikedblade_closeup.jpg",
+            "alt": "Close-up of the ionizer spiked blades that charge the particles without any wire to break",
+            "width": 1888,
+            "height": 1280,
+            "mime": "image/jpeg"
+        },
+        "eco-air-logo": {
+            "id": 274,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/eco_air_final.png",
+            "alt": "ECO AIR Cleaner wordmark",
+            "width": 1400,
+            "height": 331,
+            "mime": "image/png"
+        },
+        "earia-logo": {
+            "id": 275,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia_final.png",
+            "alt": "EARIA wordmark",
+            "width": 1400,
+            "height": 333,
+            "mime": "image/png"
         }
     }
 }
