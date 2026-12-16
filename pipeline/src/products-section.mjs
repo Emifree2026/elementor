@@ -71,12 +71,17 @@ const C = {
 };
 
 /* ------------------------------------------------------------------ *
- * The global class labels of the EXISTING elements.
+ * The card image attachment ids, from the Media Library.
  *
- * The document's elements carry Elementor global classes; a rebuild that
- * drops them would strip the editor's styling. The ids are read from the
- * live document by `scripts/landing-section-ids.php`, so they are not
- * hardcoded here.
+ * These are the ids the live document already uses, so the rebuild points at
+ * the same attachments and the alt text stays with them.
+ *
+ * NO global classes are attached. The kit (post 51) has NO global classes —
+ * the labels the old document carried (e-d8a3bea-d0d1 and friends) are
+ * stale references to classes that no longer exist, and the MCP rejects an
+ * unknown label outright: "Unknown global class label … Available labels:
+ * (none)". The styles are therefore written inline on each element, which is
+ * what `product-sections.mjs` does too — it emits no classes at all.
  * ------------------------------------------------------------------ */
 
 /**
@@ -92,34 +97,6 @@ export const CARD_IMAGE_IDS = {
 };
 
 /**
- * The global class labels, per card element.
- *
- * Read from the live document by `scripts/landing-section-ids.php`; these are
- * the values it found on 2026-12-16. They are keyed by the element's
- * configuration-id so a rebuild keeps the editor's styling attached.
- */
-export const CARD_CLASSES = {
-	mechanical: {
-		card: 'e-d8a3bea-d0d1',
-		image: 'e-4f6e23b8-5e7e',
-		title: 'e-7d982630-3007',
-		cta: 'e-7e0947d2-1a21',
-	},
-	electrostatic: {
-		card: 'e-4dc56bba-f1fe',
-		image: 'e-63a89592-6456',
-		title: 'e-48a93cc9-9b40',
-		cta: 'e-79e193b9-7142',
-	},
-	dust: {
-		card: 'e-6ede6fb0-dae3',
-		image: 'e-4fc79afc-1cee',
-		title: 'e-78e3cb47-16c8',
-		cta: 'e-d6ac669-3cf0',
-	},
-};
-
-/**
  * Build one product card.
  *
  * @param {object} card  The card's content (title, href, ariaLabel).
@@ -127,8 +104,6 @@ export const CARD_CLASSES = {
  * @returns {object} The card element.
  */
 function buildCard(card, id) {
-	const classes = CARD_CLASSES[id] ?? {};
-
 	// The image: a fixed 3/2 so all three cards' image bottoms align, and
 	// `cover` so a photo of another ratio fills it rather than being
 	// letterboxed with dead space.
@@ -137,7 +112,6 @@ function buildCard(card, id) {
 		mediaId: CARD_IMAGE_IDS[id],
 		size: 'full',
 		props: { alt: card.ariaLabel },
-		classes: classes.image ? [classes.image] : [],
 		style: [
 			'width: 100%;',
 			'aspect-ratio: 3 / 2;',
@@ -152,7 +126,6 @@ function buildCard(card, id) {
 		id: `card-${id}-title`,
 		tag: 'h3',
 		text: card.title,
-		classes: classes.title ? [classes.title] : [],
 		style: [
 			'font-weight: 700;',
 			'font-size: 24px;',
@@ -180,7 +153,6 @@ function buildCard(card, id) {
 	const ctaNode = para({
 		id: `card-${id}-cta`,
 		text: productsContent.ctaLabel + ' →',
-		classes: classes.cta ? [classes.cta] : [],
 		style: [
 			'font-weight: 600;',
 			'font-size: 14px;',
@@ -199,7 +171,6 @@ function buildCard(card, id) {
 	return el('e-flexbox', {
 		id: `card-${id}`,
 		props: { tag: 'a', link: link(card.href), _cssid: `card-${id}` },
-		classes: classes.card ? [classes.card] : [],
 		style: [
 			'display: flex;',
 			'flex-direction: column;',
