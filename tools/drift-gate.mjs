@@ -104,9 +104,12 @@ function extractClassic(php, guard) {
  *
  * @param {object} classic Extracted classic content.
  * @param {(node: *) => string[]} stringsOf Shared normalizer.
+ * @param {Set<string>} [ownedDe] The `<section>-de` buckets the pipeline
+ *   owns a German module for. A German template whose section is in this set
+ *   is compared against that bucket instead of the catch-all `landing-de`.
  * @returns {Record<string, {text: string, chunks: string[]}>}
  */
-function classicBySection(classic, stringsOf) {
+function classicBySection(classic, stringsOf, ownedDe = new Set()) {
 	const out = {};
 
 	const merge = (key, chunks) => {
@@ -149,10 +152,17 @@ function classicBySection(classic, stringsOf) {
 			// the data functions. Fold them into their section so the two sides
 			// are compared over the same surface — the copy a visitor reads.
 			//
-			// The EN templates fold into the plain section name; the DE and ES
-			// templates fold into `landing-de` / `landing-es`, which is where
-			// the pipeline keeps a whole language (the German landing page is a
-			// copy map over the EN document, not a per-section module).
+			// The EN templates fold into the plain section name. The DE and ES
+			// templates fold into `landing-de` / `landing-es` — the catch-all
+			// buckets for a whole language.
+			//
+			// EXCEPT for a section the pipeline owns a German module for: the
+			// copy map is retired, so each German section is built from its
+			// own module, and the classic's German template is compared
+			// against THAT module — in its own `<section>-de` bucket. The
+			// lines also stay in the catch-all, because the copy map still
+			// carries the sections that have not graduated yet, and the map
+			// is flat: several of its strings serve more than one section.
 			for (const [key, lines] of Object.entries(value)) {
 				const lang = langOf(key);
 				// The Knowledge HUB's sub-pages fold into one section — they
@@ -162,11 +172,18 @@ function classicBySection(classic, stringsOf) {
 					continue;
 				}
 				const base = key.replace(/-de$|-es$/, '');
-				const target = lang === 'en' ? base : `landing-${lang}`;
 				// Each line is one element's text — flatten them SEPARATELY.
 				// Joining them first would rebuild the blob this split exists
 				// to avoid.
-				merge(target, lines.flatMap((l) => stringsOf(l)));
+				const chunks = lines.flatMap((l) => stringsOf(l));
+				if (lang === 'en') {
+					merge(base, chunks);
+					continue;
+				}
+				merge(`landing-${lang}`, chunks);
+				if ('de' === lang && ownedDe.has(`${base}-de`)) {
+					merge(`${base}-de`, chunks);
+				}
 			}
 			continue;
 		}
@@ -263,7 +280,7 @@ async function main() {
 		);
 	}
 
-	const { comparableBySection, stringsOf } = await import(
+	const { comparableBySection, stringsOf, ownedDeSections } = await import(
 		new URL('../pipeline/src/comparable.mjs', import.meta.url).href
 	);
 	const pipelineRaw = comparableBySection();
@@ -274,7 +291,7 @@ async function main() {
 		pipeline[section] = { text: chunks.join(' '), chunks };
 	}
 
-	const classicSections = classicBySection(classic, stringsOf);
+	const classicSections = classicBySection(classic, stringsOf, ownedDeSections());
 
 	const findings = [];
 	const sectionsChecked = [];

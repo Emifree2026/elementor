@@ -27,6 +27,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { hero, products, applications, technology, knowledge, contact } from './content.mjs';
+import { technology as technologyDe, products as productsDe } from './landing-content-de.mjs';
 import { PRODUCTS, NAV_LABELS } from './product-content.mjs';
 import { PRODUCTS_DE, NAV_LABELS_DE } from './product-content-de.mjs';
 
@@ -196,6 +197,17 @@ export function toComparable() {
 	// they must be compared against the classic theme's German templates.
 	out['landing-de'] = stringsOf(deLandingMap());
 
+	/*
+	 * The copy map is RETIRED. A German section that owns its own module is
+	 * compared against the classic's German template in its own bucket, so
+	 * the gate checks the German section's copy rather than the map's.
+	 *
+	 * Each of these sections graduates out of the `landing-de` catch-all as
+	 * it is migrated — see `ownedDeSections()`.
+	 */
+	out['technology-de'] = stringsOf(technologyDe);
+	out['products-de'] = stringsOf(productsDe);
+
 	// The classic theme also serves Spanish. The pipeline has no Spanish
 	// landing content at all — that is a real gap, reported by the gate as a
 	// missing section rather than hidden.
@@ -223,6 +235,23 @@ function deLandingMap() {
 	if (!existsSync(file)) return [];
 	const map = JSON.parse(readFileSync(file, 'utf8'));
 	return [...Object.values(map.strings ?? {}), ...Object.values(map.links ?? {})];
+}
+
+/**
+ * The German sections the pipeline owns a content module for.
+ *
+ * The copy map is retired: each German section is now built from its own
+ * module, and the classic's German template is the specification for it. A
+ * section listed here is compared against the classic's German template in
+ * its own `<section>-de` bucket, instead of the `landing-de` catch-all that
+ * holds the sections still carried by the map.
+ *
+ * Add a section here when its German module is written.
+ *
+ * @returns {Set<string>}
+ */
+export function ownedDeSections() {
+	return new Set(['technology-de', 'products-de']);
 }
 
 /**

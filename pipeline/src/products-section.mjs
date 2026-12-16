@@ -56,6 +56,7 @@
 
 import { el, flex, heading, para, image, link } from './atomic.mjs';
 import { products as productsContent } from './content.mjs';
+import { products as productsContentDe } from './landing-content-de.mjs';
 
 /* ------------------------------------------------------------------ *
  * Palette — the resolved values from tokens.mjs
@@ -99,11 +100,12 @@ export const CARD_IMAGE_IDS = {
 /**
  * Build one product card.
  *
- * @param {object} card  The card's content (title, href, ariaLabel).
- * @param {string} id    The card's slug.
+ * @param {object} card    The card's content (title, href, ariaLabel).
+ * @param {string} id      The card's slug.
+ * @param {object} content The section's content, for the CTA label.
  * @returns {object} The card element.
  */
-function buildCard(card, id) {
+function buildCard(card, id, content) {
 	// The image: a fixed 3/2 so all three cards' image bottoms align, and
 	// `cover` so a photo of another ratio fills it rather than being
 	// letterboxed with dead space.
@@ -152,7 +154,7 @@ function buildCard(card, id) {
 	// paragraph must NOT render a nested link.
 	const ctaNode = para({
 		id: `card-${id}-cta`,
-		text: productsContent.ctaLabel + ' →',
+		text: content.ctaLabel + ' →',
 		style: [
 			'font-weight: 600;',
 			'font-size: 14px;',
@@ -218,7 +220,8 @@ function buildCard(card, id) {
  * @returns {object[]} The section's children.
  */
 export function buildProducts(lang = 'en') {
-	const p = productsContent;
+	// Each language owns its own copy — see landing-content-de.mjs.
+	const p = 'de' === lang ? productsContentDe : productsContent;
 
 	const titleNode = heading({
 		id: 'products-title',
@@ -280,7 +283,7 @@ export function buildProducts(lang = 'en') {
 			'  grid-template-columns: 1fr;',
 			'}',
 		].join('\n'),
-		children: p.cards.map((card) => buildCard(card, card.id)),
+		children: p.cards.map((card) => buildCard(card, card.id, p)),
 	});
 
 	return [header, grid];

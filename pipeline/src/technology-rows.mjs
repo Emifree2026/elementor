@@ -41,6 +41,7 @@
 
 import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs';
 import { technology as technologyContent } from './content.mjs';
+import { technology as technologyContentDe } from './landing-content-de.mjs';
 
 /* ------------------------------------------------------------------ *
  * Palette
@@ -180,6 +181,11 @@ function buildRow(tech, opts = {}) {
 	});
 
 	// The wordmark, under the badge.
+	//
+	// The canonical height is PER WORDMARK, not a single value: the ECO AIR
+	// motif fills only 65.6% of its box and the EARIA motif 98.2%, so at the
+	// same height the EARIA letters render about 50% taller. The classic's
+	// `h-11` / `h-7` pair makes the LETTERS the same size.
 	const logoNode = image({
 		id: `technology-${mediaKey}-logo`,
 		mediaId: MEDIA[`${mediaKey}-logo`],
@@ -187,7 +193,7 @@ function buildRow(tech, opts = {}) {
 		props: { alt: tech.logoAlt },
 		style: [
 			'width: auto;',
-			'height: 36px;',
+			`height: ${tech.logoHeightPx ?? 36}px;`,
 			'object-fit: contain;',
 			'margin: 0 0 14px;',
 			'display: block;',
@@ -330,7 +336,10 @@ function buildRow(tech, opts = {}) {
  * @returns {object[]} The section's children.
  */
 export function buildTechnologyRows(lang = 'en') {
-	const t = technologyContent;
+	// Each language owns its own copy. The German document is NOT a copy of
+	// the English one with a string map applied: it is built from the German
+	// module, and the classic's German template is the specification.
+	const t = 'de' === lang ? technologyContentDe : technologyContent;
 
 	const titleNode = heading({
 		id: 'technology-title',

@@ -161,7 +161,14 @@ export const technology = {
 			url: '/en/products/mechanical/',
 			logo: 'mechanical/eco_air_final.png',
 			logoAlt: 'ECO AIR Cleaner',
+			// The two wordmarks have very different transparent margins: the
+			// ECO AIR motif fills only 65.6% of its canonical height, the
+			// EARIA motif 98.2%. At the SAME canonical height the EARIA
+			// letters appear about 50% taller. These two heights make the
+			// LETTERS the same size — that is the point. (Tailwind's `h-11`
+			// is 44px, `h-7` is 28px.)
 			logoHeight: 'h-11',
+			logoHeightPx: 44,
 			claim:
 				'Forget frequent manual maintenance with our automatic <strong>self-cleaning</strong> system',
 			cardImage: 'Step3_clean.webp',
@@ -193,7 +200,10 @@ export const technology = {
 			url: '/en/products/electrostatic/',
 			logo: 'electrostatic/earia_final.png',
 			logoAlt: 'EARIA',
+			// Smaller canonical box, the same letter height as the ECO AIR
+			// wordmark — see the note on the eco-air entry.
 			logoHeight: 'h-7',
+			logoHeightPx: 28,
 			claim:
 				'Eliminates broken wires and the unplanned shutdowns thanks to our <strong>spiked-blade technology</strong>',
 			cardImage: 'spikedblade_closeup.jpg',

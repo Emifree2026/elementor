@@ -106,9 +106,14 @@ await cdp('Page.enable');
 await cdp('Runtime.enable');
 
 const MEASURE = `(() => {
-	const h2 = [...document.querySelectorAll('h2')].find(x => x.textContent.includes('Filtration Technology'));
-	if (!h2) return { err: 'no technology heading' };
-	const section = document.getElementById('technology') || h2.closest('.e-con');
+	// The section is found by its ID, not by its heading text — the German
+	// document's heading is "Wählen Sie die richtige Filtrationstechnologie
+	// für Ihren Prozess", so an English text match would find nothing.
+	const section = document.getElementById('technology')
+		|| [...document.querySelectorAll('h2')]
+			.find(x => x.textContent.includes('Filtration Technology'))
+			?.closest('.e-con');
+	if (!section) return { err: 'no technology section' };
 	// The rows are the elements whose COMPUTED z-index is 1 or 2 — the deck
 	// stacks them. The z-index lives in a CSS class, not an inline style.
 	const rows = [...section.querySelectorAll('div, a')]
