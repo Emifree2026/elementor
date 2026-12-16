@@ -43,10 +43,22 @@
  *
  * A run that cannot prove the write landed exits non-zero.
  *
+ * ── WHY A STALE PAYLOAD IS REFUSED ────────────────────────────────────────
+ *
+ * The payload in `pipeline/out/` is a GENERATED artifact: `pipeline/src/` is
+ * the source of truth and the payload is rebuilt per language. Applying a
+ * payload that predates the source writes the PREVIOUS design and reports
+ * success — on 2026-12-16 the German document was written with a payload
+ * built before the deck was re-proportioned, so it kept the old 320px
+ * geometry while the English document got the new one.
+ *
+ * So the payload's timestamp is compared against the newest source file, and
+ * a stale payload aborts the run.
+ *
  * @module apply-landing-section
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
@@ -167,6 +179,36 @@ console.log(`post      : ${payload.post_id}`);
 console.log(`parent_id : ${payload.parent_id}   <- the SECTION element`);
 console.log(`mode      : ${payload.mode}`);
 console.log(`elements  : ${Object.keys(payload.element_config ?? {}).length} configured, ${payload.xml_structure.length} xml bytes`);
+
+/* ---- the payload must not predate its source ------------------------- */
+
+const srcDir = resolve(REPO, 'pipeline', 'src');
+let newestSource = null;
+let newestName = '';
+for (const name of readdirSync(srcDir)) {
+	if (!name.endsWith('.mjs')) continue;
+	const mtime = statSync(resolve(srcDir, name)).mtimeMs;
+	if (newestSource === null || mtime > newestSource) {
+		newestSource = mtime;
+		newestName = name;
+	}
+}
+const payloadMtime = statSync(file).mtimeMs;
+
+if (newestSource !== null && payloadMtime < newestSource) {
+	console.error(
+		'\nREFUSING: the payload is STALE.\n' +
+			`  payload : ${file}\n` +
+			`            ${new Date(payloadMtime).toISOString()}\n` +
+			`  source  : pipeline/src/${newestName}\n` +
+			`            ${new Date(newestSource).toISOString()}\n` +
+			'\n  The payload in pipeline/out/ is a generated artifact. Applying it would\n' +
+			'  write the PREVIOUS design into the document and report success.\n' +
+			`\n  Rebuild it first:\n` +
+			`    node pipeline/build-landing-section.mjs ${section} ${lang}\n`
+	);
+	process.exit(1);
+}
 
 if (payload.parent_id === 'document') {
 	console.error(

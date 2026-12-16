@@ -29,11 +29,26 @@
  *
  *   php rebuild-atomic-css.php <post_id> [post_id ...] [--force]
  *
- * `--force` deletes the post's generated `local-<id>-*.css` files FIRST.
- * `CSS_Files_Manager::get()` only rewrites a stylesheet when the file is
- * MISSING from disk, and the `frontend` cache leaf stays "valid" — so a
- * document change without the deletion leaves the OLD CSS on the page. The
- * generated files are derived artifacts; the post META is not touched.
+ * `--force` INVALIDATES the stylesheet's cache leaf — the
+ * `['local', <id>, 'frontend']` node of Elementor's cache-validity tree —
+ * and then runs the render pipeline.
+ *
+ * That is what makes the file get rewritten. `CSS_Files_Manager::get()`
+ * serves the file on disk while the cache leaf says "valid", and only
+ * regenerates when the leaf is invalid:
+ *
+ *   if ( $is_cache_valid && $this->has_non_empty_file( $path ) ) { return the file; }
+ *   $css = $get_css();  $this->write_atomically( $path, $css );
+ *
+ * So a document change leaves the OLD CSS on the page until the leaf is
+ * invalidated. Invalidating is enough — the file is overwritten IN PLACE,
+ * and nothing on disk is deleted.
+ *
+ * (The other route is to delete the generated files, which is what the
+ * theme's own `?emifree_rebuild_css=<id>` mu-plugin does. That works too,
+ * but it destroys a working stylesheet to rebuild it, and the invalidation
+ * is the mechanism Elementor itself uses. The post META is not touched
+ * either way — the generated files are derived artifacts.)
  */
 
 require_once __DIR__ . '/../tools/wp-env.php';
@@ -67,9 +82,11 @@ foreach ( $emifree_ids as $emifree_arg ) {
 	}
 
 	if ( $emifree_force ) {
-		foreach ( glob( $emifree_css_dir . 'local-' . $emifree_pid . '-*.css' ) as $emifree_stale ) {
-			unlink( $emifree_stale );
-		}
+		// Drop the cache-validity leaf, so the render below rewrites the
+		// stylesheet instead of serving the stale file.
+		$emifree_cache = new \Elementor\Modules\AtomicWidgets\Styles\CacheValidity\Cache_Validity();
+		$emifree_cache->invalidate( array( 'local', $emifree_pid, 'frontend' ) );
+		printf( "post %d: invalidated the ['local',%d,'frontend'] cache leaf\n", $emifree_pid, $emifree_pid );
 	}
 
 	do_action( 'elementor/post/render', $emifree_pid );

@@ -341,18 +341,54 @@ its previous tree and the ability still answers `success`.
 
 This is not hypothetical: on 2026-12-16 the Technology apply to the German
 document (post 135) reported success twice, and the live tree kept the old
-geometry both times. The English document took the same write without
+ELEMENT IDS both times. The English document took the same write without
 trouble.
 
 **So the write is verified, not trusted.** `tools/apply-landing-section.mjs`
 now reads the document back after the promote and requires the new root
 element ids to be present under the section; a run that cannot prove the
-write landed exits non-zero. `scripts/_tmp-raw.php` is the read-only
-companion: it reports whether the live tree and the generated stylesheet
-carry the current build.
+write landed exits non-zero. `scripts/probe-deck-geometry.php` is the
+read-only companion: it reports whether the live tree and the generated
+stylesheet carry the current build.
 
 The same class of bug caused the 2026-12-14 incident. **A write is not done
 until it has been read back.**
+
+### 8.3 The payload in `pipeline/out/` is a generated artifact
+
+`pipeline/src/` is the source of truth; the payload the apply tool reads is
+rebuilt per language. Applying a payload that PREDATES the source writes the
+previous design and reports success — on 2026-12-16 the German document was
+written with a payload built before the deck was re-proportioned, so it kept
+the old 320px geometry while the English document got the new one. The two
+documents looked identical and were not.
+
+`tools/apply-landing-section.mjs` compares the payload's timestamp against
+the newest file in `pipeline/src/` and refuses a stale payload. The German
+payload has to be rebuilt whenever the English one is:
+
+```
+node pipeline/build-landing-section.mjs technology-section en
+node pipeline/build-landing-section.mjs technology-section de
+```
+
+### 8.4 The stylesheet is rewritten by INVALIDING its cache leaf
+
+`CSS_Files_Manager::get()` serves the file on disk while the cache leaf says
+"valid", and only regenerates when the leaf is invalid:
+
+```php
+if ( $is_cache_valid && $this->has_non_empty_file( $path ) ) { return the file; }
+$css = $get_css();  $this->write_atomically( $path, $css );
+```
+
+So a document change leaves the OLD CSS on the page until the leaf is
+invalidated. `scripts/rebuild-atomic-css.php --force` invalidates the
+`['local', <id>, 'frontend']` node of Elementor's cache-validity tree and
+then runs the render pipeline — the file is overwritten IN PLACE and nothing
+on disk is deleted. (The theme's own `?emifree_rebuild_css=<id>` mu-plugin
+takes the other route and deletes the files first; both work, and the
+invalidation is the less destructive one.)
 
 ---
 
@@ -368,19 +404,15 @@ until it has been read back.**
   height, CTA baselines aligned, 0px gap below the CTA, one image ratio, no
   horizontal overflow at 390px).
 - The Technology section is rebuilt as an **overlapping deck** on post 72
-  (English), with the drift gate clean for it. Measured at 1280, 1024, 767
-  and 390: the overlap is 56px, the front card's z-index is above the back
-  card's, and the CTA is never covered by the card in front — neither by the
-  front edge nor by the hit test. The images fill their 360px frames
-  exactly.
+  (English) AND post 135 (German), with the drift gate clean for it.
+  Measured at 1280, 1024, 767 and 390: the overlap is 56px, the front card's
+  z-index is above the back card's, and the CTA is never covered by the card
+  in front — neither by the front edge nor by the hit test. The images fill
+  their 360px frames exactly, on both pages.
 
 **Open (2026-12-16)**
 
-- The German document (post 135) still carries the PREVIOUS Technology
-  geometry. The write reports success and does not land — see §8.2. It needs
-  the explicit authorisation to apply the German document that the
-  permission gate asks for, and then the `e-flexbox` padding fix (§8.1) has
-  to be in the same write.
 - The German copy for the Technology section is still the English copy. The
   copy map is retired (§5); the German section owns its own copy and has not
-  been written yet.
+  been written yet. The German page therefore renders the new deck with
+  English words.
