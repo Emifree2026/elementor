@@ -245,3 +245,46 @@ card is a full-bleed IMAGE card (the image fills the box via
 not a card box. Reproducing it in a text card is what produces the dead
 space. The recommendation — content-driven height, image at 3/2 — matches what
 the classic actually LOOKS like, not what its class name says.
+---
+
+## 6. The aspect-ratio question — RESOLVED by reading the classic markup
+
+The classic landing card:
+
+```
+<a class="product-card__link … block aspect-[4/5] overflow-hidden rounded-2xl …">
+  <div class="flex flex-col h-full">
+    <div class="relative flex-1 overflow-hidden">
+      <img class="absolute inset-0 w-full h-full object-contain p-6 …">
+    <div class="bg-gradient-to-b from-blue-600 to-blue-800 text-white p-6 …">
+      <h3>Mechanical Filtration</h3>
+      <span>Learn more <svg></span>
+
+**The 4/5 is the CARD BOX, and the image fills it** (`absolute inset-0`,
+`object-contain`, `p-6`) with a **blue gradient caption bar** over the bottom
+of the image, carrying the white title and the CTA. The image is
+background, the title is on top of it.
+
+**The Elementor card is a different design.** Measured: `background: #ffffff`,
+`aspect-ratio: 4/5`, `display:flex`, `flex-direction:column`, with the image
+as a plain `e-image` and the title as a separate widget on WHITE — no gradient
+bar, and the CTA is a blue pill (`background: #1e40af`, white text, 14px).
+
+So the Elementor card is **not** a clone of the classic one — it is a
+light-background variant, and the 4/5 on it is a leftover from the classic
+geometry applied to a different layout. That is exactly the dead-space
+defect the spec describes.
+
+### What the fix should be
+
+To match the CLASSIC (which is the specification), the card should become the
+classic design: a full-bleed image filling the card, with a blue gradient
+caption bar over its lower edge carrying the white title and the CTA.
+
+To match the CURRENT Elementor design (a white card, image on top, title, and
+a blue CTA pill), the card should be a **content-driven vertical stack** with
+the image at a fixed 3/2 ratio and the CTA pinned to the bottom.
+
+**These are different designs and the choice is the user's** — it decides
+whether the landing card becomes the classic's image card or stays the
+white variant it is now.
