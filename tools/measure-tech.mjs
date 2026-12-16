@@ -108,10 +108,18 @@ const MEASURE = `(() => {
 	const section = document.getElementById('technology') || h2.closest('.e-con');
 	if (!section) return { err: 'no technology section element' };
 	const rect = (e) => { const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
-	// The technology cards carry the id "card-eco-air" / "card-earia"; the
-	// products cards carry "card-mechanical" etc. Match on the former.
-	const cards = [...section.querySelectorAll('a[id^="card-eco"], a[id^="card-earia"], a[href*="/products/"]')]
-		.filter(c => /eco-air|earia|products\\/(mechanical|electrostatic)/.test((c.id || '') + ' ' + (c.getAttribute('href') || '')))
+	// The technology ROWS are the elements that hold the card image AND the
+	// "Compare" button. The elements carry no DOM id (the rebuild drops the
+	// cssid), so find them by structure: an image plus a button.
+	const cards = [...section.querySelectorAll('.e-flexbox, .e-con')]
+		.filter(c => c.querySelector('img') && c.querySelector('a, button'))
+		.filter(c => {
+			// The row must contain BOTH card images' siblings — i.e. it is a
+			// technology row, not the section wrapper.
+			const r = c.getBoundingClientRect();
+			return r.width > 200 && r.height > 120;
+		})
+		.slice(0, 2)
 		.map(c => {
 		const r = c.getBoundingClientRect();
 		const img = c.querySelector('img');
@@ -121,18 +129,32 @@ const MEASURE = `(() => {
 		const cs = img ? getComputedStyle(img) : null;
 		const pc = p ? getComputedStyle(p) : null;
 		const hc = h3 ? getComputedStyle(h3) : null;
+		// The row has SEVERAL paragraphs: the badge (a pill), the claim (the
+		// body copy) and the button. The claim is the one that is not a pill
+		// and not the button label.
+		const paras = [...c.querySelectorAll('p')];
+		const badgeP = paras.find(x => {
+			const s = getComputedStyle(x);
+			return s.borderRadius && s.borderRadius.includes('9999');
+		});
+		const claimP = paras.find(x => x !== badgeP && x.textContent.trim().length > 20);
+		const claimCs = claimP ? getComputedStyle(claimP) : null;
+		const badgeCs = badgeP ? getComputedStyle(badgeP) : null;
+		const cta = c.querySelector('a, button');
+		const ctaCs = cta ? getComputedStyle(cta) : null;
 		return {
 			href: c.getAttribute('href'),
 			box: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
 			imgBox: ir ? { w: Math.round(ir.width), h: Math.round(ir.height) } : null,
 			imgFit: cs ? cs.objectFit : null,
 			imgNatural: img ? [img.naturalWidth, img.naturalHeight] : null,
-			// The INTRINSIC ratio vs the RENDERED box: a gap means letterboxing.
 			letterbox: (ir && cs && cs.objectFit === 'contain' && img.naturalHeight > 0)
 				? +(ir.height - (ir.width * img.naturalHeight / img.naturalWidth)).toFixed(1)
 				: 0,
-			h3: h3 ? { text: h3.textContent.trim(), size: hc ? hc.fontSize : null, lines: hc ? hc.webkitLineClamp : null } : null,
-			p: p ? { text: p.textContent.trim(), size: pc ? pc.fontSize : null, color: pc ? pc.color : null, bg: pc ? pc.backgroundColor : null } : null,
+			h3: h3 ? { text: h3.textContent.trim(), size: hc ? hc.fontSize : null } : null,
+			badge: badgeP ? { text: badgeP.textContent.trim(), size: badgeCs ? badgeCs.fontSize : null, bg: badgeCs ? badgeCs.backgroundColor : null, fg: badgeCs ? badgeCs.color : null } : null,
+			claim: claimP ? { text: claimP.textContent.trim().slice(0, 60), size: claimCs ? claimCs.fontSize : null, color: claimCs ? claimCs.color : null } : null,
+			cta: cta ? { text: cta.textContent.trim(), size: ctaCs ? ctaCs.fontSize : null, bg: ctaCs ? ctaCs.backgroundColor : null, color: ctaCs ? ctaCs.color : null, tag: cta.tagName } : null,
 		};
 	});
 	return {
@@ -177,12 +199,12 @@ for (const w of report.widths) {
 	console.log(`  ${w.width}px   section ${w.section.w}x${w.section.h}   h2 ${w.h2.size}`);
 	for (const c of w.cards) {
 		console.log(
-			`      card ${String(c.box.w).padStart(4)}x${String(c.box.h).padStart(4)}` +
-				`  img ${c.imgBox ? c.imgBox.w + 'x' + c.imgBox.h : '-'}` +
-				` (fit ${c.imgFit})` +
-				`  letterbox ${c.letterbox}px` +
+			`      row ${String(c.box.w).padStart(4)}x${String(c.box.h).padStart(4)}` +
+				`  img ${c.imgBox ? c.imgBox.w + 'x' + c.imgBox.h : '-'} (${c.imgFit})` +
 				`  h3 ${c.h3 ? c.h3.size : '-'}` +
-				`  p ${c.p ? c.p.size + ' ' + c.p.color + ' on ' + c.p.bg : '-'}`
+				`  badge ${c.badge ? c.badge.size : '-'}` +
+				`  claim ${c.claim ? c.claim.size : '-'}` +
+				`  cta ${c.cta ? c.cta.tag + ' ' + c.cta.size + ' ' + c.cta.text : '-'}`
 		);
 	}
 	console.log('');

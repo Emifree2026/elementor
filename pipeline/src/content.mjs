@@ -181,6 +181,8 @@ export const technology = {
 			// From md up it collapses to zero height and fades in on hover or
 			// keyboard focus; on phones it stays in the flow.
 			learnMoreLabel: 'Learn more',
+			// The row is not an anchor, so the CTA carries the link itself.
+			ctaLabel: 'Compare',
 		},
 		{
 			id: 'earia',
@@ -206,6 +208,8 @@ export const technology = {
 			// From md up it collapses to zero height and fades in on hover or
 			// keyboard focus; on phones it stays in the flow.
 			learnMoreLabel: 'Learn more',
+			// The row is not an anchor, so the CTA carries the link itself.
+			ctaLabel: 'Compare',
 		},
 	],
 	ctaTitle: 'Not sure which filtration technology fits your application?',

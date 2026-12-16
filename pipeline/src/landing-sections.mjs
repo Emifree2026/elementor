@@ -42,6 +42,7 @@
 import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs';
 import { technology as technologyContent } from './content.mjs';
 import { buildProducts } from './products-section.mjs';
+import { buildTechnologyRows } from './technology-rows.mjs';
 import manifest from './media-manifest.json' with { type: 'json' };
 
 /* ------------------------------------------------------------------ *
@@ -466,6 +467,6 @@ export const SECTION_BANDS = {
  */
 export const buildSections = {
 	// The editor title in the live document (post 72 / 135).
-	'technology-section': buildTechnology,
+	'technology-section': buildTechnologyRows,
 	'products-section': buildProducts,
 };
