@@ -278,18 +278,85 @@ column (the photo letterboxed), the largest text in it was a 20px title and a
 12px claim, the only difference between the two technologies was a 12px tinted
 pill, and "Learn more" was a paragraph with no link and no hit target.
 
-The section is now **full-width rows** (a fixed 320px square cover-fit image
-on the left, the copy on the right, a 14px badge beside a 28px title, an
-18px claim, and a **native `e-button`** carrying the link). Everything is a
+The section is now **an overlapping deck**: the two technologies are stacked
+as cards, each sitting in front of the one behind it (56px of overlap, the
+front card carrying the stronger shadow), each card 820px wide and centred
+with a 360px square cover-fit image on the left and the copy on the right —
+a 13px badge, the product wordmark, a 26px title, a 17px claim and a
+**native `e-button`** carrying the technology's own URL. Everything is a
 native Elementor V4 widget, so the owner can edit every word and swap every
 picture.
+
+**The card keeps its own measure.** The classic lays the two technologies out
+side by side in a 2-column grid inside a `max-w-7xl` container, so each card
+is ~592px wide. Stretching that content across the container's full 1216px
+left a 290px void beside the copy and ran the card's edges into the viewport,
+so the overlap had nothing to read against.
 
 **So: clone the copy faithfully; where the classic's geometry is a defect,
 record the deviation rather than reproducing it.** The tabs alternative was
 rejected on the same principle — the classic deliberately removed its tablist
 in December so the content stays crawlable and linkable.
 
-**Done and verified (2026-12-14)**
+---
+
+## 8. Two Elementor traps this project hit
+
+### 8.1 `e-flexbox` carries 10px of padding
+
+`.elementor .e-flexbox-base { padding: 10px; }` is in `base-desktop.css`, so
+**every** flexbox the pipeline writes starts with 10px of padding unless the
+style says otherwise. The content box is then 20px narrower than the element,
+and an image with `width: 100%` inside it renders 20px smaller than its
+frame — a grey band down the right and bottom of the photo.
+
+The Technology section's image frames are 360px; the images rendered at
+340px. The fix is an explicit `padding: 0` on the element that is meant to
+have none. `.e-con` also defaults `--container-default-padding-*` to 10px,
+which is the same 10px by another route.
+
+The element's own rule lands in `local-<post>-frontend-desktop.css`, which is
+loaded **after** `base-desktop.css`, so an explicit `padding: 0` wins. But a
+`padding: 24px` shorthand inside an `@media(--mobile)` block **resets** the
+bottom padding declared outside it — the mobile block has to spell the
+bottom padding out (`padding: 24px 24px 80px`).
+
+### 8.2 `elementor-publish-document` can report a success that did not happen
+
+The ability promotes the staged autosave with
+`Revisions_Manager::restore_revision()` — and **discards its return value**:
+
+```php
+private function promote_pending_autosave( int $main_id ): void {
+    $autosave_post = wp_get_post_autosave( $main_id, get_current_user_id() );
+    if ( ! $autosave_post ) { return; }
+    Revisions_Manager::restore_revision( $main_id, $autosave_post->ID );
+    wp_delete_post_revision( $autosave_post->ID );
+}
+```
+
+`restore_revision()` returns `void` and returns early when the parent or the
+revision document cannot be resolved. When that happens the document keeps
+its previous tree and the ability still answers `success`.
+
+This is not hypothetical: on 2026-12-16 the Technology apply to the German
+document (post 135) reported success twice, and the live tree kept the old
+geometry both times. The English document took the same write without
+trouble.
+
+**So the write is verified, not trusted.** `tools/apply-landing-section.mjs`
+now reads the document back after the promote and requires the new root
+element ids to be present under the section; a run that cannot prove the
+write landed exits non-zero. `scripts/_tmp-raw.php` is the read-only
+companion: it reports whether the live tree and the generated stylesheet
+carry the current build.
+
+The same class of bug caused the 2026-12-14 incident. **A write is not done
+until it has been read back.**
+
+---
+
+**Done and verified (2026-12-16)**
 
 - The Elementor MCP bridge is registered; the abilities load as
   `mcp__elementor__elementor-*`.
@@ -300,5 +367,20 @@ in December so the content stays crawlable and linkable.
 - The Products section is rebuilt in place on both documents (cards equal
   height, CTA baselines aligned, 0px gap below the CTA, one image ratio, no
   horizontal overflow at 390px).
-- The Technology section is rebuilt as rows on both documents, with the
-  drift gate clean for it.
+- The Technology section is rebuilt as an **overlapping deck** on post 72
+  (English), with the drift gate clean for it. Measured at 1280, 1024, 767
+  and 390: the overlap is 56px, the front card's z-index is above the back
+  card's, and the CTA is never covered by the card in front — neither by the
+  front edge nor by the hit test. The images fill their 360px frames
+  exactly.
+
+**Open (2026-12-16)**
+
+- The German document (post 135) still carries the PREVIOUS Technology
+  geometry. The write reports success and does not land — see §8.2. It needs
+  the explicit authorisation to apply the German document that the
+  permission gate asks for, and then the `e-flexbox` padding fix (§8.1) has
+  to be in the same write.
+- The German copy for the Technology section is still the English copy. The
+  copy map is retired (§5); the German section owns its own copy and has not
+  been written yet.

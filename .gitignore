@@ -10,6 +10,9 @@ tools/_*.out
 tools/_*.php
 tools/*.png
 
+# One-off scratch dumps at the repo root (probe output, rendered HTML, err logs).
+tmp-*
+
 # Generated Elementor documents. The source of truth is pipeline/src/*.mjs —
 # the JSON is rebuilt by `node pipeline/build-products.mjs` and must not drift.
 pipeline/out/

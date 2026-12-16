@@ -27,15 +27,30 @@
  * It does NOT delete `_elementor_element_cache` / `_elementor_css`: use
  * elementor/update-page-settings with `{}` for that.
  *
- *   php rebuild-atomic-css.php <post_id> [post_id ...]
+ *   php rebuild-atomic-css.php <post_id> [post_id ...] [--force]
+ *
+ * `--force` deletes the post's generated `local-<id>-*.css` files FIRST.
+ * `CSS_Files_Manager::get()` only rewrites a stylesheet when the file is
+ * MISSING from disk, and the `frontend` cache leaf stays "valid" — so a
+ * document change without the deletion leaves the OLD CSS on the page. The
+ * generated files are derived artifacts; the post META is not touched.
  */
 
 require_once __DIR__ . '/../tools/wp-env.php';
 $emifree_site = emifree_wp_boot();
 
 $emifree_ids = array_slice( $argv, 1 );
+$emifree_force = in_array( '--force', $emifree_ids, true );
+$emifree_ids = array_values(
+	array_filter(
+		$emifree_ids,
+		function ( $emifree_arg ) {
+			return '-' !== substr( (string) $emifree_arg, 0, 1 );
+		}
+	)
+);
 if ( ! $emifree_ids ) {
-	fwrite( STDERR, "Usage: php rebuild-atomic-css.php <post_id> [post_id ...]\n" );
+	fwrite( STDERR, "Usage: php rebuild-atomic-css.php <post_id> [post_id ...] [--force]\n" );
 	exit( 1 );
 }
 
@@ -49,6 +64,12 @@ foreach ( $emifree_ids as $emifree_arg ) {
 	if ( ! get_post( $emifree_pid ) ) {
 		printf( "post %d: MISSING\n", $emifree_pid );
 		continue;
+	}
+
+	if ( $emifree_force ) {
+		foreach ( glob( $emifree_css_dir . 'local-' . $emifree_pid . '-*.css' ) as $emifree_stale ) {
+			unlink( $emifree_stale );
+		}
 	}
 
 	do_action( 'elementor/post/render', $emifree_pid );
