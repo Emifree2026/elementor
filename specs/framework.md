@@ -268,6 +268,27 @@ must never be used for a landing page.**
 - Whether the ES landing page needs URL work beyond the classic's Spanish
   slugs (recorded in §5).
 
+**The classic is the specification for the COPY, not for a design defect.**
+
+The Technology section proved the point. The classic's card was designed for
+a **4:5 image tile** — the image fills the card and the title and CTA sit on
+a gradient bar over it. Copied onto a card that also has to carry a claim it
+fell apart: measured at 1280px the card was 618×516 with a 293×293 image
+column (the photo letterboxed), the largest text in it was a 20px title and a
+12px claim, the only difference between the two technologies was a 12px tinted
+pill, and "Learn more" was a paragraph with no link and no hit target.
+
+The section is now **full-width rows** (a fixed 320px square cover-fit image
+on the left, the copy on the right, a 14px badge beside a 28px title, an
+18px claim, and a **native `e-button`** carrying the link). Everything is a
+native Elementor V4 widget, so the owner can edit every word and swap every
+picture.
+
+**So: clone the copy faithfully; where the classic's geometry is a defect,
+record the deviation rather than reproducing it.** The tabs alternative was
+rejected on the same principle — the classic deliberately removed its tablist
+in December so the content stays crawlable and linkable.
+
 **Done and verified (2026-12-14)**
 
 - The Elementor MCP bridge is registered; the abilities load as
@@ -276,3 +297,8 @@ must never be used for a landing page.**
   cache is busted for both — the pages render 6/6 sections.
 - Card 1.3 is closed: the endpoint is retired, the commits are pushed, the
   probe passes.
+- The Products section is rebuilt in place on both documents (cards equal
+  height, CTA baselines aligned, 0px gap below the CTA, one image ratio, no
+  horizontal overflow at 390px).
+- The Technology section is rebuilt as rows on both documents, with the
+  drift gate clean for it.
