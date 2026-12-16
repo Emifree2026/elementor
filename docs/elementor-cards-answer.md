@@ -182,3 +182,66 @@ so the CTA can be pushed to the bottom of the 4:5 box.
 | Versions / mode | Core **4.3.5**, Pro **4.3.2**, WP 7.0. **V4 Atomic** — no V3 containers. |
 | Breakpoints | Elementor defaults: **tablet ≤1024px, mobile ≤767px**. Write `@media(--mobile)` / `@media(--tablet)`, never pixel queries. |
 | CTA widget | **Text widget** (`e-paragraph`), and it is a **direct child of the card** (the card itself is the `<a>`). `margin-top: auto` therefore goes on the CTA widget itself, or use `justify-content: space-between` on the card. The card already has `aspect-ratio: 4/5`, so it has the height for the CTA to be pushed to the bottom of. |
+
+---
+
+## 5. RESOLVING THE AMBIGUITY: the screenshot is the PRODUCT PAGE, not the landing card
+
+Asked whether the screenshot (badge pill, title, category label, description, CTA,
+wide card, 2-column internal split, carousel with a < arrow) describes the PHP
+target or the current Elementor render. **It is the PRODUCT PAGE.**
+
+### What the classic landing card actually is
+
+`template-parts/section-products.php` — three cards, and the card is:
+
+```
+<a href=… class="product-card__link group relative block aspect-[4/5] …">
+  <div class="flex flex-col h-full">
+    <div class="relative flex-1 overflow-hidden">
+      <img src=… class="absolute inset-0 w-full h-full object-contain p-6 …">
+    <div class="bg-gradient-to-b from-blue-600 to-blue-800 text-white p-6 …">
+      <h3 class="text-2xl font-bold mb-2 …">Mechanical Filtration</h3>
+      <span class="product-card__cta …">Learn more <svg …></span>
+
+**Image + title + CTA. No badge, no category label, no description.** And
+`git log -S` over the classic theme shows those three have NEVER been on this
+card — the only commit touching it is the initial import (`b94cef5`).
+
+### Where the screenshot comes from
+
+`page-products-mechanical.php` — the PRODUCT PAGE. Its JSON-LD carries
+`description` and `category`, and the Elementor build of that page (post 44)
+has a hero with `emifree-hero-eyebrow-17` ("Mechanical Filtration'),
+`emifree-hero-title-18`, `emifree-hero-cta-19` (a **button**) and
+`emifree-hero-intro-20` (the description paragraph).
+
+So the badge/category/description card is a **product-page hero**, and it is
+ALREADY BUILT in Elementor on posts 44-49.
+
+### Consequence for the task spec
+
+- The spec's scope — `products-section` in posts 72 and 135 — is correct, and
+  the **current 3-widget card is already right**: it matches the classic PHP
+  (image + title + CTA).
+- The spec's step 8 ("faithful PHP clone with the split layout") is **not in
+  play**: the PHP has no split layout to clone.
+- The spec's step 7 branch ("add badge/category/description") is **not in
+  play** either — those widgets belong to the product page, and adding them to
+  the landing card would make the landing page DIFFER from the classic
+  landing page, which is the opposite of the project's premise.
+- The **design recommendation still stands**, and it applies to the landing
+  card: drop `aspect-ratio: 4/5` (the classic PHP has it too, but the spec's
+  reason — the empty bottom band — is a real rendering defect), and pin the
+  CTA with `margin-top: auto`.
+
+### One thing to confirm with the user before changing anything
+
+**Should the landing card keep the classic PHP's `aspect-ratio: 4/5`?**
+The PHP has it, so a faithful clone keeps it — but the spec argues it is the
+cause of the empty bottom band and the misaligned CTAs. Since the classic PHP
+card is a full-bleed IMAGE card (the image fills the box via
+`object-contain` + a gradient caption bar), `4/5` there is the IMAGE ratio,
+not a card box. Reproducing it in a text card is what produces the dead
+space. The recommendation — content-driven height, image at 3/2 — matches what
+the classic actually LOOKS like, not what its class name says.
