@@ -27,7 +27,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { hero, products, applications, technology, knowledge, contact } from './content.mjs';
-import { technology as technologyDe, products as productsDe } from './landing-content-de.mjs';
+import {
+	technology as technologyDe,
+	products as productsDe,
+	knowledge as knowledgeDe,
+} from './landing-content-de.mjs';
 import { PRODUCTS, NAV_LABELS } from './product-content.mjs';
 import { PRODUCTS_DE, NAV_LABELS_DE } from './product-content-de.mjs';
 
@@ -154,12 +158,21 @@ export function toComparable() {
 		titleAccent: knowledge.titleAccent,
 		title: knowledge.title,
 		lead: knowledge.lead,
+		featuredTitle: knowledge.featuredTitle,
 		chips: knowledge.chips,
 		feature: knowledge.feature,
 		story: knowledge.story,
 		mission: knowledge.mission,
 		clientsTitle: knowledge.clientsTitle,
 		clients: knowledge.clients,
+		// The classic's landing section still carries the brochures panel's
+		// call to action, hidden — its content now lives on the dedicated
+		// downloads page the "Brochures" chip links to. The pipeline's
+		// module carries the same copy (it is the hub's), so the landing
+		// surface compares the same strings the classic's markup holds.
+		customDocTitle: knowledge.customDocTitle,
+		customDocLead: knowledge.customDocLead,
+		customDocCta: knowledge.customDocCta,
 	});
 
 	/*
@@ -207,6 +220,7 @@ export function toComparable() {
 	 */
 	out['technology-de'] = stringsOf(technologyDe);
 	out['products-de'] = stringsOf(productsDe);
+	out['knowledge-de'] = stringsOf(knowledgeDe);
 
 	// The classic theme also serves Spanish. The pipeline has no Spanish
 	// landing content at all — that is a real gap, reported by the gate as a
@@ -251,7 +265,7 @@ function deLandingMap() {
  * @returns {Set<string>}
  */
 export function ownedDeSections() {
-	return new Set(['technology-de', 'products-de']);
+	return new Set(['technology-de', 'products-de', 'knowledge-de']);
 }
 
 /**

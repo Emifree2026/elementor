@@ -389,7 +389,12 @@ export function buildTechnologyCards(lang = 'en') {
 	const titleNode = heading({
 		id: 'technology-title',
 		tag: 'h2',
-		text: `${t.titleLead}<span style="color: ${C.blue700}">${t.titleAccent}</span>${t.titleTail}`,
+		// The accent word is a span inside the heading's inline HTML, and
+		// Elementor's sanitizer strips a `style` attribute from it — so the
+		// colour comes from the theme's landing-elementor.css, which
+		// targets this heading's `_cssid` (rendered as its DOM id).
+		props: { _cssid: 'technology-title' },
+		text: `${t.titleLead}<span>${t.titleAccent}</span>${t.titleTail}`,
 		style: [
 			'font-weight: 700;',
 			'font-size: 30px;',

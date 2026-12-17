@@ -222,6 +222,9 @@ export const knowledge = {
 	title: 'Resources & Knowledge',
 	lead:
 		'Select a category below to access technical guides, free sizing calculators, and product brochures.',
+	// The heading over the featured article. The classic renders it as an
+	// h3 with an amber award glyph beside it.
+	featuredTitle: 'Featured Articles',
 	ctaLabel: 'Open Our Free Engineering Tools',
 	ctaHref: '/en/knowledge/tools/',
 	// Since 2026-12-07 the chip row is no longer a tablist. The four chips
@@ -234,10 +237,12 @@ export const knowledge = {
 		{ id: 'blog', label: 'Technical Guides', icon: 'book-open', href: '/blog/' },
 		{ id: 'about', label: 'About Us', icon: 'users', href: '/en/knowledge/about/' },
 		{ id: 'downloads', label: 'Brochures', icon: 'download', href: '/en/knowledge/downloads/' },
-		{ id: 'tools', label: 'Free Calculators', icon: 'wrench', href: '/en/knowledge/tools/' },
+		{ id: 'tools', label: 'Free Calculators', icon: 'wrench', href: '/en/knowledge/tools/', arrow: true },
 	],
 	feature: {
 		url: '/en/knowledge/hepa-filters-cnc-industrial-workshops/',
+		image: 'hepa-1.webp',
+		imageAlt: 'HEPA filter close-up',
 		title: 'HEPA Filters in CNC &amp; Industrial Workshops: Uses, Limits &amp; Safety',
 		category: 'Safety Guide',
 		date: 'October 14, 2026',

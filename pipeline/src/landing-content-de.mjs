@@ -147,3 +147,149 @@ export const products = {
 	// arrow; the builder appends the arrow character.
 	ctaLabel: 'Mehr anzeigen',
 };
+
+/**
+ * The Knowledge section, German.
+ *
+ * From `template-parts/section-knowledge-de.php`, which is a self-contained
+ * translation: its own icon map, its own chip array and its own copy of the
+ * HEPA featured card — none of it is read from the shared helper.
+ *
+ * The chip row is NOT a tablist. Since 2026-12-07 the four chips are plain
+ * links, each to its own crawlable page, so nothing on the homepage is
+ * "selected", no chip carries aria-current, and there is no switching JS.
+ *
+ * The DE strings were machine-translated (2026-10-19) and the classic's own
+ * comment says they need an editorial read before publication.
+ */
+export const knowledge = {
+	titleLead: 'Ressourcen & ',
+	titleAccent: 'Wissen',
+	title: 'Ressourcen & Wissen',
+	lead:
+		'Wählen Sie unten eine Kategorie, um auf technische Leitfäden, kostenlose Größenrechner und Produktbroschüren zuzugreifen.',
+	// Die Überschrift über dem Featured-Artikel; im klassischen Template ein
+	// h3 mit einem amberfarbenen Award-Glyph daneben.
+	featuredTitle: 'Empfohlene Artikel',
+	ctaLabel: 'Kostenlose Rechner',
+	ctaHref: '/de/wissen/tools/',
+	chips: [
+		{ id: 'blog', label: 'Technische Leitfäden', icon: 'book-open', href: '/de/blog/' },
+		{ id: 'about', label: 'Über uns', icon: 'users', href: '/de/wissen/ueber-uns/' },
+		{ id: 'downloads', label: 'Broschüren', icon: 'download', href: '/de/wissen/downloads/' },
+		{ id: 'tools', label: 'Kostenlose Rechner', icon: 'wrench', href: '/de/wissen/tools/', arrow: true },
+	],
+	feature: {
+		url: '/de/wissen/hepa-filter-cnc-industrielle-werkstaetten/',
+		image: 'hepa-1.webp',
+		imageAlt: 'HEPA-Filter Nahaufnahme',
+		title: 'HEPA-Filter in CNC- &amp; Industriewerkstätten: Einsatz, Grenzen &amp; Sicherheit',
+		category: 'Sicherheits-Leitfaden',
+		date: '14. Oktober 2026',
+		readTime: '6 Min. Lesezeit',
+		excerpt:
+			'Wie HEPA-Filter Feinstaub in CNC- und Industriewerkstätten reduzieren — was sie zurückhalten, was nicht (Gase, Dämpfe, Ölnebel), und welche Sicherheitsregeln für brennbaren Staub vor dem Einbau zu beachten sind.',
+		readLabel: 'Artikel lesen',
+	},
+	/*
+	 * The rest of the classic's landing-section copy: the ABOUT panel and
+	 * the BROCHURES panel. The classic HIDES both panels — their content
+	 * now lives on the dedicated pages the chips link to, and the classic's
+	 * own comment calls them "Altlasten" (legacy leftovers).
+	 *
+	 * They are carried here so the module is the classic's content model
+	 * for the section, exactly as the English module is, and the drift gate
+	 * compares the same surface on both sides.
+	 */
+	story: {
+		title: 'Unsere Geschichte',
+		body:
+			'Die 2010 in Berlin gegründete Emifree GmbH entstand aus der Vision, Filtrationslösungen zu entwickeln, die industrielle Leistungsfähigkeit mit ökologischer Verantwortung verbinden. Was als kleines Engineering-Team mit Fokus auf CNC-Bearbeitungsanwendungen begann, ist heute ein weltweit führender Anbieter von Luftfiltrationstechnologie.',
+		stats: [
+			{ value: '2010', label: 'Gegründet' },
+			{ value: '500+', label: 'Kunden weltweit' },
+			{ value: '15+', label: 'Länder' },
+		],
+		imageAlt: 'Standort Berlin',
+		imageCaption: 'Mit Sitz in Berlin, Deutschland',
+		imageSub: 'Bedient die Industrie weltweit seit 2010',
+	},
+	mission: {
+		title: 'Unsere Mission',
+		lead:
+			'Wir glauben, dass saubere Luft ein Grundrecht an jedem Arbeitsplatz ist. Unsere Mission ist die Entwicklung innovativer Filtrationstechnologien, die Mitarbeiter schützen, die Umweltbelastung reduzieren und Industrien helfen, nachhaltiger zu arbeiten.',
+		values: [
+			{
+				icon: 'leaf',
+				title: 'Nachhaltigkeit',
+				desc: 'Entwicklung von Produkten, die den ökologischen Fußabdruck minimieren',
+			},
+			{
+				icon: 'shield',
+				title: 'Sicherheit zuerst',
+				desc: 'Schutz der Gesundheit der Mitarbeiter durch bewährte Filtrationseffizienz',
+			},
+			{
+				icon: 'settings',
+				title: 'Innovation',
+				desc: 'Kontinuierliche Verbesserung unserer Technologie und Prozesse',
+			},
+			{
+				icon: 'target',
+				title: 'Zuverlässigkeit',
+				desc: 'Konstante Leistung, auf die sich unsere Kunden verlassen können',
+			},
+		],
+	},
+	clientsTitle: 'Vertraut von Branchenführern',
+	clients: [
+		'Mercedes-Benz',
+		'BMW',
+		'General Motors',
+		'NSK Bearings',
+		'Knorr-Bremse',
+		'Siemens',
+		'Bosch',
+		'ThyssenKrupp',
+	],
+	// Die Broschüren-Panel des klassischen Templates.
+	brochuresTitle: 'Broschüren',
+	brochuresNote: '(demnächst verfügbar)',
+	customDocTitle: 'Benötigen Sie individuelle Dokumentation?',
+	customDocLead:
+		'Sie finden nicht, was Sie suchen? Kontaktieren Sie unser technisches Team für individuelle Datenblätter, CAD-Zeichnungen oder spezifische Dokumentation für Ihre Anwendung.',
+	customDocCta: 'Technischen Support kontaktieren',
+	customDocHref: '/de/kontakt/',
+	// Die Katalog-PDFs — dieselben vier Dateien wie im EN-Pendant, mit dem
+	// deutschen Anzeigenamen für die deutsche Ausgabe.
+	brochures: [
+		{
+			title: 'ECO AIR Cleaner Catalog — November 2026',
+			lang: 'EN',
+			size: '3.9 MB',
+			file: 'emifree_eco_air_cleaner_manometer_print_Nov_2026_v2_EN.pdf',
+			available: true,
+		},
+		{
+			title: 'ECO AIR Cleaner Katalog — November 2026',
+			lang: 'DE',
+			size: '3.5 MB',
+			file: 'emifree_eco_air_cleaner_manometer_print_Nov_2026_v2.pdf',
+			available: true,
+		},
+		{
+			title: 'EARIA 1000 Product Brochure — 2026',
+			lang: 'EN',
+			size: '5.3 MB',
+			file: 'emifree_EARIA_1000_electrostatic_brochure_EN_2026.pdf',
+			available: true,
+		},
+		{
+			title: 'EARIA 1000 Produktbroschüre — 2026',
+			lang: 'DE',
+			size: '5.2 MB',
+			file: 'emifree_EARIA_1000_Elektrostatische_Filtration_Broschuere_DE.pdf',
+			available: true,
+		},
+	],
+};
