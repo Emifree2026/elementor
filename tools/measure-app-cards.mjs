@@ -112,6 +112,18 @@ for (const width of WIDTHS) {
 		deviceScaleFactor: 1,
 		mobile: width < 768,
 	});
+	// A phone has no hover. Emulating the media feature is what the script
+	// checks to decide who opens the card.
+	if (width < 768) {
+		await cdp('Emulation.setEmulatedMedia', {
+			features: [
+				{ name: 'hover', value: 'none' },
+				{ name: 'pointer', value: 'coarse' },
+			],
+		});
+	} else {
+		await cdp('Emulation.setEmulatedMedia', { features: [] });
+	}
 	await cdp('Page.navigate', { url: URL_ARG });
 	await sleep(2500);
 
@@ -226,7 +238,53 @@ for (const width of WIDTHS) {
 		return out;
 	})()`);
 
-	report.widths.push({ width, cards, hovered, inherited });
+	/*
+	 * The TAP test, for the widths with no hover: click a card and read the
+	 * body. The script gives the card the classic's `tabindex="0"` and
+	 * toggles the same custom properties the hover rule sets, so a tap has
+	 * to open the card — and a second tap has to close it again.
+	 *
+	 * The forced hover is cleared first, or the card would already be open
+	 * and the tap would look like it did nothing.
+	 */
+	if (node.nodeId) {
+		await cdp('CSS.forcePseudoState', { nodeId: node.nodeId, forcedPseudoClasses: [] });
+	}
+	await sleep(700);
+	const tapped = await evaluate(`(() => {
+		const section = document.getElementById('applications');
+		const grid = section.querySelector('.e-grid-base') || section.children[1];
+		const card = grid.children[1];
+		const body = card.children[card.children.length - 1];
+		const read = () => ({
+			maxHeight: getComputedStyle(body).maxHeight,
+			opacity: getComputedStyle(body).opacity,
+			expanded: card.getAttribute('aria-expanded'),
+			tabindex: card.getAttribute('tabindex'),
+			label: card.getAttribute('aria-label'),
+		});
+		const before = read();
+		// A TAP: a touch pointerdown and then the click that follows it.
+		// The script reads the pointer TYPE, so the pointerdown has to carry
+		// one — a bare click() would be taken for a mouse.
+		card.dispatchEvent( new PointerEvent( 'pointerdown', { pointerType: 'touch', bubbles: true, cancelable: true } ) );
+		card.click();
+		return { before, after: read() };
+	})()`);
+	await sleep(700);
+	const tappedAfter = await evaluate(`(() => {
+		const section = document.getElementById('applications');
+		const grid = section.querySelector('.e-grid-base') || section.children[1];
+		const card = grid.children[1];
+		const body = card.children[card.children.length - 1];
+		return {
+			maxHeight: getComputedStyle(body).maxHeight,
+			opacity: getComputedStyle(body).opacity,
+			expanded: card.getAttribute('aria-expanded'),
+		};
+	})()`);
+
+	report.widths.push({ width, cards, hovered, inherited, tapped, tappedAfter });
 }
 
 console.log('\nApplications cards — ' + URL_ARG + '\n');
@@ -246,6 +304,8 @@ for (const w of report.widths) {
 	console.log(`     card rect    : ${JSON.stringify(w.hovered.cardRect)}`);
 	console.log(`     hovered chain: ${JSON.stringify(w.hovered.hoveredChain)}`);
 	console.log(`     inheritance  : max-height=${w.inherited.maxHeight} opacity=${w.inherited.opacity}`);
+	console.log(`     tap          : before ${w.tapped.before.maxHeight}/${w.tapped.before.expanded}  after ${w.tappedAfter.maxHeight}/${w.tappedAfter.expanded}  tabindex=${w.tapped.before.tabindex}`);
+	console.log(`     aria-label   : ${JSON.stringify(w.tapped.before.label)}`);
 	console.log('');
 }
 

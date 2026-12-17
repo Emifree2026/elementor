@@ -46,14 +46,19 @@
  * The collapsed state is the FALLBACK, so a card whose custom properties
  * never arrive stays collapsed rather than open.
  *
- * ── WHY THE BODY IS ALWAYS OPEN ON A PHONE ────────────────────────────────
+ * ── WHY THE CARD IS OPENED BY A CLICK ON A PHONE ──────────────────────────
  *
  * The classic's card carries `tabindex="0"`, so tapping it focuses it and
  * `group-focus-within` opens it. An atomic container cannot be given a
  * tabindex — the widget's schema has only `tag` and `link` — so a tap on a
- * phone would do nothing. The body is therefore open at mobile width, where
- * there is no hover to begin with, and the collapsed-to-hover behaviour is
- * kept for the widths that have a pointer.
+ * phone would do nothing.
+ *
+ * The theme's `assets/js/sections/applications.js` gives the cards the
+ * classic's semantics and behaviour: it makes each card focusable, labels
+ * it with its own title, and toggles the same custom properties the hover
+ * rule sets. On a device with a pointer the CSS hover does the opening and
+ * the script only leaves the card keyboard-operable; on a touch device the
+ * script does the opening.
  *
  * The text is in the DOM either way, so screen readers, search engines and
  * "find in page" all see it — the classic's own reasoning.
@@ -94,6 +99,10 @@ const MEDIA = {
 	bearing: 87,
 	heavy: 88,
 	auto: 89,
+	// The CNC card's glyph is a raster file rather than a lucide stroke:
+	// a bending press. It is black line art, so the tile whitens it with
+	// the same filter the theme's own icons get.
+	bending: 320,
 };
 
 /**
@@ -103,19 +112,37 @@ const MEDIA = {
  * @returns {object} The card element.
  */
 function buildCard(card) {
-	// The icon tile: a 64px gradient square with the glyph in white.
-	const glyph = el('e-svg', {
-		id: `app-${card.id}-glyph`,
-		props: { svg: { id: MEDIA[card.icon] } },
-		style: [
-			'width: 32px;',
-			'height: 32px;',
-			`color: ${C.white};`,
-			'flex-shrink: 0;',
-			'display: block;',
-			'filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));',
-		].join('\n'),
-	});
+	// The glyph in the tile: a lucide SVG, or — for the CNC card — a raster
+	// file, which is black line art and has to be whitened to sit on the
+	// gradient tile like the others.
+	const glyph = card.iconIsImage
+		? image({
+				id: `app-${card.id}-glyph`,
+				mediaId: MEDIA[card.icon],
+				size: 'full',
+				props: { alt: card.iconAlt || '' },
+				style: [
+					'width: 32px;',
+					'height: 32px;',
+					'object-fit: contain;',
+					'flex-shrink: 0;',
+					'display: block;',
+					// Black to white, keeping the alpha channel.
+					'filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));',
+				].join('\n'),
+			})
+		: el('e-svg', {
+				id: `app-${card.id}-glyph`,
+				props: { svg: { id: MEDIA[card.icon] } },
+				style: [
+					'width: 32px;',
+					'height: 32px;',
+					`color: ${C.white};`,
+					'flex-shrink: 0;',
+					'display: block;',
+					'filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));',
+				].join('\n'),
+			});
 
 	const tile = flex({
 		id: `app-${card.id}-tile`,
@@ -179,6 +206,7 @@ function buildCard(card) {
 
 	const body = flex({
 		id: `app-${card.id}-body`,
+		props: { _cssid: `app-${card.id}-body` },
 		style: [
 			'display: flex;',
 			'flex-direction: column;',
@@ -190,18 +218,13 @@ function buildCard(card) {
 			'overflow: hidden;',
 			'transition: max-height 300ms ease-out, opacity 300ms ease-out;',
 			'padding: 0;',
-			'@media(--mobile) {',
-			// There is no hover on a phone, and an atomic container cannot
-			// be given a tabindex, so the body stays open there.
-			'  max-height: 24rem;',
-			'  opacity: 1;',
-			'}',
 		].join('\n'),
 		children: [descriptionNode, questionNode],
 	});
 
 	return flex({
 		id: `app-${card.id}-card`,
+		props: { _cssid: `app-${card.id}-card` },
 		style: [
 			'display: flex;',
 			'flex-direction: column;',

@@ -149,6 +149,42 @@ export const products = {
 };
 
 /**
+ * The Hero section, German.
+ *
+ * From `template-parts/section-hero-de.php`, which is a self-contained
+ * translation of the English hero.
+ */
+export const hero = {
+	headline: 'Wartungsarme Luftfiltration',
+	chips: [
+		{
+			id: 'cycle',
+			label: 'Selbstreinigend',
+			icon: 'cycle',
+			href: '#technology',
+			ariaSuffix: 'die Technologie dahinter ansehen',
+		},
+		{
+			id: 'energy',
+			label: 'Energiesparend',
+			icon: 'energy',
+			href: null,
+			ariaSuffix: null,
+		},
+		{
+			id: 'hepa',
+			label: 'HEPA-Filter',
+			icon: 'hepa',
+			href: '/de/wissen/hepa-filter-cnc-industrielle-werkstaetten/',
+			ariaSuffix: 'mehr über HEPA-Filter in CNC-Werkstätten erfahren',
+		},
+	],
+	secondaryLabel: 'Die Technologie dahinter ansehen →',
+	primaryLabel: 'Kontakt aufnehmen!',
+	logosLabel: 'Vertraut von Branchenführern',
+};
+
+/**
  * The Applications section, German.
  *
  * From `template-parts/section-applications-de.php`, which is a
@@ -166,7 +202,13 @@ export const applications = {
 	cards: [
 		{
 			id: 'cnc',
-			icon: 'cnc',
+			icon: 'bending',
+			// The CNC glyph is a raster file (a bending press), not a
+			// lucide stroke, so the tile renders it as an image.
+			iconIsImage: true,
+			// Decorative: the card's title carries the meaning, and the
+			// classic's inline glyphs are aria-hidden.
+			iconAlt: '',
 			title: 'CNC-Bearbeitung & Werkzeugbau',
 			description:
 				'Entfernen Sie Ölnebel und Kühlmitteldämpfe von CNC-Drehmaschinen, Fräsmaschinen und Portalfräsen, ohne die Produktion zu unterbrechen. Halten Sie Ihre Maschinen sauber und Ihre Mitarbeiter gesund.',

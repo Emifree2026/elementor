@@ -89,7 +89,13 @@ export const applications = {
 	cards: [
 		{
 			id: 'cnc',
-			icon: 'cnc',
+			icon: 'bending',
+			// The CNC glyph is a raster file (a bending press), not a
+			// lucide stroke, so the tile renders it as an image.
+			iconIsImage: true,
+			// Decorative: the card's title carries the meaning, and the
+			// classic's inline glyphs are aria-hidden.
+			iconAlt: '',
 			title: 'CNC Machining & Tool Shops',
 			description:
 				'Remove oil mist and coolant fumes from CNC lathes, mills, and routers without stopping production. Keep your machines clean and operators healthy.',

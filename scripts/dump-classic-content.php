@@ -351,6 +351,27 @@ foreach ( $emifree_templates as $key => $rel ) {
 		}
 	}
 
+	/*
+	 * A TRANSLATED string is copy too.
+	 *
+	 * The hero's chips carry an aria suffix the template sets with
+	 * `__( 'see the technology behind it', 'emifree-landing' )` — the string
+	 * is in the source, but not in a data array and not in the markup, so
+	 * the keyed-value pass and the element-text pass both miss it. Without
+	 * this the gate reported the pipeline's copy as "the site dropped it"
+	 * when the site still has it.
+	 */
+	if ( preg_match_all( "/__\(\s*'((?:[^'\\\\]|\\\\.){3,160})'\s*,\s*'[^']*'\s*\)/", (string) $src, $emifree_translated, PREG_SET_ORDER ) ) {
+		foreach ( $emifree_translated as $emifree_match ) {
+			$emifree_value = html_entity_decode( $emifree_match[1], ENT_QUOTES, 'UTF-8' );
+			$emifree_value = trim( preg_replace( '/\s+/', ' ', $emifree_value ) );
+			if ( '' === $emifree_value || ! preg_match( '/[\p{L}\p{N}]/u', $emifree_value ) ) {
+				continue;
+			}
+			$emifree_template_literals[ $key ][] = $emifree_value;
+		}
+	}
+
 	// The PHP comments are NOT copy. A comment often QUOTES the visible
 	// string ("the \"View All Articles\" button"), and taking it would
 	// report a button that was removed as still present.

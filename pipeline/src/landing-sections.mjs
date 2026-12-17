@@ -44,6 +44,7 @@ import { buildProducts } from './products-section.mjs';
 import { buildTechnologyCards } from './technology-cards.mjs';
 import { buildKnowledgeSection } from './knowledge-section.mjs';
 import { buildApplications } from './applications-section.mjs';
+import { buildHero } from './hero-section.mjs';
 import manifest from './media-manifest.json' with { type: 'json' };
 
 /* ------------------------------------------------------------------ *
@@ -222,4 +223,5 @@ export const buildSections = {
 	'products-section': buildProducts,
 	'knowledge-section': buildKnowledgeSection,
 	'applications-section': buildApplications,
+	'hero-root': buildHero,
 };
