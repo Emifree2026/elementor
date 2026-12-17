@@ -61,6 +61,31 @@ async function apply(file, dry = false) {
 	const payload = JSON.parse(readFileSync(file, 'utf8'));
 	const label = file.split(/[\\/]/).pop().replace(/\.json$/, '');
 
+	/*
+	 * THE LANDING PAGE MUST NEVER BE WRITTEN WHOLE.
+	 *
+	 * `parent_id: 'document'` with `mode: replace_children` removes EVERY
+	 * direct child of the document root. On the landing page that means all
+	 * SIX sections — on 2026-12-14 it replaced them with one and five
+	 * sections had to be restored from a backup.
+	 *
+	 * The landing documents are written one SECTION at a time, through
+	 * `tools/apply-landing-section.mjs`, which targets the section's own
+	 * element id. The product pages are the ones this tool is for: there,
+	 * one document IS the page.
+	 */
+	if (payload.parent_id === 'document' && [72, 135].includes(Number(payload.post_id))) {
+		console.error(
+			'\nREFUSING: this is a landing document (post ' +
+				payload.post_id +
+				').\n' +
+				'  Writing it with parent_id "document" replaces ALL SIX sections, not one.\n' +
+				'  Use tools/apply-landing-section.mjs, which targets one section:\n' +
+				'    node tools/apply-landing-section.mjs <section> <en|de>\n'
+		);
+		process.exit(1);
+	}
+
 	if (dry) {
 		console.log(
 			`[dry] ${label}: ${payload.xml_structure.length} xml bytes, ` +

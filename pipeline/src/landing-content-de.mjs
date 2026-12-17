@@ -78,12 +78,8 @@ export const technology = {
 			aiGenerated: true,
 			imageWidth: 1024,
 			imageHeight: 1024,
-			// The "Learn more" cue at the foot of each card — a SPAN in the
-			// classic template, because the card itself is the link and a
-			// nested <a> would be invalid HTML.
-			learnMoreLabel: 'Mehr anzeigen',
-			// The row is not an anchor, so the CTA carries the link itself.
-			ctaLabel: 'Vergleichen',
+			// The classic's card cue, in German.
+			ctaLabel: 'Mehr anzeigen',
 		},
 		{
 			id: 'earia',
@@ -108,8 +104,8 @@ export const technology = {
 			aiGenerated: false,
 			imageWidth: 1888,
 			imageHeight: 1280,
-			learnMoreLabel: 'Mehr anzeigen',
-			ctaLabel: 'Vergleichen',
+			// Der klassische Kartenhinweis, in derselben Wortwahl.
+			ctaLabel: 'Mehr anzeigen',
 		},
 	],
 	ctaTitle: 'Nicht sicher, welche Filtrationstechnologie zu Ihrer Anwendung passt?',

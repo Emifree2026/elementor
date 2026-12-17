@@ -45,7 +45,7 @@ if (!POST_IDS[lang]) {
 const media = manifest.media;
 
 resetIds();
-const roots = buildTechnology(media);
+const roots = buildTechnology(lang);
 
 /* ---- depth check ---------------------------------------------------- */
 

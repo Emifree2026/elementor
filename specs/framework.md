@@ -278,25 +278,32 @@ column (the photo letterboxed), the largest text in it was a 20px title and a
 12px claim, the only difference between the two technologies was a 12px tinted
 pill, and "Learn more" was a paragraph with no link and no hit target.
 
-The section is now **an overlapping deck**: the two technologies are stacked
-as cards, each sitting in front of the one behind it (56px of overlap, the
-front card carrying the stronger shadow), each card 820px wide and centred
-with a 360px square cover-fit image on the left and the copy on the right —
-a 13px badge, the product wordmark, a 26px title, a 17px claim and a
-**native `e-button`** carrying the technology's own URL. Everything is a
-native Elementor V4 widget, so the owner can edit every word and swap every
-picture.
+The section is now **the two cards side by side**, in the classic's own
+layout: a two-column grid, each card ~614px wide with the image panel on
+the left at 1.15fr and the copy on the right at 1fr, the panel a 4:3
+slate-100 mat with the photo CONTAINED (never cropped), the AI-disclosure
+badge in the panel's bottom-left corner on the ECO AIR card only, and a
+**native `e-button`** carrying the technology's own URL.
 
-**The card keeps its own measure.** The classic lays the two technologies out
-side by side in a 2-column grid inside a `max-w-7xl` container, so each card
-is ~592px wide. Stretching that content across the container's full 1216px
-left a 290px void beside the copy and ran the card's edges into the viewport,
-so the overlap had nothing to read against.
+Two arrangements were tried and rejected on the way there: a stack of
+full-width **rows** and an **overlapping deck** of 820px cards. Both put
+the same content across the container's full 1216px, which left a 290px
+void beside the copy and ran the card's edges into the viewport — so the
+overlap had nothing to read against. The deck also cropped ~25% off the
+EARIA photograph, because its frame was a square with `object-fit: cover`.
 
 **So: clone the copy faithfully; where the classic's geometry is a defect,
 record the deviation rather than reproducing it.** The tabs alternative was
 rejected on the same principle — the classic deliberately removed its tablist
 in December so the content stays crawlable and linkable.
+
+**The one deliberate deviation** is the CTA. The classic's card is an
+`<a>` — the whole card is the link — and its "Learn more" cue is a
+decorative span that fades in on hover. Here the card is a container and
+the cue is a native `e-button` in the classic's own wording and colour: a
+button inside an `<a>` would be invalid HTML, so the card cannot be a link
+AND carry one. The button is always visible rather than hover-revealed,
+which is the one behaviour change — and the better one on a touch screen.
 
 ---
 
@@ -403,16 +410,18 @@ invalidation is the less destructive one.)
 - The Products section is rebuilt in place on both documents (cards equal
   height, CTA baselines aligned, 0px gap below the CTA, one image ratio, no
   horizontal overflow at 390px).
-- The Technology section is rebuilt as an **overlapping deck** on post 72
-  (English) AND post 135 (German), with the drift gate clean for it.
-  Measured at 1280, 1024, 767 and 390: the overlap is 56px, the front card's
-  z-index is above the back card's, and the CTA is never covered by the card
-  in front — neither by the front edge nor by the hit test. The images fill
-  their 360px frames exactly, on both pages.
+- The Technology section is rebuilt as **the two cards side by side** on post 72
+  (English) AND post 135 (German), with the drift gate clean for it in both
+  languages. Measured at 1280, 1024, 767 and 390: the two cards are equal
+  in size and side by side from 1024 up, stacked below that (the classic's
+  `md:grid-cols-2`), the image panel is 4:3 at every width, the photo is
+  contained rather than cropped, the CTA is a 44px hit target pointing at
+  the technology's own page, the AI badge is on the ECO AIR card only, and
+  there is no horizontal overflow.
 
 **Open (2026-12-16)**
 
-- The German copy for the Technology section is still the English copy. The
-  copy map is retired (§5); the German section owns its own copy and has not
-  been written yet. The German page therefore renders the new deck with
-  English words.
+- The AI-disclosure badge's REGISTRY is card 2.5's decision: the classic
+  matches on the media URL, and the Elementor line has to match on the
+  attachment id or an explicit per-surface list. The badge itself is placed
+  (the ECO AIR card only) and it renders.

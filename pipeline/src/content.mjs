@@ -182,14 +182,10 @@ export const technology = {
 			aiGenerated: true,
 			imageWidth: 1024,
 			imageHeight: 1024,
-			// The "Learn more" cue at the foot of each card. The classic
-			// template renders it as a SPAN, not a nested link — the card
-			// itself is the link, and a nested <a> would be invalid HTML.
-			// From md up it collapses to zero height and fades in on hover or
-			// keyboard focus; on phones it stays in the flow.
-			learnMoreLabel: 'Learn more',
-			// The row is not an anchor, so the CTA carries the link itself.
-			ctaLabel: 'Compare',
+			// The classic's card cue. Its card is an <a> and the cue is a
+			// decorative span; here the CTA is a native button that carries the
+			// link itself, in the same wording.
+			ctaLabel: 'Learn more',
 		},
 		{
 			id: 'earia',
@@ -212,14 +208,8 @@ export const technology = {
 			aiGenerated: false,
 			imageWidth: 1888,
 			imageHeight: 1280,
-			// The "Learn more" cue at the foot of each card. The classic
-			// template renders it as a SPAN, not a nested link — the card
-			// itself is the link, and a nested <a> would be invalid HTML.
-			// From md up it collapses to zero height and fades in on hover or
-			// keyboard focus; on phones it stays in the flow.
-			learnMoreLabel: 'Learn more',
-			// The row is not an anchor, so the CTA carries the link itself.
-			ctaLabel: 'Compare',
+			// The classic's card cue, in the same wording.
+			ctaLabel: 'Learn more',
 		},
 	],
 	ctaTitle: 'Not sure which filtration technology fits your application?',
