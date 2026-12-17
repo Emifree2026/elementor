@@ -307,6 +307,47 @@ which is the one behaviour change — and the better one on a touch screen.
 
 ---
 
+## 9. The Knowledge section
+
+**Rebuilt (2026-12-16) in the classic's layout:** the masthead with the
+accent word, the **four chip pills**, the "Featured Articles" heading with
+its amber award glyph, and the HEPA featured card.
+
+**The chip row is not a tablist.** Since 2026-12-07 the classic's four chips
+are plain links, each to its own crawlable page — the blog archive, the
+about page, the downloads page and the tools page. Nothing on the homepage
+is "selected", so no chip carries `aria-current`, there is no
+`role="tab"` / `role="tabpanel"`, and there is no switching JS. The
+Elementor copy still carried the old TAB ROW; that is what the rebuild
+replaced.
+
+**The accent word needs a rule outside the widget.** The classic colours the
+accent word with a class on a span inside the heading. The atomic editor
+cannot: the heading's title is a plain string of inline HTML whose
+sanitizer keeps a fixed set of tags with a fixed set of attributes — no
+`style` — and the atomic style converter rejects any nested selector but
+`&:hover` / `&:focus` / `&:active`. So the accent is marked with the
+heading's `_cssid` and coloured from the theme's
+`assets/css/landing-elementor.css` — the same pattern the product pages
+use for the states their converter cannot express.
+
+**The section's children are flat.** The classic wraps the heading and the
+card in a panel, because the panel WAS the tabpanel. There is no tablist
+any more, so the panel has no job — and dropping it puts the feature card
+at level 1, its body column at level 2 and the meta row at level 3, inside
+the depth-3 rule with no exception.
+
+**The knowledge section element's gap is 0** (the technology section's
+carries 80px), so the spacing between the section's children comes from
+their margins — the classic's: 32px, 48px, 32px.
+
+**The classic's two HIDDEN panels are carried in the module, not rendered.**
+The About and Brochures panels are `hidden` in the classic and their content
+now lives on the dedicated pages the chips link to. The module carries the
+copy so the drift gate compares the same surface on both sides.
+
+---
+
 ## 8. Two Elementor traps this project hit
 
 ### 8.1 `e-flexbox` carries 10px of padding
