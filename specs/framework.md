@@ -348,6 +348,49 @@ copy so the drift gate compares the same surface on both sides.
 
 ---
 
+## 10. The Applications section
+
+**Rebuilt (2026-12-16) as the classic's six-card grid.** It was an
+ACCORDION — six full-width rows with chevrons — which is not the classic's
+layout at all. Now: the gradient heading, the lead, a three-column grid of
+six cards (three by two), and the gradient CTA.
+
+Each card is a white rounded panel with a hairline border and a 64px
+blue→cyan gradient icon tile above its title. On hover the card grows from
+24px to 32px of padding, the tile scales to 110%, the title turns brand
+blue, and the description and the SEO question slide open below it.
+
+**The reveal is a descendant effect, and it is done with a custom property.**
+Hovering the card opens the BODY — the card's own child. The atomic style
+converter rejects every nested selector but `&:hover` / `&:focus` /
+`&:active`, and those apply to the element itself, so a card cannot reach
+its children. Custom properties INHERIT, so the card publishes its state
+and the children read it:
+
+```
+the card   & :hover { --emifree-app-body-max: 24rem; … }
+the body   max-height: var(--emifree-app-body-max, 0rem);
+```
+
+The collapsed state is the FALLBACK, so a card whose custom properties
+never arrive stays collapsed rather than open.
+
+**The body is always open on a phone.** The classic's card carries a
+`tabindex="0"`, so tapping it focuses it and `group-focus-within` opens
+it. An atomic container cannot be given a tabindex — the widget's schema
+has only `tag` and `link` — so a tap on a phone would do nothing. The body
+is open at mobile width, where there is no hover to begin with, and the
+collapsed-to-hover behaviour is kept for the widths that have a pointer.
+
+**Verify it with a forced pseudo-state, not a synthetic mouse.**
+`tools/measure-app-cards.mjs` applies `:hover` through the CDP CSS domain
+and reads the computed values. Two things bite: `Input.dispatchMouseEvent`
+does not always register a hover in a headless build, and the body
+TRANSITIONS max-height over 300ms, so a computed style read straight away
+is still the start value and the check looks like a failure.
+
+---
+
 ## 8. Two Elementor traps this project hit
 
 ### 8.1 `e-flexbox` carries 10px of padding
