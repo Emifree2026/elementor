@@ -31,6 +31,7 @@ import {
 	technology as technologyDe,
 	products as productsDe,
 	knowledge as knowledgeDe,
+	applications as applicationsDe,
 } from './landing-content-de.mjs';
 import { PRODUCTS, NAV_LABELS } from './product-content.mjs';
 import { PRODUCTS_DE, NAV_LABELS_DE } from './product-content-de.mjs';
@@ -52,7 +53,10 @@ const REPO = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const NOISE = [
 	/^https?:\/\//i,
 	/^[a-z0-9-]+:\/\//i,
+	// A URL: a path, or a fragment. The classic's hrefs are not copy, and
+	// the applications section's own CTA points at "#products".
 	/^\/[-a-z0-9_/]*$/i,
+	/^#[-\w\/]*$/,
 	/\.(webp|png|jpe?g|svg|gif|mp4|webm|pdf|avif)$/i,
 	/^(h|w|text|bg|border|rounded|flex|grid|gap|p|px|py|m|mx|my|absolute|relative|inline|block|max|min)-[a-z0-9./-]+$/i,
 	// Tailwind gradient definitions: "from-blue-600 to-cyan-700".
@@ -221,6 +225,7 @@ export function toComparable() {
 	out['technology-de'] = stringsOf(technologyDe);
 	out['products-de'] = stringsOf(productsDe);
 	out['knowledge-de'] = stringsOf(knowledgeDe);
+	out['applications-de'] = stringsOf(applicationsDe);
 
 	// The classic theme also serves Spanish. The pipeline has no Spanish
 	// landing content at all — that is a real gap, reported by the gate as a
@@ -265,7 +270,7 @@ function deLandingMap() {
  * @returns {Set<string>}
  */
 export function ownedDeSections() {
-	return new Set(['technology-de', 'products-de', 'knowledge-de']);
+	return new Set(['technology-de', 'products-de', 'knowledge-de', 'applications-de']);
 }
 
 /**

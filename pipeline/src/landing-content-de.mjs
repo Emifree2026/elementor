@@ -149,6 +149,76 @@ export const products = {
 };
 
 /**
+ * The Applications section, German.
+ *
+ * From `template-parts/section-applications-de.php`, which is a
+ * self-contained translation: its own icon map, its own data array, its own
+ * copy. The icon names are the pipeline's (the lucide shapes under the
+ * Elementor line's own file names — app-cnc is the cog, app-metal the
+ * flame, and so on).
+ */
+export const applications = {
+	title: 'Industrielle Luftfiltration für jede Anwendung',
+	lead:
+		'Vom kleinen Handwerksbetrieb bis zur großen Produktionshalle, Emifree-Systeme erfassen Ölnebel, Schweißrauch und Staub direkt an der Quelle.',
+	ctaLabel: 'Finden Sie Ihre Lösung',
+	ctaHref: '#products',
+	cards: [
+		{
+			id: 'cnc',
+			icon: 'cnc',
+			title: 'CNC-Bearbeitung & Werkzeugbau',
+			description:
+				'Entfernen Sie Ölnebel und Kühlmitteldämpfe von CNC-Drehmaschinen, Fräsmaschinen und Portalfräsen, ohne die Produktion zu unterbrechen. Halten Sie Ihre Maschinen sauber und Ihre Mitarbeiter gesund.',
+			question:
+				'Wie entferne ich Ölnebel von meiner CNC-Maschine, ohne die Produktion zu unterbrechen?',
+		},
+		{
+			id: 'metal',
+			icon: 'metal',
+			title: 'Metallbearbeitung & Schweißen',
+			description:
+				'Erfassen Sie Schweißrauch, Metallstaub und Schleifpartikel direkt an der Quelle. Schützen Sie Ihre Mitarbeiter vor schädlichen Feinstäuben und erfüllen Sie EU-Sicherheitsstandards.',
+			question:
+				'Was ist die beste Methode, um Schweißrauch in einer kleinen Werkstatt zu filtern?',
+		},
+		{
+			id: 'grinding',
+			icon: 'grinding',
+			title: 'Schleifen & Polieren',
+			description:
+				'Extrahieren Sie Schleifstaub aus Flachschleif-, Rundschleif- und Polierprozessen. Verlängern Sie die Lebensdauer Ihrer Anlagen und verbessern Sie die Oberflächengüte.',
+			question: 'Wie lässt sich Staub von Flachschleifmaschinen kontrollieren?',
+		},
+		{
+			id: 'bearing',
+			icon: 'bearing',
+			title: 'Lager- & Präzisionsteilefertigung',
+			description:
+				'Sorgen Sie für saubere Luft in der Lagerproduktion, Getriebefertigung und Präzisionstechnik. Schützen Sie empfindliche Bauteile vor Verunreinigung.',
+			question: 'Beste Luftfiltration für Reinräume in der Lagerfertigung',
+		},
+		{
+			id: 'heavy',
+			icon: 'heavy',
+			title: 'Schwerindustrie & Metallverarbeitung',
+			description:
+				'Bewältigen Sie hohe Staub- und Nebelbelastungen in Fertigungshallen, Presswerken und Montagelinien. Industrietaugliche Filtration für anspruchsvolle Umgebungen.',
+			question: 'Industrielle Staubabsauganlage für Metallverarbeitungsbetriebe',
+		},
+		{
+			id: 'auto',
+			icon: 'auto',
+			title: 'Automobilindustrie',
+			description:
+				'Erfassen Sie Ölnebel, Kühlmittelaerosole und Schweißrauch in Fertigungslinien der Automobilindustrie. Halten Sie Lackierkabinen partikelfrei und Reinräume für die EV-Batteriemontage normkonform.',
+			question:
+				'Beste Luftfiltrationsanlage für Ölnebel- und Schweißrauchabsaugung in der Automobilfertigung',
+		},
+	],
+};
+
+/**
  * The Knowledge section, German.
  *
  * From `template-parts/section-knowledge-de.php`, which is a self-contained

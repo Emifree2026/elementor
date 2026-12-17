@@ -82,11 +82,10 @@ export const applications = {
 		'From small tool shops to large manufacturing facilities, Emifree systems capture oil mist, welding fumes, and dust at the source.',
 	ctaLabel: 'Find Your Solution',
 	ctaHref: '#products',
-	// Link inside every collapsed application card. The PHP gives the
-	// <article> a `tabindex="0"` so tapping it expands the card; Elementor
-	// atomic containers cannot render a tabindex, so this link takes that
-	// role and points at the products section of the same page.
-	cardCtaLabel: 'Find the right solution →',
+	// The classic's card carries a `tabindex="0"` so tapping it expands
+	// the card; an Elementor atomic container cannot be given a tabindex,
+	// so the body is open at mobile width instead. See
+	// pipeline/src/applications-section.mjs.
 	cards: [
 		{
 			id: 'cnc',

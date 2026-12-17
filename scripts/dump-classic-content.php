@@ -385,6 +385,21 @@ foreach ( $emifree_templates as $key => $rel ) {
 			if ( '' === $inner ) {
 				continue;
 			}
+			/*
+			 * A fragment with no letter or digit is not copy.
+			 *
+			 * The applications template renders the SEO question as
+			 *
+			 *     &ldquo;<?php echo esc_html( $emifree_app['question'] ); ?>&rdquo;
+			 *
+			 * so removing the PHP leaves the two curly quotes on their own
+			 * — a fragment the pipeline can never contain, because its
+			 * question string carries the quotes AND the text. Without this
+			 * rule the gate reports "“ ”" as copy the pipeline is missing.
+			 */
+			if ( ! preg_match( '/[\p{L}\p{N}]/u', $inner ) ) {
+				continue;
+			}
 			$emifree_template_literals[ $key ][] = $inner;
 		}
 	}

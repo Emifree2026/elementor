@@ -43,6 +43,7 @@ import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs
 import { buildProducts } from './products-section.mjs';
 import { buildTechnologyCards } from './technology-cards.mjs';
 import { buildKnowledgeSection } from './knowledge-section.mjs';
+import { buildApplications } from './applications-section.mjs';
 import manifest from './media-manifest.json' with { type: 'json' };
 
 /* ------------------------------------------------------------------ *
@@ -220,4 +221,5 @@ export const buildSections = {
 	'technology-section': buildTechnologyCards,
 	'products-section': buildProducts,
 	'knowledge-section': buildKnowledgeSection,
+	'applications-section': buildApplications,
 };
