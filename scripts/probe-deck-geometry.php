@@ -5,13 +5,19 @@
  *   php probe-deck-geometry.php [post_id ...]
  *
  * For each document it reports:
- *   - the live `_elementor_data`, and whether it carries the CURRENT deck
- *     geometry (the 820px card measure) or the previous one (a 320px image
- *     frame);
- *   - the generated `local-<id>-frontend-desktop.css`, and whether it carries
- *     the same geometry — a document can hold the new tree while the
- *     stylesheet on disk is still the old one;
+ *   - the live `_elementor_data`, and whether it carries the CURRENT
+ *     geometry — the side-by-side cards, whose image panel is a 4:3 mat
+ *     (`aspect-ratio:4/3`);
+ *   - the generated `local-<id>-frontend-desktop.css`, and whether it
+ *     carries the same geometry — a document can hold the new tree while
+ *     the stylesheet on disk is still the old one;
  *   - whether the element cache is present.
+ *
+ * The older builds are recognised too, so a document that was never
+ * re-written is visible rather than merely "neither":
+ *
+ *   deck  the overlapping 820px cards (2026-12-16)
+ *   rows  the full-width rows with a 320px square image frame (2026-12-14)
  *
  * The atomic store keeps a size as `{ size: 820, unit: "px" }`, so the
  * literal text "820px" never appears in the JSON. The values are flattened
@@ -80,6 +86,27 @@ if ( ! $emifree_ids ) {
 
 $emifree_css_dir = trailingslashit( wp_upload_dir()['basedir'] ) . 'elementor/css/';
 
+/**
+ * Which build a chunk of CSS carries.
+ *
+ * @param string $text The flattened CSS.
+ * @return string
+ */
+function emifree_build_of( $text ) {
+	// The side-by-side cards: the image panel is a 4:3 mat. The generated
+	// CSS writes the ratio with spaces around the slash.
+	if ( false !== strpos( $text, 'aspect-ratio' ) && false !== strpos( $text, '4 / 3' ) ) {
+		return 'cards';
+	}
+	if ( false !== strpos( $text, 'max-width:820px' ) ) {
+		return 'deck';
+	}
+	if ( false !== strpos( $text, 'width:320px' ) ) {
+		return 'rows';
+	}
+	return 'unknown';
+}
+
 foreach ( $emifree_ids as $emifree_id ) {
 	$emifree_id = (int) $emifree_id;
 	$emifree_post = get_post( $emifree_id );
@@ -90,23 +117,20 @@ foreach ( $emifree_ids as $emifree_id ) {
 	}
 
 	$emifree_styles = emifree_live_styles( $emifree_id );
-	$emifree_has_new = ( false !== strpos( $emifree_styles, 'max-width:820px' ) );
-	$emifree_has_old = ( false !== strpos( $emifree_styles, 'width:320px' ) );
 
 	printf(
-		"post %-4d %-28s live:%-9s old-320:%-4s",
+		"post %-4d %-28s live:%-8s",
 		$emifree_id,
 		get_the_title( $emifree_id ),
-		$emifree_has_new ? 'NEW(820)' : ( $emifree_has_old ? 'OLD(320)' : 'neither' ),
-		$emifree_has_old ? 'yes' : 'no'
+		emifree_build_of( $emifree_styles )
 	);
 
 	$emifree_file = $emifree_css_dir . 'local-' . $emifree_id . '-frontend-desktop.css';
 	if ( file_exists( $emifree_file ) ) {
 		$emifree_css = file_get_contents( $emifree_file );
 		printf(
-			"  css:%-9s (%s, %d bytes)",
-			( false !== strpos( $emifree_css, '820px' ) ) ? 'NEW(820)' : ( false !== strpos( $emifree_css, '320px' ) ? 'OLD(320)' : 'neither' ),
+			"  css:%-8s (%s, %d bytes)",
+			emifree_build_of( $emifree_css ),
 			gmdate( 'Y-m-d H:i', filemtime( $emifree_file ) ),
 			strlen( $emifree_css )
 		);
