@@ -389,6 +389,51 @@ does not always register a hover in a headless build, and the body
 TRANSITIONS max-height over 300ms, so a computed style read straight away
 is still the start value and the check looks like a failure.
 
+**On a phone the card is opened by a TAP.** The classic's card is an
+`<article tabindex="0">`, so a tap focuses it and `group-focus-within`
+opens it. An atomic container cannot be given a tabindex — the widget's
+schema has only `tag` and `link`. The theme's
+`assets/js/sections/applications.js` gives the cards the classic's
+semantics (focusable, labelled with their own title, `aria-expanded`
+tracked) and toggles the same custom properties the hover rule sets. On a
+device with a pointer the CSS hover does the opening and the script only
+leaves the card keyboard-operable; on a touch device the script does it.
+
+---
+
+## 11. The Hero section
+
+**Rebuilt (2026-12-17)** — the last section still carrying the old
+one-off build. Three things it was missing:
+
+- **The chips carry their GLYPHS.** The classic's chip is an `<a>`
+  holding a small icon and a label; the Elementor chip was a button with a
+  text property and no icon. The chips are now containers — an
+  `e-flexbox` with `tag: 'a'` — holding the glyph and the label.
+- **The secondary link is WHITE.** The classic renders it as a quiet
+  underlined text link in white. An atomic paragraph carries its link in a
+  child `<a>`, and that child takes the KIT's link colour — blue —
+  whatever the paragraph's own colour says. The link is a native
+  `e-button` instead, so the white lands on the `<a>` itself.
+- **The scroll cue is there** — a down arrow in a glassy circle, in the
+  free band above the client logos. The glyph is an asset, because the
+  atomic `e-svg` widget takes a Media Library attachment id; the BOUNCE
+  is a keyframes animation, which the atomic style converter cannot
+  express, so it lives in the theme's `landing-elementor.css`.
+
+**The rebuild also fixed the background video.** The video widget's base
+class is `position: relative` with no height, so it collapsed to the
+height of the video element — twenty pixels — and the hero's backdrop was
+black. It is now pinned to the hero, full bleed, as the classic's is.
+
+**The video widget's internals are not optional.** `build-composition`
+rejects a video without `e-background-video-controls`, and the controls
+without `e-background-video-play` and `e-background-video-pause`, and the
+play and pause without a paragraph each. `show_controls: false` stashes
+the controls for the widget's OWN default model only — an explicitly
+provided child still renders, so the controls are hidden with
+`display: none` instead.
+
 ---
 
 ## 8. Two Elementor traps this project hit
