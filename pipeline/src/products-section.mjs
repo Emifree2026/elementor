@@ -98,6 +98,42 @@ export const CARD_IMAGE_IDS = {
 };
 
 /**
+ * The classic's container for the section's content.
+ *
+ * The classic wraps the products section's content in
+ * `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`:
+ *
+ *   <section id="products" class="py-12 md:py-24 bg-slate-50">
+ *     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+ *       <div class="text-center mb-12">…</div>
+ *       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">…</div>
+ *
+ * The clone has no inner container: the section's children are the header
+ * and the grid, and both are full-bleed. That matters because the CARD is
+ * 4:5 — its height follows its width — so an uncapped grid grows with the
+ * window: 1198px tall on a 1920 screen, against the classic's 825px.
+ *
+ * Elementor's breakpoints line up with the classic's Tailwind ones:
+ * `--mobile` is ≤767 (the classic's `px-4`), `--tablet` is 768–1024 (the
+ * classic's `sm:px-6`), and the desktop default is the classic's `lg:px-8`.
+ *
+ * The side padding also replaces the 10px that `.e-flexbox-base` and
+ * `.e-grid-base` put on every container.
+ */
+const CONTAINER = [
+	'max-width: 1280px;',
+	'margin-left: auto;',
+	'margin-right: auto;',
+	'padding: 0 32px;',
+	'@media(--tablet) {',
+	'  padding: 0 24px;',
+	'}',
+	'@media(--mobile) {',
+	'  padding: 0 16px;',
+	'}',
+];
+
+/**
  * Build one product card.
  *
  * The classic's card:
@@ -305,7 +341,10 @@ export function buildProducts(lang = 'en') {
 			'line-height: 1.625;',
 			`color: ${C.slate900};`,
 			'max-width: 768px;',
-			'margin: 0 auto 48px;',
+			// The classic's lead <p> carries no margin of its own: the
+			// wrapper's mb-12 is the only gap under the text. A second 48px
+			// here made the gap 96px and the section 48px too tall.
+			'margin: 0 auto;',
 			'text-align: center;',
 			'@media(--tablet) {',
 			'  font-size: 18px;',
@@ -319,7 +358,10 @@ export function buildProducts(lang = 'en') {
 			'display: flex;',
 			'flex-direction: column;',
 			'align-items: center;',
-			'margin: 0 0 48px;',
+			// The classic's spacing after the masthead is 48px (mb-12), and
+			// the header is centred by the container's auto margins.
+			'margin: 0 auto 48px;',
+			...CONTAINER,
 		].join('\n'),
 		children: [titleNode, leadNode],
 	});
@@ -333,6 +375,7 @@ export function buildProducts(lang = 'en') {
 			'grid-template-columns: repeat(3, 1fr);',
 			'grid-template-rows: auto;',
 			'gap: 24px;',
+			...CONTAINER,
 			'@media(--tablet) {',
 			'  grid-template-columns: repeat(2, 1fr);',
 			'}',

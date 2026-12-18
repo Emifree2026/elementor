@@ -330,6 +330,9 @@ export function buildApplications(lang = 'en') {
 			'grid-template-rows: auto;',
 			'gap: 32px;',
 			'align-items: start;',
+			// The classic's grid is a plain div inside the container, and
+			// Elementor's grid base class carries `padding: 10px`.
+			'padding: 0;',
 			'@media(--tablet) {',
 			'  grid-template-columns: repeat(2, 1fr);',
 			'}',
