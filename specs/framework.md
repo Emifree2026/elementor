@@ -141,6 +141,52 @@ The three languages are **not** built in lockstep. Each section is cloned in
 all three, one card per section per language, so a section that is wrong in
 one language does not hold up the others.
 
+### 5.1 The Spanish tree, as it stands (2026-12-18)
+
+**The theme speaks Spanish now.** The `/es/` route, the language
+resolution, the nav, the footer, the language switcher (with its per-tree
+hub stems and slugs), the hreflang cluster and the JSON-LD all have a
+Spanish branch ✓ — see the theme commit "Add the third language tree:
+Spanish".
+
+Two things differ from the classic and are deliberate:
+
+- **The bare homepage's 301.** The classic picks the bare homepage's
+  language from the `Accept-Language` header and falls back to the cookie;
+  this line still sends everyone else to `/de/`. A visitor who has picked
+  Spanish is no longer dragged into the German tree, but the header-based
+  detection is still missing.
+- **The Spanish JSON-LD.** The classic's Spanish landing page falls
+  through to the English schemas, which declare the ENGLISH url and
+  inLanguage on a Spanish page. Here the url and inLanguage are corrected
+  (they are facts); the product descriptions stay the classic's, because
+  the classic has no Spanish product copy to copy.
+
+**The document is the remaining half.** The Spanish landing document is
+created by `scripts/create-es-landing-document.php` — a twin of the English
+one (the same Elementor meta and the same tree, so the six section roots
+exist and the builders can replace their children) with the `emifree_language`
+meta set to `es` and the `emifree_landing_document_es` option pointing at
+it. The copy it starts from is the ENGLISH copy and every section is then
+rebuilt from `pipeline/src/landing-content-es.mjs`, so nothing English
+survives.
+
+The build-and-apply flow is the one the other two languages use:
+
+    php scripts/create-es-landing-document.php
+    php scripts/landing-section-ids.php <new post id>
+    node pipeline/build-landing-section.mjs <section> es
+    node tools/apply-landing-section.mjs <section> es
+
+— for each of the six sections, plus `contact-info` (the contact section's
+info column, which has its own builder).
+
+**The Spanish product pages are NOT part of this.** The classic's Spanish
+product copy is inline in its own templates, and the Spanish URLs are their
+own scheme (`/es/productos/filtracion-mecanica/`), so the product pages
+are a separate piece of work with their own content module — the same
+shape as `product-content-de.mjs`.
+
 
 ---
 
