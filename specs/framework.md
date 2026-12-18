@@ -451,6 +451,22 @@ clone's actual routes.
 | the landing sections | `scroll-margin-top: 80px` | the classic's `scroll-mt-20`: the header is fixed and 64px tall, and the nav's hrefs are absolute, so the browser's own anchor scroll is what runs — and it lands the heading under the header without the offset |
 | the logo | scrolls to the top when the home route does not change | the href is the home route, so a click from there leaves the URL unchanged and the browser leaves the visitor where they were — the logo appeared to do nothing |
 | the contact section | 909px, with the form at 496px | it was 1241px against a 900px viewport, so a visitor had to scroll to finish reading the form. The section's padding was 96px against the classic's 48px, the atomic form's field blocks carried 10px of padding each, the inputs were 56px tall and the textarea five rows. The form's classes are stable (`e-form-base`, `e-form-input-base`, `e-form-textarea-base`), so it is sized from the theme's `landing-elementor.css`. |
+| the landing sections' padding | the classic's own value for each section | the clone's build gave every section 96px all round, which is what made the applications section 963px tall against a 900px viewport. **The padding lives on the section ELEMENT, which the section builders do not rebuild** — so it is the theme's to set, from `landing-elementor.css`. |
+
+**Every landing section now fits one screen.** Measured at a 1280×900
+viewport:
+
+| section | height | padding |
+|---|---|---|
+| products | 932px | 48px / 96px |
+| applications | 915px | 48px / 96px |
+| contact | 909px | 32px / 40px |
+| technology | 771px | 40px / 64px |
+| knowledge | 681px | 24px / 48px |
+
+The classic's values are `py-12 md:py-24` for products and applications,
+`py-10 md:py-16` for technology and `pt-6 md:pt-10 pb-12 md:pb-16` for
+knowledge. The hero is `100dvh` and the footer is whatever it is.
 
 **The contact section still has no builder in the pipeline** — like the hero
 before it, it is still the old one-off build. The CSS gets it to one
