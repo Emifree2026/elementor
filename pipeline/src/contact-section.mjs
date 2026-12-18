@@ -137,6 +137,36 @@ const CONTACT_INFO = {
 			},
 		],
 	},
+	es: {
+		// From `template-parts/section-contact-es.php`.
+		title: 'Póngase en contacto',
+		cards: [
+			{
+				id: 'email',
+				icon: 'mail',
+				title: 'E-mail',
+				value: 'info@emifree.com',
+				href: 'mailto:info@emifree.com',
+				description: 'Escríbanos un e-mail en cualquier momento',
+			},
+			{
+				id: 'phone',
+				icon: 'phone',
+				title: 'Llámenos',
+				value: '+49 307 628 3520',
+				href: 'tel:+493076283520',
+				description: 'De lunes a viernes, de 8:00 a 18:00 h',
+			},
+			{
+				id: 'address',
+				icon: 'map-pin',
+				title: 'Cómo llegar',
+				value: 'Pestalozzistraße 13',
+				href: '',
+				description: '12557 Berlín, Alemania.',
+			},
+		],
+	},
 };
 
 /**
