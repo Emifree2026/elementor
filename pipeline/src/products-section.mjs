@@ -100,27 +100,61 @@ export const CARD_IMAGE_IDS = {
 /**
  * Build one product card.
  *
+ * The classic's card:
+ *
+ *   <a class="group relative block aspect-[4/5] overflow-hidden rounded-2xl …">
+ *     <div class="flex flex-col h-full">
+ *       <div class="relative flex-1 overflow-hidden">
+ *         <img class="absolute inset-0 w-full h-full object-contain p-6 …">
+ *       <div class="bg-gradient-to-b from-blue-600 to-blue-800 text-white p-6 …">
+ *         <h3 class="text-2xl font-bold mb-2 …">Title</h3>
+ *         <span class="… text-sm font-semibold md:opacity-0 …">Mehr anzeigen →</span>
+ *
+ * So the CARD is the 4:5 box — not the image — and the photo is CONTAINED
+ * inside it, on white. A cropped photo cuts the top and the bottom off a
+ * machine; the classic shows the whole thing, matted.
+ *
+ * The cue is hidden on a pointer and shown on a phone, the same as the
+ * classic. That is a DESCENDANT effect — hovering the card reveals the cue
+ * inside it — so the card publishes its state through an inherited custom
+ * property and the cue reads it.
+ *
  * @param {object} card    The card's content (title, href, ariaLabel).
  * @param {string} id      The card's slug.
  * @param {object} content The section's content, for the CTA label.
  * @returns {object} The card element.
  */
 function buildCard(card, id, content) {
-	// The image: a fixed 3/2 so all three cards' image bottoms align, and
-	// `cover` so a photo of another ratio fills it rather than being
-	// letterboxed with dead space.
+	// The photo: absolutely positioned in the media area and CONTAINED, so
+	// the whole machine shows.
 	const imageNode = image({
 		id: `card-${id}-image`,
 		mediaId: CARD_IMAGE_IDS[id],
 		size: 'full',
 		props: { alt: card.ariaLabel },
 		style: [
+			'position: absolute;',
+			'top: 0;',
+			'left: 0;',
 			'width: 100%;',
-			'aspect-ratio: 3 / 2;',
-			'object-fit: cover;',
-			'flex: 0 0 auto;',
+			'height: 100%;',
+			'object-fit: contain;',
+			'padding: 24px;',
 			'display: block;',
 		].join('\n'),
+	});
+
+	const mediaNode = flex({
+		id: `card-${id}-media`,
+		style: [
+			'position: relative;',
+			'flex: 1 1 auto;',
+			'min-height: 0;',
+			'overflow: hidden;',
+			// Elementor's flexbox base class carries `padding: 10px`.
+			'padding: 0;',
+		].join('\n'),
+		children: [imageNode],
 	});
 
 	// The title: the gradient caption bar, as the classic renders it.
@@ -133,13 +167,7 @@ function buildCard(card, id, content) {
 			'font-size: 24px;',
 			'line-height: 1.33;',
 			'color: #FFFFFF;',
-			'padding: 24px;',
-			'margin: 0;',
-			`background-image: linear-gradient(180deg, ${C.blue600} 0%, ${C.blue800} 100%);`,
-			'background-repeat: repeat;',
-			'background-attachment: scroll;',
-			'background-size: auto auto;',
-			'background-position: 0% 0%;',
+			'margin: 0 0 8px;',
 			// Clamp to two lines so a long title cannot make one card taller
 			// than the others.
 			'display: -webkit-box;',
@@ -149,25 +177,48 @@ function buildCard(card, id, content) {
 		].join('\n'),
 	});
 
-	// The CTA: pinned to the bottom of the card with `margin-top: auto`, so
-	// the three CTAs share a baseline. The card is the anchor, so this
-	// paragraph must NOT render a nested link.
+	// The cue: the classic fades it in on hover and keeps it visible on a
+	// phone. The card's hover state travels to it as a custom property.
 	const ctaNode = para({
 		id: `card-${id}-cta`,
 		text: content.ctaLabel + ' →',
 		style: [
+			'display: inline-flex;',
+			'align-items: center;',
+			'gap: 8px;',
 			'font-weight: 600;',
 			'font-size: 14px;',
 			'line-height: 1.43;',
 			'color: #FFFFFF;',
-			'padding: 8px 24px 24px;',
-			'margin-top: auto;',
-			'margin-bottom: 0;',
-			`background-color: ${C.blue800};`,
-			'&:hover {',
-			`  background-color: ${C.blue900};`,
+			'margin: 0;',
+			'opacity: var(--emifree-card-cta-opacity, 0);',
+			'transform: translateY(var(--emifree-card-cta-shift, -8px));',
+			'transition: opacity 300ms ease, transform 300ms ease;',
+			'@media(--mobile) {',
+			// There is no hover on a phone, so the cue is simply there.
+			'  opacity: 1;',
+			'  transform: none;',
 			'}',
 		].join('\n'),
+	});
+
+	// The caption bar: the title and the cue share one gradient panel, as
+	// the classic renders them.
+	const captionNode = flex({
+		id: `card-${id}-caption`,
+		style: [
+			'display: flex;',
+			'flex-direction: column;',
+			'align-items: flex-start;',
+			'padding: 24px;',
+			`background-image: linear-gradient(180deg, ${C.blue600} 0%, ${C.blue800} 100%);`,
+			'background-repeat: repeat;',
+			'background-attachment: scroll;',
+			'background-size: auto auto;',
+			'background-position: 0% 0%;',
+			'flex: 0 0 auto;',
+		].join('\n'),
+		children: [titleNode, ctaNode],
 	});
 
 	return el('e-flexbox', {
@@ -176,11 +227,10 @@ function buildCard(card, id, content) {
 		style: [
 			'display: flex;',
 			'flex-direction: column;',
-			'justify-content: space-between;',
-			'gap: 12px;',
+			'gap: 0;',
 			'min-height: 0;',
-			// The card's own 4/5 is REMOVED: the box is now sized by its
-			// content, so a photo of another ratio cannot leave a dead band.
+			// The CARD is the 4:5 box, as in the classic.
+			'aspect-ratio: 4 / 5;',
 			'position: relative;',
 			'overflow: hidden;',
 			'border-radius: 16px;',
@@ -190,13 +240,20 @@ function buildCard(card, id, content) {
 			'padding: 0;',
 			'box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);',
 			'transition: transform 0.3s ease, box-shadow 0.3s ease;',
+			// The cue's state, published to the card's children.
+			'--emifree-card-cta-opacity: 0;',
+			'--emifree-card-cta-shift: -8px;',
 			'&:hover {',
 			'  transform: translate3d(0, -8px, 0);',
 			'  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);',
+			'  --emifree-card-cta-opacity: 1;',
+			'  --emifree-card-cta-shift: 0px;',
 			'}',
 			'&:focus-visible {',
 			'  transform: translate3d(0, -8px, 0);',
 			'  box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);',
+			'  --emifree-card-cta-opacity: 1;',
+			'  --emifree-card-cta-shift: 0px;',
 			'}',
 			'&:focus {',
 			'  outline-width: 2px;',
@@ -205,7 +262,7 @@ function buildCard(card, id, content) {
 			'  outline-offset: 2px;',
 			'}',
 		].join('\n'),
-		children: [imageNode, titleNode, ctaNode],
+		children: [mediaNode, captionNode],
 	});
 }
 
