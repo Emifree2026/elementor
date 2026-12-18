@@ -436,6 +436,29 @@ provided child still renders, so the controls are hidden with
 
 ---
 
+## 12. The landing page's chrome
+
+The clone's theme is at **v1.7.0**; the classic is at **v1.8.29**. The
+clone's URLs are NOT the classic's URLs — its German product pages are
+`/produkte/entstaubung/` where the classic serves `/de/produkte/…` — so
+anything the theme decides from the path has to be re-checked against the
+clone's actual routes.
+
+| | what | why |
+|---|---|---|
+| the header, nav and footer | read the route OR the page's own `emifree_language` meta | the clone's German pages carry no `/de` prefix, so the path alone left them with English chrome (§ the `emifree_route_language()` note in `functions.php`) |
+| the footer's tagline | follows the page language | the classic made it language-aware; the clone's copy was a hardcoded English string |
+| the landing sections | `scroll-margin-top: 80px` | the classic's `scroll-mt-20`: the header is fixed and 64px tall, and the nav's hrefs are absolute, so the browser's own anchor scroll is what runs — and it lands the heading under the header without the offset |
+| the logo | scrolls to the top when the home route does not change | the href is the home route, so a click from there leaves the URL unchanged and the browser leaves the visitor where they were — the logo appeared to do nothing |
+| the contact section | 909px, with the form at 496px | it was 1241px against a 900px viewport, so a visitor had to scroll to finish reading the form. The section's padding was 96px against the classic's 48px, the atomic form's field blocks carried 10px of padding each, the inputs were 56px tall and the textarea five rows. The form's classes are stable (`e-form-base`, `e-form-input-base`, `e-form-textarea-base`), so it is sized from the theme's `landing-elementor.css`. |
+
+**The contact section still has no builder in the pipeline** — like the hero
+before it, it is still the old one-off build. The CSS gets it to one
+screen, but a builder would let it match the classic's structure rather
+than merely fit.
+
+---
+
 ## 8. Two Elementor traps this project hit
 
 ### 8.1 `e-flexbox` carries 10px of padding
