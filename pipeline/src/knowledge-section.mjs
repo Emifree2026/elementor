@@ -199,6 +199,16 @@ export function buildKnowledgeSection(lang = 'en') {
 					'font-weight: 600;',
 					'line-height: 1.4;',
 					'margin: 0;',
+					// The label is a widget of its own, and the atomic
+					// `e-paragraph-base` class gives it a colour of its
+					// own — so the chip's hover colour never reached it
+					// and it stayed grey on a blue chip. The chip
+					// publishes its state through an inherited custom
+					// property and the label reads it: that is the only
+					// way a descendant can follow the hover of its
+					// ancestor here, because the style converter
+					// rejects nested selectors.
+					`color: var(--emifree-chip-label-color, ${C.slate700});`,
 				].join('\n'),
 			}),
 		];
@@ -232,11 +242,14 @@ export function buildKnowledgeSection(lang = 'en') {
 				'box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);',
 				'text-decoration: none;',
 				'transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, box-shadow 300ms ease;',
+				// The label's colour, published to the chip's children.
+				`--emifree-chip-label-color: ${C.slate700};`,
 				'&:hover {',
 				`  background-color: ${C.blue700};`,
 				`  color: ${C.white};`,
 				`  border-color: ${C.blue700};`,
 				'  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);',
+				`  --emifree-chip-label-color: ${C.white};`,
 				'}',
 				'&:focus-visible {',
 				'  outline: 2px solid #3B82F6;',

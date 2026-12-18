@@ -45,6 +45,7 @@ import { buildTechnologyCards } from './technology-cards.mjs';
 import { buildKnowledgeSection } from './knowledge-section.mjs';
 import { buildApplications } from './applications-section.mjs';
 import { buildHero } from './hero-section.mjs';
+import { buildContactInfo } from './contact-section.mjs';
 import manifest from './media-manifest.json' with { type: 'json' };
 
 /* ------------------------------------------------------------------ *
@@ -224,4 +225,8 @@ export const buildSections = {
 	'knowledge-section': buildKnowledgeSection,
 	'applications-section': buildApplications,
 	'hero-root': buildHero,
+	// The contact section's info column — the heading and the three cards
+	// under it. The FORM is a separate widget (an `e-form` with its own
+	// server-side handling) and is not part of this.
+	'contact-info': buildContactInfo,
 };

@@ -515,6 +515,20 @@ before it, it is still the old one-off build. The CSS gets it to one
 screen, but a builder would let it match the classic's structure rather
 than merely fit.
 
+**Its info column has one now**: `pipeline/src/contact-section.mjs` builds
+the "Get in touch" heading and the three cards the classic's way — the
+gradient tile with the white glyph on the left, the title / value /
+description in a column on the right — with the lucide glyphs from the
+Media Library (mail 119, phone 121, map-pin 120). It is registered in
+`buildSections` as `contact-info`, so the section builders can write it
+like any other; the FORM is a separate widget (an `e-form` with its own
+server-side handling in `inc/atomic-form.php`) and is not part of it.
+
+**The write to the live documents is still pending permission**, so the
+tile is drawn by the theme's CSS in the meantime — and when the documents
+are written, that CSS block must be deleted, or the card carries two
+tiles.
+
 ---
 
 ## 8. Two Elementor traps this project hit
