@@ -67,6 +67,7 @@
  */
 
 import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs';
+import { CONTAINER } from './container.mjs';
 import { applications as applicationsContent } from './content.mjs';
 import { applications as applicationsContentDe } from './landing-content-de.mjs';
 
@@ -314,6 +315,7 @@ export function buildApplications(lang = 'en') {
 			'margin: 0 0 80px;',
 			// Elementor's flexbox base class carries `padding: 10px`.
 			'padding: 0;',
+			...CONTAINER,
 		].join('\n'),
 		children: [titleNode, leadNode],
 	});
@@ -333,6 +335,7 @@ export function buildApplications(lang = 'en') {
 			// The classic's grid is a plain div inside the container, and
 			// Elementor's grid base class carries `padding: 10px`.
 			'padding: 0;',
+			...CONTAINER,
 			'@media(--tablet) {',
 			'  grid-template-columns: repeat(2, 1fr);',
 			'}',
@@ -384,6 +387,7 @@ export function buildApplications(lang = 'en') {
 			// The classic's spacing before the CTA is 64px.
 			'margin: 64px 0 0;',
 			'padding: 0;',
+			...CONTAINER,
 		].join('\n'),
 		children: [ctaButton],
 	});

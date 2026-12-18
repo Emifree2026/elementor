@@ -57,6 +57,7 @@
  */
 
 import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs';
+import { CONTAINER } from './container.mjs';
 import { technology as technologyContent } from './content.mjs';
 import { technology as technologyContentDe } from './landing-content-de.mjs';
 
@@ -437,6 +438,7 @@ export function buildTechnologyCards(lang = 'en') {
 			'margin: 0 0 -48px;',
 			// Elementor's flexbox base class carries `padding: 10px`.
 			'padding: 0;',
+			...CONTAINER,
 		].join('\n'),
 		children: [titleNode, leadNode],
 	});
@@ -453,6 +455,9 @@ export function buildTechnologyCards(lang = 'en') {
 			'gap: 32px;',
 			// The classic's spacing after the cards is 40px.
 			'margin: 0 0 -40px;',
+			// Elementor's grid base class carries `padding: 10px`.
+			'padding: 0;',
+			...CONTAINER,
 			'@media(--mobile) {',
 			'  grid-template-columns: 1fr;',
 			'  gap: 24px;',

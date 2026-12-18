@@ -468,6 +468,11 @@ The classic's values are `py-12 md:py-24` for products and applications,
 `py-10 md:py-16` for technology and `pt-6 md:pt-10 pb-12 md:pb-16` for
 knowledge. The hero is `100dvh` and the footer is whatever it is.
 
+**The German applications section is 921px**, 21 over a 900px viewport:
+two of the German card titles wrap to two lines. The classic has the same
+copy in the same container, so it measures the same — on a 1080p screen
+(≈960px of viewport) it fits.
+
 ### 12.1 Why the clone's sections were taller than the classic's
 
 Three separate things, all of them the classic's absence rather than the
@@ -487,12 +492,23 @@ clone's presence:
    product card is 4:5, so an uncapped grid grew with the window: the
    products section was **1198px tall on a 1920 screen**, against the
    classic's 825px. On a 1280 screen the cards were 404px wide instead of
-   the classic's 389px.
+   the classic's 389px. It also showed as the knowledge feature card
+   running off the edge of a wide window, with the "Featured Articles"
+   heading in the leftmost pixel.
 
 The theme's CSS now carries the fix (the padding, the container cap and the
-lead's margin), and the builders carry it too — `products-section.mjs` grew
-a `CONTAINER` block and the lead's margin is `0 auto` — but the document
-write is still pending, so the CSS is what is live.
+lead's margin), and the builders carry it too — `pipeline/src/container.mjs`
+holds the classic's container geometry, the section builders spread it into
+each of the section's children, and the lead's margin is `0 auto` — but the
+document write is still pending, so the CSS is what is live.
+
+**The container's geometry** is a width, not a padding: the classic's
+content width is `100% - 32px` below 640, `100% - 48px` below 1024 and
+`100% - 64px` above it, capped at 1216px (1280 less the classic's 2 × 32
+of padding). It is a width because a section's child can carry its own
+background — the knowledge feature card and the technology CTA card are
+flush-edged boxes, and a padding would show that background outside the
+box.
 
 **The contact section still has no builder in the pipeline** — like the hero
 before it, it is still the old one-off build. The CSS gets it to one

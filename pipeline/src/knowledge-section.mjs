@@ -53,6 +53,7 @@
  */
 
 import { el, flex, heading, para, image, link } from './atomic.mjs';
+import { CONTAINER } from './container.mjs';
 import { knowledge as knowledgeContent } from './content.mjs';
 import { knowledge as knowledgeContentDe } from './landing-content-de.mjs';
 
@@ -178,6 +179,7 @@ export function buildKnowledgeSection(lang = 'en') {
 			// from their own margins. These are the classic's: 32px after
 			// the masthead, 48px after the chip row, 32px after the heading.
 			'margin: 0 0 32px;',
+			...CONTAINER,
 			// Elementor's flexbox base class carries `padding: 10px`.
 			'padding: 0;',
 		].join('\n'),
@@ -260,6 +262,7 @@ export function buildKnowledgeSection(lang = 'en') {
 			'padding: 0;',
 			// The classic's spacing after the chip row is 48px.
 			'margin: 0 0 48px;',
+			...CONTAINER,
 			'@media(--tablet) {',
 			'  gap: 16px;',
 			'}',
@@ -286,6 +289,7 @@ export function buildKnowledgeSection(lang = 'en') {
 			// The classic's spacing after the heading is 32px.
 			'margin: 0 0 32px;',
 			'padding: 0;',
+			...CONTAINER,
 		].join('\n'),
 		children: [
 			icon(MEDIA.award, { size: 28, color: C.amber500, id: 'knowledge-featured-icon' }),
@@ -483,6 +487,7 @@ export function buildKnowledgeSection(lang = 'en') {
 			'gap: 0;',
 			// Elementor's flexbox base class carries `padding: 10px`.
 			'padding: 0;',
+			...CONTAINER,
 			`background-color: ${C.white};`,
 			'border-radius: 24px;',
 			'overflow: hidden;',
