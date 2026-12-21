@@ -162,14 +162,14 @@ Two things differ from the classic and are deliberate:
   (they are facts); the product descriptions stay the classic's, because
   the classic has no Spanish product copy to copy.
 
-**The document is the remaining half.** The Spanish landing document is
-created by `scripts/create-es-landing-document.php` — a twin of the English
-one (the same Elementor meta and the same tree, so the six section roots
-exist and the builders can replace their children) with the `emifree_language`
-meta set to `es` and the `emifree_landing_document_es` option pointing at
-it. The copy it starts from is the ENGLISH copy and every section is then
-rebuilt from `pipeline/src/landing-content-es.mjs`, so nothing English
-survives.
+**The document is built (2026-12-21).** The Spanish landing document is
+**post 337** — created by `scripts/create-es-landing-document.php` as a
+twin of the English one (the same Elementor meta and the same tree, so the
+six section roots exist and the builders can replace their children) with
+the `emifree_language` meta set to `es` and the `emifree_landing_document_es`
+option pointing at it. The copy it started from was the ENGLISH copy and
+every section was then rebuilt from
+`pipeline/src/landing-content-es.mjs`, so nothing English survived.
 
 The build-and-apply flow is the one the other two languages use:
 
@@ -180,6 +180,26 @@ The build-and-apply flow is the one the other two languages use:
 
 — for each of the six sections, plus `contact-info` (the contact section's
 info column, which has its own builder).
+
+**The contact section's heading and FORM are not builder-owned**, so their
+Spanish copy went in through `tools/apply-es-contact-copy.mjs`: the
+heading and the form card's title from `section-contact-es.php`, and the
+nine form strings from the shared form partial's 'es' column. The tool
+follows the same write protocol as everything else — stage, promote, bust
+the cache — and it is where that write goes when the contact section gets
+a full builder.
+
+**Two things the Spanish tree exposed:**
+
+- **The homepage dispatcher knew two languages.** It returned early for any
+  value that was not 'de' or 'en', so `/es/` fell through to WordPress's
+  default template and rendered the ENGLISH PHP landing page — a page that
+  looks right in the chrome and is wrong in every word. The dispatcher now
+  routes `/es/` to the Elementor document.
+- **The accent word needs a DOM id.** The heading's accent word is
+  coloured from the theme (`#contact-title span`), and the heading had no
+  DOM id to match on — the one-off build gave it none. It carries
+  `_cssid: contact-title` now, like the other sections' headings.
 
 **The Spanish product pages are NOT part of this.** The classic's Spanish
 product copy is inline in its own templates, and the Spanish URLs are their
