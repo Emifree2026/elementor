@@ -30,6 +30,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,8 +43,44 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 export const POST_IDS = {
 	en: 72,
 	de: 135,
-	es: null, // the Spanish document does not exist yet
+	es: null, // the Spanish document — read from the theme's option, see below
 };
+
+/**
+ * The landing document of a language, read from the theme's option.
+ *
+ * The ids differ between environments, and the Spanish document picks its
+ * own id when it is created (scripts/create-es-landing-document.php), so
+ * the option is the authority — not a constant here.
+ *
+ * @param {string} lang 'en' | 'de' | 'es'.
+ * @returns {number} The document id, or 0 when the language has none.
+ */
+function readDocumentId(lang) {
+	if (POST_IDS[lang]) {
+		return POST_IDS[lang];
+	}
+	try {
+		// The PHP binary is not on the PATH — it is read from
+		// specs/environment.json, like every other tool in the project.
+		const env = JSON.parse(
+			readFileSync(resolve(HERE, '..', 'specs', 'environment.json'), 'utf8')
+		);
+		const out = execFileSync(
+			env.tools.php,
+			[
+				'-c',
+				resolve(HERE, '..', 'tools', 'php-guard.ini'),
+				resolve(HERE, '..', 'scripts', 'landing-document-id.php'),
+				lang,
+			],
+			{ encoding: 'utf8' }
+		);
+		return parseInt(String(out).trim(), 10) || 0;
+	} catch {
+		return 0;
+	}
+}
 
 /**
  * The section ids, read from the live document.
@@ -66,9 +103,17 @@ function readSectionIds(postId) {
 const section = process.argv[2];
 const lang = process.argv[3] || 'en';
 
-if (!section || !POST_IDS[lang]) {
+const postId = readDocumentId(lang);
+
+if (!section || !postId) {
 	console.error('usage: node pipeline/build-landing-section.mjs <section> <en|de|es>');
 	console.error('  sections: ' + Object.keys(buildSections).join(', '));
+	if (!postId) {
+		console.error(
+			`  the ${lang} landing document does not exist yet — create it with\n` +
+				'    php scripts/create-es-landing-document.php'
+		);
+	}
 	process.exit(1);
 }
 
@@ -80,7 +125,6 @@ if (!builder) {
 	process.exit(1);
 }
 
-const postId = POST_IDS[lang];
 const ids = readSectionIds(postId);
 
 const parentId = ids[section];

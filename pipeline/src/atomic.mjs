@@ -37,6 +37,7 @@ export const T = {
 	BUTTON: 'e-button',
 	IMAGE: 'e-image',
 	SVG: 'e-svg',
+	SHORTCODE: 'shortcode',
 };
 
 /**
@@ -271,7 +272,7 @@ export function depthOf(node, depth = 0) {
 }
 
 /** Widget types — leaves. They never add a container level. */
-const WIDGET_TYPES = [T.HEADING, T.PARA, T.BUTTON, T.IMAGE, T.SVG];
+const WIDGET_TYPES = [T.HEADING, T.PARA, T.BUTTON, T.IMAGE, T.SVG, T.SHORTCODE];
 
 /**
  * Resolve the NAMED inline groups (exception E1) to their generated ids.

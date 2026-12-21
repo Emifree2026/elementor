@@ -27,6 +27,20 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { hero, products, applications, technology, knowledge, contact } from './content.mjs';
+import {
+	technology as technologyDe,
+	products as productsDe,
+	knowledge as knowledgeDe,
+	applications as applicationsDe,
+} from './landing-content-de.mjs';
+import {
+	technology as technologyEs,
+	products as productsEs,
+	knowledge as knowledgeEs,
+	applications as applicationsEs,
+	hero as heroEs,
+	contact as contactEs,
+} from './landing-content-es.mjs';
 import { PRODUCTS, NAV_LABELS } from './product-content.mjs';
 import { PRODUCTS_DE, NAV_LABELS_DE } from './product-content-de.mjs';
 
@@ -47,7 +61,10 @@ const REPO = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const NOISE = [
 	/^https?:\/\//i,
 	/^[a-z0-9-]+:\/\//i,
+	// A URL: a path, or a fragment. The classic's hrefs are not copy, and
+	// the applications section's own CTA points at "#products".
 	/^\/[-a-z0-9_/]*$/i,
+	/^#[-\w\/]*$/,
 	/\.(webp|png|jpe?g|svg|gif|mp4|webm|pdf|avif)$/i,
 	/^(h|w|text|bg|border|rounded|flex|grid|gap|p|px|py|m|mx|my|absolute|relative|inline|block|max|min)-[a-z0-9./-]+$/i,
 	// Tailwind gradient definitions: "from-blue-600 to-cyan-700".
@@ -56,6 +73,11 @@ const NOISE = [
 	/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/i, // a bare lowercase identifier: map-pin, cog, cnc
 	/^#[0-9a-f]{3,8}$/i,
 	/^[\d\s.,%]+$/,
+	// CSS values, not copy: the classic's Spanish templates carry inline
+	// styles the English and German ones express as Tailwind classes —
+	// `clamp(28px, 4.5vw, 50px)` and friends. Same reasoning as the
+	// Tailwind classes above: styling, not words.
+	/^(clamp|calc|min|max|var|env|cubic-bezier|linear-gradient|radial-gradient|translate[A-Za-z]*|rotate|skew|scale)\(/i,
 ];
 
 /**
@@ -153,12 +175,21 @@ export function toComparable() {
 		titleAccent: knowledge.titleAccent,
 		title: knowledge.title,
 		lead: knowledge.lead,
+		featuredTitle: knowledge.featuredTitle,
 		chips: knowledge.chips,
 		feature: knowledge.feature,
 		story: knowledge.story,
 		mission: knowledge.mission,
 		clientsTitle: knowledge.clientsTitle,
 		clients: knowledge.clients,
+		// The classic's landing section still carries the brochures panel's
+		// call to action, hidden — its content now lives on the dedicated
+		// downloads page the "Brochures" chip links to. The pipeline's
+		// module carries the same copy (it is the hub's), so the landing
+		// surface compares the same strings the classic's markup holds.
+		customDocTitle: knowledge.customDocTitle,
+		customDocLead: knowledge.customDocLead,
+		customDocCta: knowledge.customDocCta,
 	});
 
 	/*
@@ -196,10 +227,31 @@ export function toComparable() {
 	// they must be compared against the classic theme's German templates.
 	out['landing-de'] = stringsOf(deLandingMap());
 
-	// The classic theme also serves Spanish. The pipeline has no Spanish
-	// landing content at all — that is a real gap, reported by the gate as a
-	// missing section rather than hidden.
-	out['landing-es'] = [];
+	/*
+	 * The copy map is RETIRED. A German section that owns its own module is
+	 * compared against the classic's German template in its own bucket, so
+	 * the gate checks the German section's copy rather than the map's.
+	 *
+	 * Each of these sections graduates out of the `landing-de` catch-all as
+	 * it is migrated — see `ownedDeSections()`.
+	 */
+	out['technology-de'] = stringsOf(technologyDe);
+	out['products-de'] = stringsOf(productsDe);
+	out['knowledge-de'] = stringsOf(knowledgeDe);
+	out['applications-de'] = stringsOf(applicationsDe);
+
+	// The classic theme also serves Spanish, and the pipeline now does too:
+	// the Spanish landing copy lives in its own module (the classic's
+	// Spanish templates are a self-contained translation), so the gate
+	// compares it against the classic's Spanish templates.
+	out['landing-es'] = stringsOf( [
+		heroEs,
+		productsEs,
+		applicationsEs,
+		technologyEs,
+		knowledgeEs,
+		contactEs,
+	] );
 
 	// Per product line, so the gate can point at ONE product. The key shapes
 	// match the classic extractor's: `products-mechanical` / `products-mechanical-de`.
@@ -223,6 +275,23 @@ function deLandingMap() {
 	if (!existsSync(file)) return [];
 	const map = JSON.parse(readFileSync(file, 'utf8'));
 	return [...Object.values(map.strings ?? {}), ...Object.values(map.links ?? {})];
+}
+
+/**
+ * The German sections the pipeline owns a content module for.
+ *
+ * The copy map is retired: each German section is now built from its own
+ * module, and the classic's German template is the specification for it. A
+ * section listed here is compared against the classic's German template in
+ * its own `<section>-de` bucket, instead of the `landing-de` catch-all that
+ * holds the sections still carried by the map.
+ *
+ * Add a section here when its German module is written.
+ *
+ * @returns {Set<string>}
+ */
+export function ownedDeSections() {
+	return new Set(['technology-de', 'products-de', 'knowledge-de', 'applications-de']);
 }
 
 /**

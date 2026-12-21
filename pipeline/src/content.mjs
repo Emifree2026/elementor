@@ -82,15 +82,20 @@ export const applications = {
 		'From small tool shops to large manufacturing facilities, Emifree systems capture oil mist, welding fumes, and dust at the source.',
 	ctaLabel: 'Find Your Solution',
 	ctaHref: '#products',
-	// Link inside every collapsed application card. The PHP gives the
-	// <article> a `tabindex="0"` so tapping it expands the card; Elementor
-	// atomic containers cannot render a tabindex, so this link takes that
-	// role and points at the products section of the same page.
-	cardCtaLabel: 'Find the right solution →',
+	// The classic's card carries a `tabindex="0"` so tapping it expands
+	// the card; an Elementor atomic container cannot be given a tabindex,
+	// so the body is open at mobile width instead. See
+	// pipeline/src/applications-section.mjs.
 	cards: [
 		{
 			id: 'cnc',
-			icon: 'cnc',
+			icon: 'bending',
+			// The CNC glyph is a raster file (a bending press), not a
+			// lucide stroke, so the tile renders it as an image.
+			iconIsImage: true,
+			// Decorative: the card's title carries the meaning, and the
+			// classic's inline glyphs are aria-hidden.
+			iconAlt: '',
 			title: 'CNC Machining & Tool Shops',
 			description:
 				'Remove oil mist and coolant fumes from CNC lathes, mills, and routers without stopping production. Keep your machines clean and operators healthy.',
@@ -161,7 +166,14 @@ export const technology = {
 			url: '/en/products/mechanical/',
 			logo: 'mechanical/eco_air_final.png',
 			logoAlt: 'ECO AIR Cleaner',
+			// The two wordmarks have very different transparent margins: the
+			// ECO AIR motif fills only 65.6% of its canonical height, the
+			// EARIA motif 98.2%. At the SAME canonical height the EARIA
+			// letters appear about 50% taller. These two heights make the
+			// LETTERS the same size — that is the point. (Tailwind's `h-11`
+			// is 44px, `h-7` is 28px.)
 			logoHeight: 'h-11',
+			logoHeightPx: 44,
 			claim:
 				'Forget frequent manual maintenance with our automatic <strong>self-cleaning</strong> system',
 			cardImage: 'Step3_clean.webp',
@@ -175,14 +187,10 @@ export const technology = {
 			aiGenerated: true,
 			imageWidth: 1024,
 			imageHeight: 1024,
-			// The "Learn more" cue at the foot of each card. The classic
-			// template renders it as a SPAN, not a nested link — the card
-			// itself is the link, and a nested <a> would be invalid HTML.
-			// From md up it collapses to zero height and fades in on hover or
-			// keyboard focus; on phones it stays in the flow.
-			learnMoreLabel: 'Learn more',
-			// The row is not an anchor, so the CTA carries the link itself.
-			ctaLabel: 'Compare',
+			// The classic's card cue. Its card is an <a> and the cue is a
+			// decorative span; here the CTA is a native button that carries the
+			// link itself, in the same wording.
+			ctaLabel: 'Learn more',
 		},
 		{
 			id: 'earia',
@@ -193,7 +201,10 @@ export const technology = {
 			url: '/en/products/electrostatic/',
 			logo: 'electrostatic/earia_final.png',
 			logoAlt: 'EARIA',
+			// Smaller canonical box, the same letter height as the ECO AIR
+			// wordmark — see the note on the eco-air entry.
 			logoHeight: 'h-7',
+			logoHeightPx: 28,
 			claim:
 				'Eliminates broken wires and the unplanned shutdowns thanks to our <strong>spiked-blade technology</strong>',
 			cardImage: 'spikedblade_closeup.jpg',
@@ -202,14 +213,8 @@ export const technology = {
 			aiGenerated: false,
 			imageWidth: 1888,
 			imageHeight: 1280,
-			// The "Learn more" cue at the foot of each card. The classic
-			// template renders it as a SPAN, not a nested link — the card
-			// itself is the link, and a nested <a> would be invalid HTML.
-			// From md up it collapses to zero height and fades in on hover or
-			// keyboard focus; on phones it stays in the flow.
-			learnMoreLabel: 'Learn more',
-			// The row is not an anchor, so the CTA carries the link itself.
-			ctaLabel: 'Compare',
+			// The classic's card cue, in the same wording.
+			ctaLabel: 'Learn more',
 		},
 	],
 	ctaTitle: 'Not sure which filtration technology fits your application?',
@@ -222,6 +227,9 @@ export const knowledge = {
 	title: 'Resources & Knowledge',
 	lead:
 		'Select a category below to access technical guides, free sizing calculators, and product brochures.',
+	// The heading over the featured article. The classic renders it as an
+	// h3 with an amber award glyph beside it.
+	featuredTitle: 'Featured Articles',
 	ctaLabel: 'Open Our Free Engineering Tools',
 	ctaHref: '/en/knowledge/tools/',
 	// Since 2026-12-07 the chip row is no longer a tablist. The four chips
@@ -234,10 +242,12 @@ export const knowledge = {
 		{ id: 'blog', label: 'Technical Guides', icon: 'book-open', href: '/blog/' },
 		{ id: 'about', label: 'About Us', icon: 'users', href: '/en/knowledge/about/' },
 		{ id: 'downloads', label: 'Brochures', icon: 'download', href: '/en/knowledge/downloads/' },
-		{ id: 'tools', label: 'Free Calculators', icon: 'wrench', href: '/en/knowledge/tools/' },
+		{ id: 'tools', label: 'Free Calculators', icon: 'wrench', href: '/en/knowledge/tools/', arrow: true },
 	],
 	feature: {
 		url: '/en/knowledge/hepa-filters-cnc-industrial-workshops/',
+		image: 'hepa-1.webp',
+		imageAlt: 'HEPA filter close-up',
 		title: 'HEPA Filters in CNC &amp; Industrial Workshops: Uses, Limits &amp; Safety',
 		category: 'Safety Guide',
 		date: 'October 14, 2026',

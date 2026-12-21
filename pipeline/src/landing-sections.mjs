@@ -40,9 +40,12 @@
  */
 
 import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs';
-import { technology as technologyContent } from './content.mjs';
 import { buildProducts } from './products-section.mjs';
-import { buildTechnologyRows } from './technology-rows.mjs';
+import { buildTechnologyCards } from './technology-cards.mjs';
+import { buildKnowledgeSection } from './knowledge-section.mjs';
+import { buildApplications } from './applications-section.mjs';
+import { buildHero } from './hero-section.mjs';
+import { buildContactInfo } from './contact-section.mjs';
 import manifest from './media-manifest.json' with { type: 'json' };
 
 /* ------------------------------------------------------------------ *
@@ -53,12 +56,15 @@ import manifest from './media-manifest.json' with { type: 'json' };
  * The NAMED inline groups — exception E1 in specs/constraints.md §3.1.
  *
  * These are the only containers allowed to sit one level deeper than the
- * depth-3 rule. The landing page has none of its own yet: the Technology
- * section's cards are L3 and hold widgets only. The names are listed here so
- * the depth checker's E1 set is explicit rather than empty-by-accident —
- * `product-sections.mjs` carries the four that exist.
+ * depth-3 rule. The landing page has one of its own: the AI-disclosure
+ * badge inside the Technology card's image frame is an inline group (a brain
+ * glyph and a label laid out in a row), and the frame is already L3.
+ *
+ * The names are listed here so the depth checker's E1 set is explicit rather
+ * than empty-by-accident — `product-sections.mjs` carries the four that
+ * exist there.
  */
-export const E1_GROUP_NAMES = [];
+export const E1_GROUP_NAMES = ['technology-eco-air-ai-badge'];
 
 const C = {
 	white: '#FFFFFF',
@@ -143,21 +149,8 @@ const LEAD = [
 ].join('\n');
 
 /** Card heading — `text-xl font-bold text-slate-900`. */
-const H3 = [
-	'font-size: 20px;',
-	'font-weight: 700;',
-	`color: ${C.slate900};`,
-	'line-height: 1.35;',
-	'margin: 0 0 8px;',
-].join('\n');
 
 /** Card body copy — `text-slate-600 text-base`. */
-const BODY = [
-	'font-size: 16px;',
-	`color: ${C.slate600};`,
-	'line-height: 1.6;',
-	'margin: 0;',
-].join('\n');
 
 /**
  * The badge pill — `inline-block px-3 py-1 rounded-full … text-xs font-semibold`.
@@ -192,259 +185,19 @@ function pill(bg, fg) {
  * @param {string} label The cue text.
  * @returns {string}
  */
-const LEARN_MORE = [
-	'display: flex;',
-	'align-items: center;',
-	'gap: 8px;',
-	'margin-top: 16px;',
-	`color: ${C.blue700};`,
-	'font-size: 14px;',
-	'font-weight: 600;',
-	'overflow: hidden;',
-	'max-height: 24px;',
-	'opacity: 1;',
-	'transition: all 300ms ease;',
-	'@media(--tablet) {',
-	'  max-height: 0;',
-	'  opacity: 0;',
-	'}',
-].join('\n');
 
 /**
  * Build the Technology section's CHILDREN.
  *
- * The classic theme cut this section twice (2026-12-01 and 2026-12-07) and
- * the shape is now: a heading, a lead, TWO selector cards (one image, a
- * badge, a logo, the type of filtration, a claim, a "Learn more" cue), and a
- * CTA block at the foot. The tabbed "How it works" panels are gone.
- *
- * The SECTION ELEMENT itself is not built here: it already exists in the live
- * document, and the section is written by replacing its CHILDREN
- * (`parent_id` = the section's id, `mode` = replace_children). Building the
- * section element here as well would give it a new id and lose its cssid.
+ * The implementation lives in `technology-cards.mjs` — the two cards, side
+ * by side, in the classic's own proportions. This wrapper keeps the old
+ * import path working for the whole-document builder.
  *
  * @param {string} lang 'en' | 'de' | 'es'.
  * @returns {object[]} The section's children.
  */
 export function buildTechnology(lang = 'en') {
-	const t = technologyContent;
-	const media = manifest.media ?? {};
-
-	/* ---- the heading, with the accent word ---- */
-
-	const headingNode = heading({
-		id: 'technology-title',
-		// The accent word is the only difference between the three parts, so
-		// the heading is rendered as lead + <span> + tail — the accent keeps
-		// its own colour.
-		text: `${t.titleLead}<span style="color: ${C.blue700}">${t.titleAccent}</span>${t.titleTail}`,
-		style: H2,
-	});
-
-	const leadNode = para({
-		id: 'technology-lead',
-		text: t.lead,
-		style: LEAD,
-	});
-
-	/* ---- the two selector cards ---- */
-
-	const cards = t.technologies.map((tech, index) => {
-		const key = `technology-card-${tech.id}`;
-
-		// The card image. Its alt text lives on the ATTACHMENT (an atomic
-		// image with an id source ignores the widget's own alt).
-		const imageNode = image({
-			id: `${key}-image`,
-			mediaId: media[`${tech.id}-card-image`]?.id,
-			size: 'full',
-			props: { alt: tech.cardImageAlt },
-			style: [
-				'width: 100%;',
-				'height: 100%;',
-				'object-fit: contain;',
-			].join('\n'),
-		});
-
-		const badgeNode = para({
-			id: `${key}-badge`,
-			text: tech.badge,
-			style: pill(tech.badgeBg, tech.badgeFg),
-		});
-
-		const logoNode = image({
-			id: `${key}-logo`,
-			mediaId: media[`${tech.id}-logo`]?.id,
-			size: 'full',
-			props: { alt: tech.logoAlt },
-			style: [
-				'width: auto;',
-				'height: 44px;',
-				'object-fit: contain;',
-				'margin: 0 0 12px;',
-			].join('\n'),
-		});
-
-		const titleNode = heading({
-			id: `${key}-title`,
-			tag: 'h3',
-			text: tech.title,
-			style: H3,
-		});
-
-		const claimNode = para({
-			id: `${key}-claim`,
-			text: tech.claim,
-			style: BODY,
-		});
-
-		const learnMoreNode = para({
-			id: `${key}-learn-more`,
-			text: tech.learnMoreLabel,
-			style: LEARN_MORE,
-		});
-
-		// The card is ONE link. The classic template wraps the whole card in
-		// an <a>, and the "Learn more" cue is a span inside it.
-		//
-		// The card is L3 and holds WIDGETS ONLY (constraints.md §3.1), so the
-		// classic template's two-column split cannot be reproduced with a
-		// nested container per column. The rule's own answer is to make the
-		// card itself a GRID — a grid is ONE element, and its children are
-		// the widgets of each column:
-		//
-		//   L3  e-flexbox (the card, display:grid)
-		//         e-image            <- the media column's widget
-		//         e-paragraph        <- the badge
-		//         e-image            <- the logo
-		//         e-heading          <- the type of filtration
-		//         e-paragraph        <- the claim
-		//         e-paragraph        <- the "Learn more" cue
-		//
-		// The two columns are then placed with grid-column, so the visual
-		// result matches the classic two-column card without a fourth level.
-		const copyWidgets = [badgeNode, logoNode, titleNode, claimNode, learnMoreNode];
-
-		const children = [imageNode, ...copyWidgets];
-
-		return el('e-flexbox', {
-			id: key,
-			props: { link: link(tech.url) },
-			style: [
-				'display: grid;',
-				'grid-template-columns: 1.15fr 1fr;',
-				'align-items: center;',
-				'gap: 20px;',
-				`background-color: ${C.white};`,
-				'border-radius: 24px;',
-				'border: 1px solid #F1F5F9;',
-				'padding: 24px;',
-				'box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);',
-				'transition: all 300ms ease;',
-				'@media(--mobile) {',
-				'  grid-template-columns: 1fr;',
-				'}',
-			].join('\n'),
-			children,
-		});
-	});
-
-	const cardsGrid = grid({
-		id: 'technology-cards',
-		columns: 'repeat(2, 1fr)',
-		rows: 'auto',
-		style: [
-			'gap: 24px;',
-			'margin: 0 0 40px;',
-			'@media(--tablet) {',
-			'  grid-template-columns: repeat(1, 1fr);',
-			'}',
-		].join('\n'),
-		children: cards,
-	});
-
-	/* ---- the CTA block ---- */
-
-	const ctaTitle = heading({
-		id: 'technology-cta-title',
-		tag: 'h3',
-		text: t.ctaTitle,
-		style: [
-			'font-size: 30px;',
-			'font-weight: 700;',
-			`color: ${C.slate900};`,
-			'line-height: 1.2;',
-			'margin: 0 0 24px;',
-			'@media(--mobile) {',
-			'  font-size: 24px;',
-			'}',
-		].join('\n'),
-	});
-
-	const ctaButton = button({
-		id: 'technology-cta-button',
-		text: t.ctaPrimaryLabel,
-		props: { dataEmifreeInquiry: 'technology' },
-		style: [
-			'display: inline-flex;',
-			'align-items: center;',
-			'justify-content: center;',
-			`border: 1px solid ${C.slate200};`,
-			`background-color: ${C.white};`,
-			`color: ${C.slate800};`,
-			'font-weight: 500;',
-			'font-size: 16px;',
-			'padding: 14px 24px;',
-			'min-height: 44px;',
-			'border-radius: 9999px;',
-			'transition: background-color 150ms ease;',
-			'&:hover {',
-			`  background-color: ${C.slate50};`,
-			'}',
-		].join('\n'),
-	});
-
-	const ctaCard = flex({
-		id: 'technology-cta-card',
-		style: [
-			'display: flex;',
-			'flex-direction: column;',
-			'align-items: center;',
-			'max-width: 896px;',
-			'margin: 0 auto;',
-			`background-color: ${C.blue50};`,
-			'border-radius: 24px;',
-			'box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);',
-			'padding: 24px;',
-		].join('\n'),
-		children: [ctaTitle, ctaButton],
-	});
-
-	/* ---- the section's children ---- */
-
-	// The section ELEMENT already exists in the live document, and the section
-	// is written by replacing its children. So what is returned here is the
-	// section's CONTENT — the heading block, the cards grid and the CTA card —
-	// and the band style is applied by the caller to the existing element.
-	//
-	// The heading block and the cards are siblings inside the band. The band is
-	// the L1, and its children are L2 — so the heading block is an L2 too, and
-	// the cards grid is an L2.
-
-	return [
-		flex({
-			id: 'technology-header',
-			style: [
-				'display: flex;',
-				'flex-direction: column;',
-				'align-items: center;',
-				'margin: 0 0 32px;',
-			].join('\n'),
-			children: [headingNode, leadNode],
-		}),
-		cardsGrid,
-		ctaCard,
-	];
+	return buildTechnologyCards(lang);
 }
 
 /**
@@ -467,6 +220,13 @@ export const SECTION_BANDS = {
  */
 export const buildSections = {
 	// The editor title in the live document (post 72 / 135).
-	'technology-section': buildTechnologyRows,
+	'technology-section': buildTechnologyCards,
 	'products-section': buildProducts,
+	'knowledge-section': buildKnowledgeSection,
+	'applications-section': buildApplications,
+	'hero-root': buildHero,
+	// The contact section's info column — the heading and the three cards
+	// under it. The FORM is a separate widget (an `e-form` with its own
+	// server-side handling) and is not part of this.
+	'contact-info': buildContactInfo,
 };

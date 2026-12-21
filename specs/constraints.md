@@ -123,7 +123,7 @@ real `gap`, and this Elementor install has **no Button Group / Icon List / Icon 
 it as a single widget. Shape: one `e-flexbox`, `flex-direction: row`, `flex-wrap: wrap`,
 `align-items: center`, `gap: 12–16px`, containing **widgets only**.
 
-Named instances in this build — **exactly four**:
+Named instances in this build — **exactly five**:
 
 | # | Instance | Where |
 |---|---|---|
@@ -131,6 +131,7 @@ Named instances in this build — **exactly four**:
 | E1-b | Hero CTA button group (primary + secondary) | `hero-cta` |
 | E1-c | Technology CTA card button group (2 buttons) | `technology-cta-actions` |
 | E1-d | Product gallery thumb strip (3 thumbnails) | `emifree-thumb-strip` |
+| E1-e | AI-disclosure badge (brain glyph + label) | `technology-eco-air-ai-badge` |
 
 E1-d lives on the product pages (posts 44–49). It is the same shape as
 E1-a/E1-b: one `e-flexbox`, row, wrap, `align-items: center`, `gap: 8px`,
@@ -140,6 +141,14 @@ renders the anchor *around* the image and the kit styles that wrapper
 like a blue button (`e-default-button`), which the editor cannot
 restyle. The button semantics are added at runtime by
 `assets/js/sections/product-page.js` instead.
+
+E1-e is the AI-disclosure badge inside the Technology card's image panel.
+The panel is already L3 (the card is L2 inside the card grid), and the
+badge is two siblings that need a real gap — a brain glyph and a label —
+so it is the same shape as the rest: one `e-flexbox`, row, holding
+**widgets only** (`e-svg` + `e-paragraph`). It is positioned absolutely
+inside the panel, at `left: 10px; bottom: 10px`, which is where the
+classic theme puts it.
 
 **Native widget internals are not editor containers and do not count toward the cap:**
 `e-background-video` (+ content / controls), `e-tabs` (+ menu / tab / content-area / tab-content),

@@ -319,7 +319,11 @@ foreach ( $emifree_templates as $key => $rel ) {
 			$emifree_value = wp_strip_all_tags( $emifree_pair[2] );
 			$emifree_value = html_entity_decode( $emifree_value, ENT_QUOTES, 'UTF-8' );
 			$emifree_value = trim( preg_replace( '/\s+/', ' ', $emifree_value ) );
-			if ( '' === $emifree_value || strlen( $emifree_value ) > 160 ) {
+			// The cap has to clear a real sentence. The Knowledge section's
+			// HEPA excerpt is ~220 characters, and at the old 160 cap it was
+			// dropped SILENTLY — so the gate reported the pipeline's copy as
+			// "the site dropped it" when the site still has it.
+			if ( '' === $emifree_value || strlen( $emifree_value ) > 400 ) {
 				continue;
 			}
 			$emifree_template_literals[ $key ][] = $emifree_value;
@@ -347,12 +351,42 @@ foreach ( $emifree_templates as $key => $rel ) {
 		}
 	}
 
+	/*
+	 * A TRANSLATED string is copy too.
+	 *
+	 * The hero's chips carry an aria suffix the template sets with
+	 * `__( 'see the technology behind it', 'emifree-landing' )` — the string
+	 * is in the source, but not in a data array and not in the markup, so
+	 * the keyed-value pass and the element-text pass both miss it. Without
+	 * this the gate reported the pipeline's copy as "the site dropped it"
+	 * when the site still has it.
+	 */
+	if ( preg_match_all( "/__\(\s*'((?:[^'\\\\]|\\\\.){3,160})'\s*,\s*'[^']*'\s*\)/", (string) $src, $emifree_translated, PREG_SET_ORDER ) ) {
+		foreach ( $emifree_translated as $emifree_match ) {
+			$emifree_value = html_entity_decode( $emifree_match[1], ENT_QUOTES, 'UTF-8' );
+			$emifree_value = trim( preg_replace( '/\s+/', ' ', $emifree_value ) );
+			if ( '' === $emifree_value || ! preg_match( '/[\p{L}\p{N}]/u', $emifree_value ) ) {
+				continue;
+			}
+			$emifree_template_literals[ $key ][] = $emifree_value;
+		}
+	}
+
 	// The PHP comments are NOT copy. A comment often QUOTES the visible
 	// string ("the \"View All Articles\" button"), and taking it would
 	// report a button that was removed as still present.
+	//
+	// ORDER MATTERS. The PHP blocks are removed FIRST, because the `//`
+	// stripper would otherwise eat the tag that CLOSES a PHP block — a line
+	// that ends with a phpcs:ignore comment loses its closing tag, the
+	// block stays open, and the next PHP block merges with it — so the
+	// removal regex swallows the MARKUP between the two blocks. On the
+	// Knowledge section that hid "Featured Articles", "Free Calculators"
+	// and "Read article", and the gate reported them as "only in the
+	// pipeline" when the classic has them.
+	$src = preg_replace( '#<\?php.*?\?>#s', ' ', (string) $src );
 	$src = preg_replace( '#/\*.*?\*/#s', ' ', (string) $src );
 	$src = preg_replace( '#//[^\n]*#', ' ', (string) $src );
-	$src = preg_replace( '#<\?php.*?\?>#s', ' ', $src );
 
 	if ( preg_match_all(
 		'#<(h1|h2|h3|h4|p|li|a|button|span|figcaption|blockquote)\b[^>]*>(.*?)</\1>#is',
@@ -372,7 +406,40 @@ foreach ( $emifree_templates as $key => $rel ) {
 			if ( '' === $inner ) {
 				continue;
 			}
+			/*
+			 * A fragment with no letter or digit is not copy.
+			 *
+			 * The applications template renders the SEO question as
+			 *
+			 *     &ldquo;<?php echo esc_html( $emifree_app['question'] ); ?>&rdquo;
+			 *
+			 * so removing the PHP leaves the two curly quotes on their own
+			 * — a fragment the pipeline can never contain, because its
+			 * question string carries the quotes AND the text. Without this
+			 * rule the gate reports "“ ”" as copy the pipeline is missing.
+			 */
+			if ( ! preg_match( '/[\p{L}\p{N}]/u', $inner ) ) {
+				continue;
+			}
 			$emifree_template_literals[ $key ][] = $inner;
+		}
+	}
+
+	/*
+	 * An `alt` attribute is COPY too — it is what a screen reader reads and
+	 * what shows when the image fails to load. The German knowledge
+	 * template's own alt ("Standort Berlin") lives in the markup, not in a
+	 * data array, so without this pass the gate reported the pipeline's
+	 * copy as "the site dropped it" when the site still has it.
+	 */
+	if ( preg_match_all( '/\salt="([^"]{2,300})"/i', (string) $src, $emifree_alts, PREG_SET_ORDER ) ) {
+		foreach ( $emifree_alts as $emifree_alt ) {
+			$emifree_value = html_entity_decode( $emifree_alt[1], ENT_QUOTES, 'UTF-8' );
+			$emifree_value = trim( preg_replace( '/\s+/', ' ', $emifree_value ) );
+			if ( '' === $emifree_value ) {
+				continue;
+			}
+			$emifree_template_literals[ $key ][] = $emifree_value;
 		}
 	}
 }
