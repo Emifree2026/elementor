@@ -42,7 +42,7 @@
  * @module contact-section
  */
 
-import { el, flex, heading, para } from './atomic.mjs';
+import { el, flex, heading, para, image } from './atomic.mjs';
 
 /* ------------------------------------------------------------------ *
  * The palette, from tokens.mjs.
@@ -67,7 +67,10 @@ const C = {
 const MEDIA = {
 	mail: 119,
 	'map-pin': 120,
-	phone: 121,
+	// The "call us" glyph is the owner's own icon (a phone with waves),
+	// supplied as a PNG and recoloured to white for the tile — so it is an
+	// `e-image`, not an `e-svg`.
+	'phone-call': 346,
 };
 
 /**
@@ -92,7 +95,7 @@ export const CONTACT_INFO = {
 			},
 			{
 				id: 'phone',
-				icon: 'phone',
+				icon: 'phone-call',
 				title: 'Call Us',
 				value: '+49 307 628 3520',
 				href: 'tel:+493076283520',
@@ -121,7 +124,7 @@ export const CONTACT_INFO = {
 			},
 			{
 				id: 'phone',
-				icon: 'phone',
+				icon: 'phone-call',
 				title: 'Rufen Sie uns an',
 				value: '+49 307 628 3520',
 				href: 'tel:+493076283520',
@@ -151,7 +154,7 @@ export const CONTACT_INFO = {
 			},
 			{
 				id: 'phone',
-				icon: 'phone',
+				icon: 'phone-call',
 				title: 'Llámenos',
 				value: '+49 307 628 3520',
 				href: 'tel:+493076283520',
@@ -176,15 +179,35 @@ export const CONTACT_INFO = {
  * library are the lucide set, stroked with `currentColor`, so the widget's
  * own colour is what paints them.
  *
- * @param {string} attachmentId The Media Library attachment id.
- * @param {number} size         The glyph's size in pixels.
- * @param {string} id           The configuration id.
+ * The "call us" glyph is a PNG — the owner's own icon — so it is an
+ * `e-image` instead. It was recoloured to white when it was prepared
+ * (scripts/prepare-phone-icon.php), because the tile is a blue gradient
+ * and a black glyph would disappear into it.
+ *
+ * @param {object} card The card the glyph belongs to.
+ * @param {number} size The glyph's size in pixels.
+ * @param {string} id   The configuration id.
  * @returns {object} The element.
  */
-function glyph(attachmentId, size, id) {
+function glyph(card, size, id) {
+	if ('phone-call' === card.icon) {
+		return image({
+			id,
+			mediaId: MEDIA['phone-call'],
+			size: 'full',
+			props: { alt: '' },
+			style: [
+				`width: ${size}px;`,
+				`height: ${size}px;`,
+				'object-fit: contain;',
+				'flex-shrink: 0;',
+				'display: block;',
+			].join('\n'),
+		});
+	}
 	return el('e-svg', {
 		id,
-		props: { svg: { id: attachmentId } },
+		props: { svg: { id: MEDIA[card.icon] } },
 		style: [
 			`width: ${size}px;`,
 			`height: ${size}px;`,
@@ -222,7 +245,7 @@ function buildCard(card) {
 			// Elementor's flexbox base class carries `padding: 10px`.
 			'padding: 0;',
 		].join('\n'),
-		children: [glyph(MEDIA[card.icon], 24, `contact-info-${card.id}-icon`)],
+		children: [glyph(card, 24, `contact-info-${card.id}-icon`)],
 	});
 
 	// The value: a link when the card has one, plain text otherwise.
