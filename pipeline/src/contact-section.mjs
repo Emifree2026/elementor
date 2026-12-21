@@ -78,7 +78,7 @@ const MEDIA = {
  * German. The address card has no link — the classic renders its value as
  * plain text.
  */
-const CONTACT_INFO = {
+export const CONTACT_INFO = {
 	en: {
 		title: 'Get in touch',
 		cards: [

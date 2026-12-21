@@ -56,6 +56,7 @@ import { el, flex, heading, para, image, link } from './atomic.mjs';
 import { CONTAINER } from './container.mjs';
 import { knowledge as knowledgeContent } from './content.mjs';
 import { knowledge as knowledgeContentDe } from './landing-content-de.mjs';
+import { knowledge as knowledgeContentEs } from './landing-content-es.mjs';
 
 /* ------------------------------------------------------------------ *
  * Palette
@@ -128,7 +129,7 @@ function icon(attachmentId, opts = {}) {
  */
 export function buildKnowledgeSection(lang = 'en') {
 	// Each language owns its own copy.
-	const k = 'de' === lang ? knowledgeContentDe : knowledgeContent;
+	const k = ( { en: knowledgeContent, de: knowledgeContentDe, es: knowledgeContentEs } )[ lang ] || knowledgeContent;
 
 	/* ---- the masthead ---- */
 

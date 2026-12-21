@@ -60,6 +60,7 @@ import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs
 import { CONTAINER } from './container.mjs';
 import { technology as technologyContent } from './content.mjs';
 import { technology as technologyContentDe } from './landing-content-de.mjs';
+import { technology as technologyContentEs } from './landing-content-es.mjs';
 
 /* ------------------------------------------------------------------ *
  * Palette
@@ -110,7 +111,7 @@ const MEDIA = {
 function buildAiBadge(tech, lang) {
 	if (!tech.aiGenerated) return null;
 
-	const label = 'de' === lang ? 'KI-generiert' : 'AI-generated';
+	const label = ( { en: 'AI-generated', de: 'KI-generiert', es: 'Generado con IA' } )[ lang ] || 'AI-generated';
 
 	const iconNode = el('e-svg', {
 		id: `technology-${tech.id}-badge-icon`,
@@ -385,7 +386,7 @@ export function buildTechnologyCards(lang = 'en') {
 	// Each language owns its own copy. The German document is NOT a copy of
 	// the English one with a string map applied: it is built from the German
 	// module, and the classic's German template is the specification.
-	const t = 'de' === lang ? technologyContentDe : technologyContent;
+	const t = ( { en: technologyContent, de: technologyContentDe, es: technologyContentEs } )[ lang ] || technologyContent;
 
 	const titleNode = heading({
 		id: 'technology-title',

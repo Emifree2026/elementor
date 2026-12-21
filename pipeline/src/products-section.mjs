@@ -58,6 +58,7 @@ import { el, flex, heading, para, image, link } from './atomic.mjs';
 import { CONTAINER } from './container.mjs';
 import { products as productsContent } from './content.mjs';
 import { products as productsContentDe } from './landing-content-de.mjs';
+import { products as productsContentEs } from './landing-content-es.mjs';
 
 /* ------------------------------------------------------------------ *
  * Palette — the resolved values from tokens.mjs
@@ -279,7 +280,7 @@ function buildCard(card, id, content) {
  */
 export function buildProducts(lang = 'en') {
 	// Each language owns its own copy — see landing-content-de.mjs.
-	const p = 'de' === lang ? productsContentDe : productsContent;
+	const p = ( { en: productsContent, de: productsContentDe, es: productsContentEs } )[ lang ] || productsContent;
 
 	const titleNode = heading({
 		id: 'products-title',

@@ -70,6 +70,7 @@ import { el, flex, grid, heading, para, button, image, link } from './atomic.mjs
 import { CONTAINER } from './container.mjs';
 import { applications as applicationsContent } from './content.mjs';
 import { applications as applicationsContentDe } from './landing-content-de.mjs';
+import { applications as applicationsContentEs } from './landing-content-es.mjs';
 
 /* ------------------------------------------------------------------ *
  * Palette
@@ -265,7 +266,7 @@ function buildCard(card) {
  */
 export function buildApplications(lang = 'en') {
 	// Each language owns its own copy.
-	const a = 'de' === lang ? applicationsContentDe : applicationsContent;
+	const a = ( { en: applicationsContent, de: applicationsContentDe, es: applicationsContentEs } )[ lang ] || applicationsContent;
 
 	/* ---- the masthead ---- */
 

@@ -42,6 +42,7 @@
 import { el, flex, heading, para, button, link } from './atomic.mjs';
 import { hero as heroContent } from './content.mjs';
 import { hero as heroContentDe } from './landing-content-de.mjs';
+import { hero as heroContentEs } from './landing-content-es.mjs';
 
 /* ------------------------------------------------------------------ *
  * Palette
@@ -104,7 +105,7 @@ function glyph(key, opts = {}) {
  * @returns {object[]} The section's children.
  */
 export function buildHero(lang = 'en') {
-	const h = 'de' === lang ? heroContentDe : heroContent;
+	const h = ( { en: heroContent, de: heroContentDe, es: heroContentEs } )[ lang ] || heroContent;
 
 	/* ---- the background video ---- */
 

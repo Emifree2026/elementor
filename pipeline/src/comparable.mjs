@@ -33,6 +33,14 @@ import {
 	knowledge as knowledgeDe,
 	applications as applicationsDe,
 } from './landing-content-de.mjs';
+import {
+	technology as technologyEs,
+	products as productsEs,
+	knowledge as knowledgeEs,
+	applications as applicationsEs,
+	hero as heroEs,
+	contact as contactEs,
+} from './landing-content-es.mjs';
 import { PRODUCTS, NAV_LABELS } from './product-content.mjs';
 import { PRODUCTS_DE, NAV_LABELS_DE } from './product-content-de.mjs';
 
@@ -65,6 +73,11 @@ const NOISE = [
 	/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/i, // a bare lowercase identifier: map-pin, cog, cnc
 	/^#[0-9a-f]{3,8}$/i,
 	/^[\d\s.,%]+$/,
+	// CSS values, not copy: the classic's Spanish templates carry inline
+	// styles the English and German ones express as Tailwind classes —
+	// `clamp(28px, 4.5vw, 50px)` and friends. Same reasoning as the
+	// Tailwind classes above: styling, not words.
+	/^(clamp|calc|min|max|var|env|cubic-bezier|linear-gradient|radial-gradient|translate[A-Za-z]*|rotate|skew|scale)\(/i,
 ];
 
 /**
@@ -227,10 +240,18 @@ export function toComparable() {
 	out['knowledge-de'] = stringsOf(knowledgeDe);
 	out['applications-de'] = stringsOf(applicationsDe);
 
-	// The classic theme also serves Spanish. The pipeline has no Spanish
-	// landing content at all — that is a real gap, reported by the gate as a
-	// missing section rather than hidden.
-	out['landing-es'] = [];
+	// The classic theme also serves Spanish, and the pipeline now does too:
+	// the Spanish landing copy lives in its own module (the classic's
+	// Spanish templates are a self-contained translation), so the gate
+	// compares it against the classic's Spanish templates.
+	out['landing-es'] = stringsOf( [
+		heroEs,
+		productsEs,
+		applicationsEs,
+		technologyEs,
+		knowledgeEs,
+		contactEs,
+	] );
 
 	// Per product line, so the gate can point at ONE product. The key shapes
 	// match the classic extractor's: `products-mechanical` / `products-mechanical-de`.
