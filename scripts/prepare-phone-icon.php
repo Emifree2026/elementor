@@ -30,17 +30,20 @@ $emifree_source = 'C:/Users/vpedr/Downloads/phone-call.png';
 
 // The theme lives beside this repo, not inside it.
 $emifree_theme = 'C:/Users/vpedr/Local Sites/landingwptest/app/public/wp-content/themes/emifree-landing';
-$emifree_target = $emifree_theme . '/assets/icons/contact-phone-call.png';
+$emifree_target = $emifree_theme . '/assets/icons/contact-phone-call-white.png';
 
 if ( ! file_exists( $emifree_source ) ) {
 	fwrite( STDERR, "source not found: {$emifree_source}\n" );
 	exit( 2 );
 }
 
-// Never overwrite: the target is a NEW asset, and a second run would
-// silently replace a glyph that has already been sideloaded.
-if ( file_exists( $emifree_target ) ) {
-	fwrite( STDERR, "{$emifree_target} already exists — refusing to overwrite it\n" );
+// Never overwrite by default: the target is a NEW asset, and a second run
+// would silently replace a glyph that has already been sideloaded. The
+// --force flag is for redoing the recolouring after a fix — and then the
+// Media Library copy has to be replaced with it too.
+$emifree_force = in_array( '--force', $argv, true );
+if ( file_exists( $emifree_target ) && ! $emifree_force ) {
+	fwrite( STDERR, "{$emifree_target} already exists — refusing to overwrite it (pass --force to redo it)\n" );
 	exit( 2 );
 }
 
@@ -60,8 +63,11 @@ $emifree_painted = 0;
 for ( $emifree_y = 0; $emifree_y < $emifree_h; $emifree_y++ ) {
 	for ( $emifree_x = 0; $emifree_x < $emifree_w; $emifree_x++ ) {
 		$emifree_c = imagecolorat( $emifree_image, $emifree_x, $emifree_y );
+		// GD's alpha runs the other way round from CSS: 0 is FULLY OPAQUE
+		// and 127 is fully transparent. Reading that backwards once left
+		// the glyph black and painted the transparent background white.
 		$emifree_a = ( $emifree_c >> 24 ) & 0x7F;
-		if ( 0 === $emifree_a ) {
+		if ( $emifree_a >= 127 ) {
 			// Fully transparent: leave it alone.
 			continue;
 		}

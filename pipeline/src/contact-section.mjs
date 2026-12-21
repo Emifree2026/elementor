@@ -70,7 +70,7 @@ const MEDIA = {
 	// The "call us" glyph is the owner's own icon (a phone with waves),
 	// supplied as a PNG and recoloured to white for the tile — so it is an
 	// `e-image`, not an `e-svg`.
-	'phone-call': 346,
+	'phone-call': 350,
 };
 
 /**
