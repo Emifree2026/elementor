@@ -23,7 +23,7 @@
  *     German copy reads "Unsere mechanische Filtrationsanlage nutzt …",
  *     whereas the EN string still says "system use centrifugal force".
  *   - The brochure lead has no double space (EN: "ECO AIR CLEANER
- *     catalogue"), and the file size is German-formatted ("2,1 MB").
+ *     catalogue"), and the file size is German-formatted ("3,5 MB").
  *
  * When the PHP copy changes, this file changes with it. That is the
  * point: the PHP is the source of truth, this module is its
@@ -104,8 +104,8 @@
  *     'Schweißrauch', 'Schleifstaub', 'Laserdämpfe' — no template calls it
  *     in either language.
  *
- * Chrome strings that differ between the two German pages themselves (also
- * outside the EN module's field set, so not represented here):
+ * Chrome strings that differ between the two German pages themselves — these
+ * ARE represented now, in the per-page `navLabels` / `swipeHint`:
  *   - the floating back-to-top button reads "Nach oben" on the mechanical
  *     page (page-products-mechanical-de.php:305) but "Hoch" on the
  *     electrostatic page (page-products-electrostatic-de.php:199); both EN
@@ -116,11 +116,32 @@
  *     "Swipe to see all columns".
  *
  * ---------------------------------------------------------------------------
+ * THE EARIA PAGE SINCE 2026-12-01
+ *
+ * The German electrostatic page no longer has a performance section. It
+ * renders a "Filtrationsprinzip" diagram instead, plus a warranty section
+ * (both added 2026-12-01) and a brochure section (added 2026-12-04). The
+ * old performance graph (earia-performance-de.png) is still on disk but the
+ * classic no longer references it — see the docblock of
+ * `emifree_get_electrostatic_filtration_principle()` in
+ * `inc/products-page-helpers.php`.
+ *
+ * The German mechanical page DOES still have its performance section (the
+ * pressure-loss / airflow curves with the "1200 m³/h" / "1500 m³/h"
+ * captions) — only the EARIA page changed.
+ *
+ * The right-rail labels are PER PAGE now, because the two rails no longer
+ * agree: the mechanical rail reads Nach oben / Abmessungen / Leistungskurve
+ * / Spezifikation / Broschüre, the electrostatic rail reads Nach oben /
+ * Abmessungen / Filtrationsprinzip / Spezifikation / Garantie / Broschüre.
+ * The module therefore exports `NAV_LABELS_DE` (mechanical) and
+ * `NAV_LABELS_DE_ELECTROSTATIC`.
+ *
+ * ---------------------------------------------------------------------------
  * NOTE — language-specific media: the manifest currently only carries
- * the EN variants of the language-specific images. The five images the
+ * the EN variants of the language-specific images. The images the
  * German templates use instead are referenced here with the same key
- * scheme plus a `-de` suffix; those entries still have to be added to
- * `scripts/sideload-product-media.php` + `media-manifest.json`:
+ * scheme plus a `-de` suffix:
  *
  *   mech-dimension-4-de   → assets/products/mechanical/dimension-4-de.webp
  *                            alt: "ECO AIR Gehäuse mit Analoger
@@ -134,10 +155,19 @@
  *   elec-dimension-3-de   → assets/products/electrostatic/earia-dim-3-de.jpg
  *                            alt: "EARIA Maße, Ansicht 3 — Montageansicht,
  *                            6 × M10 Befestigung"
- *   elec-performance-1-de → assets/products/electrostatic/earia-performance-de.png
- *                            alt: "Leistungsvergleich: Emifree-System mit
- *                            Selbstreinigung gegen konventionelles System
- *                            über die Zeit"
+ *   elec-filtration-principle-1-de
+ *                         → assets/products/electrostatic/earia-filtrationsprenzip-de.webp
+ *                            alt: "Filtrationsprinzip: Zuluft mit Emulsionsnebel
+ *                            und Aerosol (1) wird durch Koronaentladung und
+ *                            Haftung an den Kollektorplatten abgeschieden (2);
+ *                            gereinigte Luft tritt als Abluft aus (3)."
+ *   elec-warranty-badge-de
+ *                         → assets/products/electrostatic/3_jahre_garantie_emifree_cutout.webp
+ *                            alt: "Emifree-Badge mit 3 Jahren Garantie"
+ *
+ * The old `elec-performance-1` / `elec-performance-1-de` entries are still
+ * in the manifest but no longer referenced by any module — the EARIA page
+ * does not render that artwork any more.
  *
  * @module product-content-de
  */
@@ -160,14 +190,16 @@ export const URLS_DE = {
  * @property {object}   hero
  * @property {object}   [dimensions]
  * @property {object}   [performance]
+ * @property {object}   [filtrationPrinciple]
+ * @property {object}   [warranty]
  * @property {object}   [specs]
  * @property {object}   [brochure]
  * @property {object}   [crossLinks]
  */
 
 /**
- * The right-rail navigator labels. Copied verbatim from the German PHP
- * templates (`template-parts/page-products-mechanical-de.php` and its twin).
+ * The right-rail navigator labels, mechanical page. Copied verbatim from
+ * `template-parts/page-products-mechanical-de.php`.
  */
 export const NAV_LABELS_DE = {
 	top: 'Nach oben',
@@ -178,8 +210,30 @@ export const NAV_LABELS_DE = {
 	up: 'Nach oben',
 };
 
+/**
+ * The right-rail navigator labels, electrostatic page. Copied verbatim from
+ * `template-parts/page-products-electrostatic-de.php`.
+ *
+ * The third and fifth entries exist only on this page: the EARIA rail links
+ * to the filtration-principle diagram and to the warranty section, not to a
+ * performance section (which the page no longer has). The `up` label is
+ * "Hoch" here, against "Nach oben" on the mechanical page.
+ */
+export const NAV_LABELS_DE_ELECTROSTATIC = {
+	top: 'Nach oben',
+	dimensions: 'Abmessungen',
+	filtrationPrinciple: 'Filtrationsprinzip',
+	specs: 'Spezifikation',
+	warranty: 'Garantie',
+	brochure: 'Broschüre',
+	up: 'Hoch',
+};
+
 /** The "Swipe to see all columns" hint above the specs table (mobile only). */
 export const SWIPE_HINT_DE = 'Wischen für mehr Spalten';
+
+/** The same hint on the electrostatic page — worded differently there. */
+export const SWIPE_HINT_DE_ELECTROSTATIC = 'Wischen, um alle Spalten zu sehen';
 
 /** @type {ProductPageDe[]} */
 export const PRODUCTS_DE = [
@@ -245,8 +299,8 @@ export const PRODUCTS_DE = [
 			heading: 'Broschüre',
 			lead: 'Laden Sie den ECO AIR CLEANER Katalog für weitere Informationen herunter.',
 			cardTitle: 'ECO AIR Cleaner Katalog',
-			meta: ['v4.2', '·', '2,1 MB', '·', 'DE'],
-			href: '/wp-content/themes/emifree-landing/assets/catalog/emifree_eco_air_cleaner_katalog_DE_v4.2.pdf',
+			meta: ['Nov 2026', '·', '3,5 MB', '·', 'DE'],
+			href: '/wp-content/themes/emifree-landing/assets/catalog/emifree_eco_air_cleaner_manometer_print_Nov_2026_v2.pdf',
 			linkLabel: 'PDF herunterladen',
 		},
 		crossLinks: {
@@ -266,6 +320,23 @@ export const PRODUCTS_DE = [
 			backLabel: 'Zurück zur Startseite',
 			backHref: URLS_DE.home,
 		},
+		// The classic's alt text for every image on this page. Note that the
+		// DE gallery and the first three dimension drawings come from the
+		// language-neutral helpers, so their alt text is ENGLISH on the
+		// German page — only the logo, the 4th drawing and the two
+		// performance curves carry German wording.
+		alts: {
+			'mech-logo': 'ECO AIR Cleaner Wortmarke',
+			'mech-gallery-1': 'ECO AIR Cleaner, side view',
+			'mech-gallery-2': 'ECO AIR Cleaner, control panel',
+			'mech-gallery-3': 'ECO AIR Cleaner, installed',
+			'mech-dimension-1': 'ECO AIR dimensions, view 1',
+			'mech-dimension-2': 'ECO AIR dimensions, view 2',
+			'mech-dimension-3': 'ECO AIR dimensions, view 3',
+			'mech-dimension-4-de': 'ECO AIR Gehäuse mit Analoger Differenzdruckanzeige-Callout (DE)',
+			'mech-performance-1-de': 'ECO AIR Cleaner Leistungskurve, 1200 m³/h Variante',
+			'mech-performance-2-de': 'ECO AIR Cleaner Leistungskurve, 1500 m³/h Variante',
+		},
 	},
 
 	{
@@ -273,8 +344,8 @@ export const PRODUCTS_DE = [
 		label: 'Elektrostatische Filtration',
 		cssid: 'elec',
 		backLabel: 'Zurück zur Startseite',
-		navLabels: NAV_LABELS_DE,
-		sections: ['hero', 'dimensions', 'performance', 'specs'],
+		navLabels: NAV_LABELS_DE_ELECTROSTATIC,
+		sections: ['hero', 'dimensions', 'filtration-principle', 'specs', 'warranty', 'brochure'],
 		hero: {
 			backLink: URLS_DE.home,
 			breadcrumb: [
@@ -295,16 +366,19 @@ export const PRODUCTS_DE = [
 			lead: 'Maßzeichnungen des EARIA 1000 m³/h Elektroabscheiders in Standard- und Touch-Panel-Ausführung. Alle Maße in Millimetern.',
 			images: ['elec-dimension-1', 'elec-dimension-2', 'elec-dimension-3-de'],
 		},
-		performance: {
-			heading: 'Kein Leistungsverlust mehr',
-			lead: 'Vergleichen Sie die Standardfiltration mit dem Emifree-System. Unsere Selbstreinigungstechnologie erhält einen konstanten Zyklus hocheffizienter Filtration, während konventionelle Systeme einen dauerhaften Effizienzverlust erleiden.',
-			figures: [{ media: 'elec-performance-1-de', caption: '' }],
+		// The third section of the page. Since 2026-12-01 it shows the
+		// filtration-principle diagram, not the old performance graph.
+		// The classic renders it as ONE figure WITHOUT a caption.
+		filtrationPrinciple: {
+			heading: 'EARIA beseitigt gebrochene Drähte und ungeplante Stillstände',
+			lead: 'Konventionelle Drahtfiltration leidet unter ungeplanten Stillständen, wenn Drähte brechen. Unsere einzigartige Technologie aus Ionisator und Spitzengeometrie (spiked-blade) beseitigt Drahtbrüche und die damit verbundenen Ausfallzeiten.',
+			figures: [{ media: 'elec-filtration-principle-1-de', caption: '' }],
 		},
 		specs: {
 			heading: 'Spezifikation',
 			lead: 'Technischer Vergleich der EARIA 1000 m³/h in zwei Ausführungen: Basis und Premium.',
 			headers: ['Version', 'Basis', 'Premium'],
-			swipeHint: SWIPE_HINT_DE,
+			swipeHint: SWIPE_HINT_DE_ELECTROSTATIC,
 			rows: [
 				['Bezeichnung', 'EAR-10-CS-X', 'EAR-10-CS-X'],
 				['Abmessungen', '818 x 466 x 566 mm (L x W x H)', '818 x 466 x 566 mm [L x W x H]'],
@@ -322,6 +396,24 @@ export const PRODUCTS_DE = [
 				['Kontrollsystem', '—', '✓'],
 			],
 		},
+		warranty: {
+			heading: 'Garantie',
+			body: 'Earia liefert ein hochwertiges Hochspannungs-Generatormodul, das die Koronaentladung erzeugt, welche für die Ionisierung und die Aufladung der Partikel im Elektroabscheider verantwortlich ist. Unsere nach höchsten Standards gebauten Hochspannungsgeneratoren verfügen über einen integrierten Kurzschlussschutz — deshalb können wir für diese Komponente selbstbewusst eine 3-jährige Garantie gewähren.',
+			badge: {
+				media: 'elec-warranty-badge-de',
+				alt: 'Emifree-Badge mit 3 Jahren Garantie',
+				width: 1343,
+				height: 1791,
+			},
+		},
+		brochure: {
+			heading: 'Broschüre',
+			lead: 'Laden Sie die EARIA 1000 Produktbroschüre für weitere Informationen herunter.',
+			cardTitle: 'EARIA 1000 Produktbroschüre',
+			meta: ['2026', '·', '5,2 MB', '·', 'DE'],
+			href: '/wp-content/themes/emifree-landing/assets/catalog/emifree_EARIA_1000_Elektrostatische_Filtration_Broschuere_DE.pdf',
+			linkLabel: 'PDF herunterladen',
+		},
 		crossLinks: {
 			heading: 'Weitere Produktlinien',
 			cards: [
@@ -338,6 +430,18 @@ export const PRODUCTS_DE = [
 			],
 			backLabel: 'Zurück zur Startseite',
 			backHref: URLS_DE.home,
+		},
+		alts: {
+			'elec-logo': 'EARIA Wortmarke',
+			'elec-gallery-1': 'EARIA electrostatic precipitator, front view',
+			'elec-gallery-2': 'EARIA electrostatic precipitator, side with hinged door open',
+			'elec-gallery-3': 'EARIA electrostatic precipitator, hinge detail',
+			'elec-dimension-1': 'EARIA dimensions, view 1 — side elevation',
+			'elec-dimension-2': 'EARIA dimensions, view 2 — front view',
+			'elec-dimension-3-de': 'EARIA Maße, Ansicht 3 — Montageansicht, 6 × M10 Befestigung',
+			'elec-filtration-principle-1-de':
+				'Filtrationsprinzip: Zuluft mit Emulsionsnebel und Aerosol (1) wird durch Koronaentladung und Haftung an den Kollektorplatten abgeschieden (2); gereinigte Luft tritt als Abluft aus (3).',
+			'elec-warranty-badge-de': 'Emifree-Badge mit 3 Jahren Garantie',
 		},
 	},
 
@@ -367,6 +471,14 @@ export const PRODUCTS_DE = [
 			],
 			logo: null,
 			gallery: ['dust-gallery-1', 'dust-gallery-2', 'dust-gallery-3'],
+		},
+		alts: {
+			'dust-gallery-1':
+				'Emifree dust filtration unit, three-quarter view with control panel and extraction arm',
+			'dust-gallery-2':
+				'Emifree dust filtration unit, full cabinet view with side ducting and collection bin',
+			'dust-gallery-3':
+				'Emifree dust filtration unit, front view with integrated cyclone and warning beacon',
 		},
 	},
 ];

@@ -56,6 +56,10 @@ $emifree_media = array(
 	'elec-dimension-2'   => array( 'assets/products/electrostatic/earia-dim-2.jpg', 'EARIA dimensions, view 2 — front view' ),
 	'elec-dimension-3'   => array( 'assets/products/electrostatic/earia-dim-3-en.jpg', 'EARIA dimensions, view 3 — mounting view, 6 × M10 fasteners' ),
 	'elec-performance-1' => array( 'assets/products/electrostatic/earia-performance-en.png', 'Performance comparison: Emifree System with self-cleaning vs. conventional system over time' ),
+	// The filtration-principle diagram and the warranty badge replaced the
+	// EARIA page's performance graph on 2026-12-01.
+	'elec-filtration-principle-1' => array( 'assets/products/electrostatic/filtration_principle_electro-en.webp', 'Filtration principle: supply air carrying emulsion mist and aerosol (1) is separated by corona discharge and adhesion to the collector plates (2); purified air leaves the unit as exhaust air (3).' ),
+	'elec-warranty-badge'          => array( 'assets/products/electrostatic/3_years_warranty_emifree_cutout.webp', 'Emifree 3-year warranty badge' ),
 
 	// --- Dust -------------------------------------------------------------
 	'dust-gallery-1'     => array( 'assets/products/dust/dust-1.webp', 'Emifree dust filtration unit, three-quarter view with control panel and extraction arm' ),
@@ -71,6 +75,8 @@ $emifree_media = array(
 	'mech-performance-2-de' => array( 'assets/products/mechanical/performance-1500-de.png', 'ECO AIR Cleaner Leistungskurve, 1500 m³/h Variante' ),
 	'elec-dimension-3-de'   => array( 'assets/products/electrostatic/earia-dim-3-de.jpg', 'EARIA Maße, Ansicht 3 — Montageansicht, 6 × M10 Befestigung' ),
 	'elec-performance-1-de' => array( 'assets/products/electrostatic/earia-performance-de.png', 'Leistungsvergleich: Emifree-System mit Selbstreinigung gegen konventionelles System über die Zeit' ),
+	'elec-filtration-principle-1-de' => array( 'assets/products/electrostatic/earia-filtrationsprenzip-de.webp', 'Filtrationsprinzip: Zuluft mit Emulsionsnebel und Aerosol (1) wird durch Koronaentladung und Haftung an den Kollektorplatten abgeschieden (2); gereinigte Luft tritt als Abluft aus (3).' ),
+	'elec-warranty-badge-de'       => array( 'assets/products/electrostatic/3_jahre_garantie_emifree_cutout.webp', 'Emifree-Badge mit 3 Jahren Garantie' ),
 );
 
 $emifree_theme_dir = get_template_directory();
@@ -116,11 +122,26 @@ foreach ( $emifree_media as $emifree_key => $emifree_item ) {
 		 * media_sideload_image() wants a URL; the assets live on disk, so
 		 * media_handle_sideload() with a file array is the right call. Its
 		 * 'tmp_name' is the source path, and 'name' is the target filename.
+		 *
+		 * The source is COPIED to a temp file first, and never passed
+		 * directly: wp_handle_upload() MOVES a file it is given (it
+		 * renames the tmp_name into the uploads directory), so sideloading
+		 * straight out of the theme folder deletes the theme's copy of the
+		 * asset. That silently emptied the theme's assets/products/ folder
+		 * on 2026-12-22 — 24 files gone — and the theme repo committed
+		 * the deletions. The copy keeps the theme's assets where they
+		 * belong.
 		 */
+		$emifree_tmp = wp_tempnam( $emifree_basename );
+		if ( ! copy( $emifree_src, $emifree_tmp ) ) {
+			fwrite( STDERR, "FAILED  {$emifree_key}: could not copy {$emifree_src}\n" );
+			continue;
+		}
+
 		$emifree_id = media_handle_sideload(
 			array(
 				'name'     => $emifree_basename,
-				'tmp_name' => $emifree_src,
+				'tmp_name' => $emifree_tmp,
 			),
 			0,
 			$emifree_alt,
@@ -128,6 +149,10 @@ foreach ( $emifree_media as $emifree_key => $emifree_item ) {
 				'post_title' => $emifree_alt,
 			)
 		);
+
+		if ( file_exists( $emifree_tmp ) ) {
+			unlink( $emifree_tmp );
+		}
 
 		if ( is_wp_error( $emifree_id ) ) {
 			fwrite( STDERR, "FAILED  {$emifree_key}: " . $emifree_id->get_error_message() . "\n" );

@@ -92,7 +92,7 @@ async function apply(file, dry = false) {
 /* ------------------------------------------------------------------ */
 
 const SLUGS = ['mechanical', 'electrostatic', 'dust'];
-const LANGS = ['en', 'de'];
+const LANGS = ['en', 'de', 'es'];
 
 (async () => {
 	const argv = process.argv.slice(2);

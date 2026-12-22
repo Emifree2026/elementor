@@ -635,6 +635,165 @@ export function buildPerformance(product, media) {
 }
 
 /**
+ * The filtration-principle section — the EARIA page's third section.
+ *
+ * On 2026-12-01 the classic replaced the EARIA performance-degradation
+ * graph with this diagram: supply air carrying emulsion mist, separated
+ * by corona discharge and adhesion to the collector plates, purified
+ * exhaust air out. The diagram ships as ONE WebP per language, so it
+ * renders full-width in a single figure — no 2-col grid, and no
+ * figcaption (the old label was specific to the per-variant curve the
+ * graph replaced).
+ *
+ * The image is capped by HEIGHT, not width: letting the diagram fill the
+ * card width made the section 1197px tall, so visitors had to scroll to
+ * see the whole image. At 480px tall the section fits one screen.
+ *
+ * @param {object} product
+ * @param {object} media
+ * @returns {object[]} root elements
+ */
+export function buildFiltrationPrinciple(product, media) {
+	const p = product.filtrationPrinciple;
+	if (!p) return [];
+
+	const figures = (p.figures || []).map((figure) =>
+		flex({
+			id: 'emifree-filtration-principle-figure',
+			style: [
+				'display: flex;',
+				'align-items: center;',
+				'justify-content: center;',
+				'width: 100%;',
+				'max-width: 720px;',
+				'margin-left: auto;',
+				'margin-right: auto;',
+				`background-color: ${C.white};`,
+				`border: 1px solid ${C.slate200};`,
+				'border-radius: 16px;',
+				'padding: 24px;',
+				'box-shadow: 0px 1px 2px rgba(0,0,0,0.05);',
+			].join('\n'),
+			children: [
+				image({
+					id: 'emifree-filtration-principle-image',
+					mediaId: media[figure.media].id,
+					size: 'full',
+					style: [
+						// The atomic style converter takes a NUMBER for a
+						// size — `auto` is dropped, and the image then
+						// renders at its intrinsic width and overflows the
+						// card. So the width is set and the height is
+						// capped, exactly as the performance figures do.
+						'width: 100%;',
+						'max-height: 480px;',
+						'object-fit: contain;',
+					].join('\n'),
+				}),
+			],
+		})
+	);
+
+	return [
+		flex({
+			id: 'emifree-section-filtration-principle',
+			cssid: 'emifree-filtration-principle',
+			style: band({ bg: C.slate50, padTop: 80, padBottom: 80 }),
+			children: [
+				heading({ id: 'emifree-filtration-principle-title', tag: 'h2', text: p.heading, style: H2 }),
+				para({ id: 'emifree-filtration-principle-lead', text: p.lead, style: LEAD }),
+				flex({
+					id: 'emifree-filtration-principle-figures',
+					style: [
+						'display: flex;',
+						'flex-direction: row;',
+						'flex-wrap: wrap;',
+						'gap: 24px;',
+					].join('\n'),
+					children: figures,
+				}),
+			],
+		}),
+	];
+}
+
+/**
+ * The warranty section — the EARIA page's fifth section.
+ *
+ * The 3-year warranty on the high-voltage generator module: the copy
+ * beside the warranty badge (a WebP per language), added on 2026-12-01.
+ *
+ * @param {object} product
+ * @param {object} media
+ * @returns {object[]} root elements
+ */
+export function buildWarranty(product, media) {
+	const p = product.warranty;
+	if (!p) return [];
+
+	return [
+		flex({
+			id: 'emifree-section-warranty',
+			cssid: 'emifree-warranty',
+			style: band({ padTop: 80, padBottom: 80 }),
+			children: [
+				heading({ id: 'emifree-warranty-title', tag: 'h2', text: p.heading, style: H2 }),
+				flex({
+					id: 'emifree-warranty-body',
+					style: [
+						'display: flex;',
+						'flex-direction: row;',
+						'align-items: center;',
+						'gap: 40px;',
+						'@media(--tablet) {',
+						'  flex-direction: column;',
+						'  gap: 24px;',
+						'}',
+					].join('\n'),
+					children: [
+						para({
+							id: 'emifree-warranty-text',
+							text: p.body,
+							style: [
+								'font-size: 18px;',
+								'line-height: 1.625;',
+								`color: ${C.slate600};`,
+								'margin: 0;',
+								'flex: 1 1 auto;',
+							].join('\n'),
+						}),
+						flex({
+							id: 'emifree-warranty-badge',
+							style: [
+								'display: flex;',
+								'justify-content: center;',
+								'flex-shrink: 0;',
+							].join('\n'),
+							children: [
+								image({
+									id: 'emifree-warranty-image',
+									mediaId: media[p.badge.media].id,
+									size: 'full',
+									style: [
+										// Same as the diagram above: the
+										// converter takes a number, and the
+										// badge's own ratio (1343 × 1791)
+										// makes 96px wide exactly 128px tall.
+										'width: 96px;',
+										'max-height: 128px;',
+										'object-fit: contain;',
+									].join('\n'),
+								}),
+							],
+						}),
+					],
+				}),
+			],
+		}),
+	];
+}
+
+/**
  * The specs section: the PHP table rebuilt as a grid of editable cells.
  *
  * Elementor has no table widget, so the table becomes a stack of rows; each
@@ -961,13 +1120,30 @@ export function buildCrossLinks(product, media) {
  * @returns {object[]} root elements
  */
 export function buildSubmenu(product) {
-	const sections = [
-		{ id: 'hero', label: product.navLabels?.top || 'To the top', icon: true },
-		{ id: 'dimensions', label: product.navLabels?.dimensions || 'Dimensions' },
-		{ id: 'performance', label: product.navLabels?.performance || 'Performance' },
-		{ id: 'specs', label: product.navLabels?.specs || 'Specs' },
-		{ id: 'brochure', label: product.navLabels?.brochure || 'Brochure' },
-	].filter((s) => (product.sections || []).includes(s.id));
+	/* The rail is PER PAGE.
+	 *
+	 * The mechanical page's rail ends at the brochure; the EARIA page's
+	 * third entry is the filtration principle (it replaced the performance
+	 * graph on 2026-12-01) and it also has a warranty pill. So the
+	 * labels and the ids both come from the product, and the rail is
+	 * whatever the product says it is.
+	 */
+	const RAIL = [
+		{ id: 'hero', key: 'top', icon: true },
+		{ id: 'dimensions', key: 'dimensions' },
+		{ id: 'performance', key: 'performance' },
+		{ id: 'filtration-principle', key: 'filtrationPrinciple' },
+		{ id: 'specs', key: 'specs' },
+		{ id: 'warranty', key: 'warranty' },
+		{ id: 'brochure', key: 'brochure' },
+	];
+
+	const sections = RAIL.map((entry) => ({
+		id: entry.id,
+		key: entry.key,
+		icon: entry.icon,
+		label: product.navLabels?.[entry.key],
+	})).filter((s) => (product.sections || []).includes(s.id) && '' !== s.label);
 
 	/* The nav item IS the pill.
 	 *
@@ -1138,7 +1314,9 @@ export function buildProductPage(product, media) {
 	roots.push(...buildHero(product, media));
 	roots.push(...buildDimensions(product, media));
 	roots.push(...buildPerformance(product, media));
+	roots.push(...buildFiltrationPrinciple(product, media));
 	roots.push(...buildSpecs(product, media));
+	roots.push(...buildWarranty(product, media));
 	roots.push(...buildBrochure(product, media));
 	roots.push(...buildCrossLinks(product, media));
 	roots.push(...buildSubmenu(product));

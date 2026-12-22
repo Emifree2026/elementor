@@ -1,245 +1,245 @@
 {
-    "generated": "2026-12-15T08:37:08+00:00",
+    "generated": "2026-12-22T09:11:09+00:00",
     "media": {
         "mech-logo": {
-            "id": 188,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/eco_air_final-1.png",
+            "id": 274,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/eco_air_final.png",
             "alt": "ECO AIR Cleaner wordmark",
             "width": 1400,
             "height": 331,
             "mime": ""
         },
         "mech-gallery-1": {
-            "id": 189,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/fotom1-gallery-1.webp",
+            "id": 395,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/fotom1-gallery-1.webp",
             "alt": "ECO AIR Cleaner, side view",
             "width": 1200,
             "height": 1584,
             "mime": ""
         },
         "mech-gallery-2": {
-            "id": 190,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/fotom5-gallery-1.webp",
+            "id": 396,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/fotom5-gallery-1.webp",
             "alt": "ECO AIR Cleaner, control panel",
             "width": 1200,
             "height": 1600,
             "mime": ""
         },
         "mech-gallery-3": {
-            "id": 191,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/fotom6-gallery-1.webp",
+            "id": 397,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/fotom6-gallery-1.webp",
             "alt": "ECO AIR Cleaner, installed",
             "width": 1200,
             "height": 1600,
             "mime": ""
         },
         "mech-dimension-1": {
-            "id": 192,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dimension-1-1.webp",
+            "id": 398,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dimension-1-1.webp",
             "alt": "ECO AIR dimensions, view 1",
             "width": 1472,
             "height": 1568,
             "mime": ""
         },
         "mech-dimension-2": {
-            "id": 193,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dimension-2-1.webp",
+            "id": 399,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dimension-2-1.webp",
             "alt": "ECO AIR dimensions, view 2",
             "width": 1200,
             "height": 1728,
             "mime": ""
         },
         "mech-dimension-3": {
-            "id": 194,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dimension-3-1.webp",
+            "id": 400,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dimension-3-1.webp",
             "alt": "ECO AIR dimensions, view 3",
             "width": 535,
             "height": 466,
             "mime": ""
         },
         "mech-dimension-4": {
-            "id": 195,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dimension-4-en-1.webp",
+            "id": 401,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dimension-4-en-1.webp",
             "alt": "ECO AIR enclosure with analog differential pressure indicator callout",
             "width": 1328,
             "height": 1552,
             "mime": ""
         },
         "mech-performance-1": {
-            "id": 196,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/performance-1200-en-1.png",
+            "id": 402,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/performance-1200-en-1.png",
             "alt": "ECO AIR Cleaner performance curve, 1200 m³/h variant",
             "width": 483,
             "height": 516,
             "mime": ""
         },
         "mech-performance-2": {
-            "id": 197,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/performance-1500-en-1.png",
+            "id": 403,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/performance-1500-en-1.png",
             "alt": "ECO AIR Cleaner performance curve, 1500 m³/h variant",
             "width": 483,
             "height": 516,
             "mime": ""
         },
         "elec-logo": {
-            "id": 198,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/earia_final-1.png",
+            "id": 275,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia_final.png",
             "alt": "EARIA wordmark",
             "width": 1400,
             "height": 333,
             "mime": ""
         },
         "elec-gallery-1": {
-            "id": 199,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/fotoe1-1.webp",
+            "id": 404,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/fotoe1-1.webp",
             "alt": "EARIA electrostatic precipitator, front view",
             "width": 800,
             "height": 1067,
             "mime": ""
         },
         "elec-gallery-2": {
-            "id": 200,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/fotoe2-1-scaled.webp",
+            "id": 405,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/fotoe2-1-scaled.webp",
             "alt": "EARIA electrostatic precipitator, side with hinged door open",
             "width": 2560,
             "height": 1920,
             "mime": ""
         },
         "elec-gallery-3": {
-            "id": 201,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/fotoe3-1.webp",
+            "id": 406,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/fotoe3-1.webp",
             "alt": "EARIA electrostatic precipitator, hinge detail",
             "width": 800,
             "height": 600,
             "mime": ""
         },
         "elec-dimension-1": {
-            "id": 202,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/earia-dim-1-1.jpg",
+            "id": 407,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia-dim-1-1.jpg",
             "alt": "EARIA dimensions, view 1 — side elevation",
             "width": 656,
             "height": 654,
             "mime": ""
         },
         "elec-dimension-2": {
-            "id": 203,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/earia-dim-2-1.jpg",
+            "id": 408,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia-dim-2-1.jpg",
             "alt": "EARIA dimensions, view 2 — front view",
             "width": 709,
             "height": 823,
             "mime": ""
         },
         "elec-dimension-3": {
-            "id": 204,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/earia-dim-3-en-1.jpg",
+            "id": 409,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia-dim-3-en-1.jpg",
             "alt": "EARIA dimensions, view 3 — mounting view, 6 × M10 fasteners",
             "width": 685,
             "height": 614,
             "mime": ""
         },
         "elec-performance-1": {
-            "id": 205,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/earia-performance-en-1-scaled.png",
+            "id": 410,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia-performance-en-1-scaled.png",
             "alt": "Performance comparison: Emifree System with self-cleaning vs. conventional system over time",
             "width": 2560,
             "height": 955,
             "mime": ""
         },
+        "elec-filtration-principle-1": {
+            "id": 411,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/filtration_principle_electro-en-1.webp",
+            "alt": "Filtration principle: supply air carrying emulsion mist and aerosol (1) is separated by corona discharge and adhesion to the collector plates (2); purified air leaves the unit as exhaust air (3).",
+            "width": 1712,
+            "height": 1232,
+            "mime": ""
+        },
+        "elec-warranty-badge": {
+            "id": 412,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/3_years_warranty_emifree_cutout-1.webp",
+            "alt": "Emifree 3-year warranty badge",
+            "width": 1344,
+            "height": 1792,
+            "mime": ""
+        },
         "dust-gallery-1": {
-            "id": 206,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dust-1-1.webp",
+            "id": 413,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dust-1-1.webp",
             "alt": "Emifree dust filtration unit, three-quarter view with control panel and extraction arm",
             "width": 1376,
             "height": 1824,
             "mime": ""
         },
         "dust-gallery-2": {
-            "id": 207,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dust-2-1.webp",
+            "id": 414,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dust-2-1.webp",
             "alt": "Emifree dust filtration unit, full cabinet view with side ducting and collection bin",
             "width": 1376,
             "height": 1824,
             "mime": ""
         },
         "dust-gallery-3": {
-            "id": 208,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dust-3-1.webp",
+            "id": 415,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dust-3-1.webp",
             "alt": "Emifree dust filtration unit, front view with integrated cyclone and warning beacon",
             "width": 1376,
             "height": 1824,
             "mime": ""
         },
         "mech-dimension-4-de": {
-            "id": 209,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/dimension-4-de.webp",
+            "id": 416,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/dimension-4-de-1.webp",
             "alt": "ECO AIR Gehäuse mit Analoger Differenzdruckanzeige-Callout (DE)",
             "width": 1328,
             "height": 1552,
             "mime": ""
         },
         "mech-performance-1-de": {
-            "id": 210,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/performance-1200-de.png",
+            "id": 417,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/performance-1200-de-1.png",
             "alt": "ECO AIR Cleaner Leistungskurve, 1200 m³/h Variante",
             "width": 484,
             "height": 516,
             "mime": ""
         },
         "mech-performance-2-de": {
-            "id": 211,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/performance-1500-de.png",
+            "id": 418,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/performance-1500-de-1.png",
             "alt": "ECO AIR Cleaner Leistungskurve, 1500 m³/h Variante",
             "width": 484,
             "height": 516,
             "mime": ""
         },
         "elec-dimension-3-de": {
-            "id": 212,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/earia-dim-3-de.jpg",
+            "id": 419,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia-dim-3-de-1.jpg",
             "alt": "EARIA Maße, Ansicht 3 — Montageansicht, 6 × M10 Befestigung",
             "width": 716,
             "height": 646,
             "mime": ""
         },
         "elec-performance-1-de": {
-            "id": 213,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/11/earia-performance-de.png",
+            "id": 420,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia-performance-de-1.png",
             "alt": "Leistungsvergleich: Emifree-System mit Selbstreinigung gegen konventionelles System über die Zeit",
             "width": 1400,
             "height": 523,
             "mime": ""
         },
-        "eco-air-card-image": {
-            "id": 272,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/12/Step3_clean.webp",
-            "alt": "Self-cleaning nozzles rinse the separation medium and recycle the collected oil",
-            "width": 1024,
-            "height": 1024,
-            "mime": "image/webp"
+        "elec-filtration-principle-1-de": {
+            "id": 421,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia-filtrationsprenzip-de-1.webp",
+            "alt": "Filtrationsprinzip: Zuluft mit Emulsionsnebel und Aerosol (1) wird durch Koronaentladung und Haftung an den Kollektorplatten abgeschieden (2); gereinigte Luft tritt als Abluft aus (3).",
+            "width": 1712,
+            "height": 1232,
+            "mime": ""
         },
-        "earia-card-image": {
-            "id": 273,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/12/spikedblade_closeup.jpg",
-            "alt": "Close-up of the ionizer spiked blades that charge the particles without any wire to break",
-            "width": 1888,
-            "height": 1280,
-            "mime": "image/jpeg"
-        },
-        "eco-air-logo": {
-            "id": 274,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/12/eco_air_final.png",
-            "alt": "ECO AIR Cleaner wordmark",
-            "width": 1400,
-            "height": 331,
-            "mime": "image/png"
-        },
-        "earia-logo": {
-            "id": 275,
-            "url": "http://landingwptest.local/wp-content/uploads/2026/12/earia_final.png",
-            "alt": "EARIA wordmark",
-            "width": 1400,
-            "height": 333,
-            "mime": "image/png"
+        "elec-warranty-badge-de": {
+            "id": 422,
+            "url": "http://landingwptest.local/wp-content/uploads/2026/12/3_jahre_garantie_emifree_cutout-1.webp",
+            "alt": "Emifree-Badge mit 3 Jahren Garantie",
+            "width": 1344,
+            "height": 1792,
+            "mime": ""
         }
     }
 }

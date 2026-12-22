@@ -23,27 +23,29 @@ import { resetIds, serializeAll, depthOf, checkDepth, collectE1 } from './src/at
 import { buildProductPage, E1_GROUP_NAMES } from './src/product-sections.mjs';
 import { getProduct } from './src/product-content.mjs';
 import { getProductDe } from './src/product-content-de.mjs';
+import { getProductEs } from './src/product-content-es.mjs';
 import manifest from './src/media-manifest.json' with { type: 'json' };
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** The page ids the seeder creates. See inc/page-seed.php. */
 export const POST_IDS = {
-	mechanical: { en: 44, de: 45 },
-	electrostatic: { en: 46, de: 47 },
-	dust: { en: 48, de: 49 },
+	mechanical: { en: 44, de: 45, es: 354 },
+	electrostatic: { en: 46, de: 47, es: 355 },
+	dust: { en: 48, de: 49, es: 356 },
 };
 
 const slug = process.argv[2];
 const lang = process.argv[3] || 'en';
 
 if (!slug || !POST_IDS[slug]) {
-	console.error('usage: node pipeline/build-products.mjs <slug> <en|de>');
+	console.error('usage: node pipeline/build-products.mjs <slug> <en|de|es>');
 	console.error('  slugs: ' + Object.keys(POST_IDS).join(', '));
 	process.exit(1);
 }
 
-const product = lang === 'de' ? getProductDe(slug) : getProduct(slug);
+const product =
+	'es' === lang ? getProductEs(slug) : 'de' === lang ? getProductDe(slug) : getProduct(slug);
 const media = manifest.media;
 
 resetIds();
