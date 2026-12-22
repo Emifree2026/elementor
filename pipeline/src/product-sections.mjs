@@ -360,6 +360,15 @@ export function buildHero(product, media) {
 
 	/* --- right column: eyebrow, h1, CTA, intro --------------------- */
 
+	/* The magnify panel.
+	 *
+	 * The classic's magnify lives on the mechanical and electrostatic
+	 * pages. The dust page has a gallery but NO zoom panel — its hero is
+	 * a plain "coming soon" band, and the classic's dust template says so
+	 * outright ("sin panel de zoom").
+	 */
+	const emifreeHasMagnify = 'dust' !== product.slug && gallery.length > 0;
+
 	const copyChildren = [
 		para({
 			id: 'emifree-hero-eyebrow',
@@ -445,16 +454,87 @@ export function buildHero(product, media) {
 		);
 	});
 
+	/* The right column is the MAGNIFY SLOT.
+	 *
+	 * The classic's product hero shows the title, the CTA and the intro in
+	 * the right column — and, while the cursor is over the big photo in the
+	 * left one, a 2.5x crop of the photo fades IN over that column. The
+	 * crop is a CSS background at 250%, positioned by the cursor's
+	 * position over the gallery through the `--emifree-mx` / `--emifree-my`
+	 * custom properties (see assets/js/sections/product-page.js).
+	 *
+	 * The panel is the background ITSELF rather than a wrapper around one:
+	 * the atomic editor caps the container depth at three, and the classic's
+	 * structure - the crop on a child of the panel - would be four deep. A
+	 * background on the panel is the same picture, one level shallower.
+	 *
+	 * The copy does not need a wrapper to fade either: the panel is
+	 * opaque and covers it, so the classic's copy-fade is a nicety, not
+	 * the mechanism.
+	 */
 	const copyColumn = flex({
 		id: 'emifree-hero-copy',
+		cssid: 'emifree-hero-copy',
 		style: [
 			'display: flex;',
 			'flex-direction: column;',
 			'gap: 0;',
 			'flex: 1 1 0;',
 			'min-width: 0;',
+			'position: relative;',
 		].join('\n'),
-		children: copyChildren,
+		children: [
+			...copyChildren,
+			...(emifreeHasMagnify
+				? [
+						para({
+							// The panel is a WIDGET, not a container: the
+							// atomic editor caps the container depth at
+							// three, and the copy column already sits at
+							// that limit. An empty paragraph carries the
+							// magnified crop as its background.
+							id: 'emifree-zoom-panel',
+							cssid: 'emifree-zoom-panel',
+							text: '',
+							style: [
+								'position: absolute;',
+								'inset: 0;',
+								'z-index: 5;',
+								`background-color: ${C.slate100};`,
+								`border: 1px solid ${C.slate200};`,
+								'border-radius: 16px;',
+								'overflow: hidden;',
+								'opacity: 0;',
+								'pointer-events: none;',
+								'transition: opacity 0.2s ease-out;',
+								'background-repeat: no-repeat;',
+								'background-size: 250%;',
+								'background-position: var(--emifree-mx, 50%) var(--emifree-my, 50%);',
+								`background-image: url('${media[gallery[0]].url}');`,
+								'margin: 0;',
+							].join('\n'),
+						}),
+						para({
+							id: 'emifree-zoom-label',
+							cssid: 'emifree-zoom-label',
+							text: product.magnifyLabel || 'Magnified view',
+							style: [
+								'position: absolute;',
+								'right: 12px;',
+								'bottom: 12px;',
+								'z-index: 6;',
+								'padding: 4px 10px;',
+								'border-radius: 9999px;',
+								'background-color: rgba(15, 23, 42, 0.75);',
+								`color: ${C.white};`,
+								'font-size: 12px;',
+								'font-weight: 500;',
+								'line-height: 1;',
+							].join('\n'),
+						}),
+				  ]
+				: []),
+		],
 	});
 
 	const grid = flex({

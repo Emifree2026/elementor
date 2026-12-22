@@ -64,6 +64,7 @@ export const URLS = {
  * @property {string}   slug
  * @property {string}   label        breadcrumb / page label
  * @property {string}   cssid        stable DOM id prefix (for JS scoping)
+ * @property {string}   magnifyLabel the zoom panel's caption
  * @property {object}   hero
  * @property {object}   [dimensions]
  * @property {object}   [performance]
@@ -116,6 +117,7 @@ export const PRODUCTS = [
 		cssid: 'mech',
 		backLabel: 'Back to home',
 		navLabels: NAV_LABELS,
+		magnifyLabel: 'Magnified view',
 		sections: ['hero', 'dimensions', 'performance', 'specs', 'brochure'],
 		hero: {
 			backLink: URLS.home,
@@ -217,6 +219,7 @@ export const PRODUCTS = [
 		cssid: 'elec',
 		backLabel: 'Back to home',
 		navLabels: NAV_LABELS_ELECTROSTATIC,
+		magnifyLabel: 'Magnified view',
 		sections: ['hero', 'dimensions', 'filtration-principle', 'specs', 'warranty', 'brochure'],
 		hero: {
 			backLink: URLS.home,
@@ -323,6 +326,7 @@ export const PRODUCTS = [
 		cssid: 'dust',
 		backLabel: 'Back to home',
 		navLabels: NAV_LABELS,
+		magnifyLabel: 'Magnified view',
 		sections: [],
 		hero: {
 			backLink: URLS.home,
