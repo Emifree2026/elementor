@@ -1214,25 +1214,40 @@ export function buildSubmenu(product) {
 	);
 
 	return [
+		/* The rail is TWO elements, and the split matters.
+		 *
+		 * The classic puts the fixed positioning on an outer wrapper and
+		 * the white pill on an inner <nav>:
+		 *
+		 *   <div class="hidden lg:flex fixed right-4 top-1/2 -translate-y-1/2">
+		 *     <nav class="flex flex-col items-center gap-1 p-2 bg-white/85 …">
+		 *
+		 * The clone had the visual styles on the fixed element itself,
+		 * and a fixed FLEX box is a block-level box: it takes the width
+		 * of its containing block, which is the viewport. So the white
+		 * pill spanned the whole screen and the rail read as a panel
+		 * across the page instead of a narrow rail on the right edge.
+		 *
+		 * So: the wrapper positions and stays transparent, and the inner
+		 * element carries the pill. The wrapper's items align to the
+		 * RIGHT, so the pill hugs the right edge exactly as the
+		 * classic's does.
+		 */
 		flex({
 			id: 'emifree-submenu',
 			cssid: 'emifree-submenu',
 			style: [
 				'display: flex;',
 				'flex-direction: column;',
-				'align-items: center;',
-				'gap: 4px;',
-				'padding: 8px;',
+				// The wrapper is as wide as the viewport (a fixed flex box
+				// is block-level), so the pill is aligned to its right
+				// edge — 16px from the window, as the classic's rail is.
+				'align-items: flex-end;',
 				'position: fixed;',
 				'right: 16px;',
 				'top: 50%;',
 				'transform: translateY(-50%);',
 				'z-index: 40;',
-				`background-color: rgba(255,255,255,0.85);`,
-				`border: 1px solid rgba(226,232,240,0.8);`,
-				'border-radius: 9999px;',
-				'box-shadow: 0px 25px 50px -12px rgba(0,0,0,0.25);',
-				'backdrop-filter: blur(16px);',
 				'@media(--tablet) {',
 				'  display: none;',
 				'}',
@@ -1240,7 +1255,29 @@ export function buildSubmenu(product) {
 				'  display: none;',
 				'}',
 			].join('\n'),
-			children,
+			children: [
+				flex({
+					id: 'emifree-submenu-pill',
+					cssid: 'emifree-submenu-pill',
+					style: [
+						'display: flex;',
+						'flex-direction: column;',
+						'align-items: center;',
+						'gap: 4px;',
+						'padding: 8px;',
+						// An atomic flexbox is 100% wide by default, and a
+						// fixed flex box takes the width of the viewport —
+						// so the pill has to hug its content explicitly.
+						'width: fit-content;',
+						`background-color: rgba(255,255,255,0.85);`,
+						`border: 1px solid rgba(226,232,240,0.8);`,
+						'border-radius: 9999px;',
+						'box-shadow: 0px 25px 50px -12px rgba(0,0,0,0.25);',
+						'backdrop-filter: blur(16px);',
+					].join('\n'),
+					children,
+				}),
+			],
 		}),
 	];
 }
