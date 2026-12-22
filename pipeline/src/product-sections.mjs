@@ -306,8 +306,12 @@ export function buildHero(product, media) {
 			mediaId: media[key].id,
 			size: 'full',
 			style: [
+				// The thumb is a 4:3 box in the strip's grid cell. The
+				// width has to be 100% OF THE CELL — the clone had the
+				// strip as a flex ROW, where a 100%-wide item wraps onto
+				// its own line and the thumbs stack into full-width
+				// images instead of three small ones.
 				'width: 100%;',
-				'flex: 1 1 0;',
 				'aspect-ratio: 4 / 3;',
 				'object-fit: contain;',
 				`background-color: ${C.white};`,
@@ -326,10 +330,12 @@ export function buildHero(product, media) {
 		flex({
 			id: 'emifree-thumb-strip',
 			style: [
-				'display: flex;',
-				'flex-direction: row;',
-				'flex-wrap: wrap;',
-				'align-items: center;',
+				// The classic's strip is a 3-COLUMN GRID
+				// (`grid grid-cols-3 gap-2`), not a flex row: each thumb
+				// is `width: 100%` of its cell, and the cells are the
+				// thumbnails' boxes.
+				'display: grid;',
+				'grid-template-columns: repeat(3, 1fr);',
 				'gap: 8px;',
 				'padding: 8px;',
 				`background-color: ${C.slate50};`,
